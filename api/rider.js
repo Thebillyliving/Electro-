@@ -23,6 +23,20 @@ module.exports = async (req, res) => {
       const P = Object.assign({}, (req.body && typeof req.body === 'object') ? req.body : {}, req.query || {});
       const dev = P.id || P.deviceid;
       if (dev && (P.lat != null || P.location)) {
+        // Dispatch riders: device id is rdXXXX_KEY (set in Traccar Client). Position goes to riders/<id>.
+        const rm = /^(rd[a-z0-9]+)_([a-z0-9]{8,})$/.exec(String(dev));
+        if (rm) {
+          let la = Number(P.lat), ln = Number(P.lon != null ? P.lon : P.lng);
+          if (P.location && !isFinite(la)) { const ll = String(P.location).split(','); la = Number(ll[0]); ln = Number(ll[1]); }
+          const txt = (c, t) => { res.statusCode = c; res.setHeader('Content-Type', 'text/plain'); res.setHeader('Cache-Control', 'no-store'); res.end(t); };
+          if (!isFinite(la) || !isFinite(ln) || la < 3 || la > 15 || ln < 2 || ln > 16) return txt(200, 'ignored');
+          const tk = await token();
+          const rd = await getDoc('riders/' + rm[1], tk);
+          if (!rd || !rd.key || rd.key !== rm[2] || rd.active === false) return txt(403, 'bad id');
+          if (rd.t && Date.now() - Number(rd.t) < 8000) return txt(200, 'ok');
+          await patch('riders/' + rm[1], { lat: la, lng: ln, acc: Math.round(Number(P.accuracy) || 0), t: Date.now(), src: 'phone' }, tk);
+          return txt(200, 'ok');
+        }
         const m = /^(ORD-[A-Z0-9]+)_([a-z0-9]{8,})$/.exec(String(dev));
         let lat = Number(P.lat), lng = Number(P.lon != null ? P.lon : P.lng);
         if (P.location && !isFinite(lat)) { const ll = String(P.location).split(','); lat = Number(ll[0]); lng = Number(ll[1]); }

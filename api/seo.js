@@ -83,7 +83,7 @@ function productPage(o, s, p, cats, prods, reviews) {
   const ld = [{
     '@context': 'https://schema.org', '@type': 'Product', name: p.name, image: [imgUrl(p, o)],
     description: p.desc || p.name, sku: p.sku || p.id, brand: { '@type': 'Brand', name: p.brand || 'Rocero' }, category: c.name,
-    offers: { '@type': 'Offer', url, priceCurrency: 'NGN', price: String(price), availability: p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', itemCondition: 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: s.name || 'Rocero' } },
+    offers: { '@type': 'Offer', url, priceCurrency: 'NGN', price: String(price), availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: s.name || 'Rocero' } },
     ...(rs ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: rs.avg.toFixed(1), reviewCount: rs.n }, review: rs.list.slice(0, 5).map(r => ({ '@type': 'Review', author: { '@type': 'Person', name: r.name }, reviewRating: { '@type': 'Rating', ratingValue: r.rating }, reviewBody: r.text })) } : {})
   }, {
     '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
@@ -99,7 +99,7 @@ function productPage(o, s, p, cats, prods, reviews) {
 <h1>${esc(p.name)}</h1><div class="mut">${esc(p.brand || '')} · SKU ${esc(p.sku || '')}</div>
 ${rs ? `<div class="mut">★ ${rs.avg.toFixed(1)} (${rs.n} reviews)</div>` : ''}
 <div class="price">${money(price)}${p.discount ? `<span class="old">${money(p.price)}</span>` : ''}</div>
-<p>${p.stock > 0 ? 'In stock' : 'Out of stock'} · Warranty: ${esc(p.warranty || 'N/A')}</p>
+<p>In stock · Warranty: ${esc(p.warranty || 'N/A')}</p>
 <p>🚚 Delivery within 24 hours in Lagos. Free store pickup in Bariga, Lagos.</p>
 ${p.instOn ? `<p>💳 Installments available: ${esc(p.instDeposit || 50)}% deposit, the rest in ${esc(p.instMonths || 3)} monthly payments.</p>` : ''}
 <a class="btn" href="/#p=${esc(p.id)}">Buy now</a><a class="btn g" href="${wa}">WhatsApp us</a></div></div>
@@ -149,7 +149,7 @@ function feed(o, s, cats, prods) {
   const cdata = x => String(x == null ? '' : x).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
   const items = prods.filter(p => Number(p.price) > 0).map(p => {
     const c = cats.find(x => x.id === p.cat) || { name: 'Products' }, price = fprice(p);
-    return `<item><g:id>${esc(p.id)}</g:id><title>${esc(cdata(p.name).slice(0, 150))}</title><description>${esc(cdata(p.desc || p.name).slice(0, 4900))}</description><link>${esc(pUrl(p, o))}</link><g:image_link>${esc(imgUrl(p, o))}</g:image_link><g:availability>${p.stock > 0 ? 'in_stock' : 'out_of_stock'}</g:availability><g:price>${Number(p.price).toFixed(2)} NGN</g:price>${Number(p.discount) > 0 ? `<g:sale_price>${price.toFixed(2)} NGN</g:sale_price>` : ''}<g:brand>${esc(p.brand || s.name || 'Rocero')}</g:brand><g:condition>new</g:condition><g:identifier_exists>no</g:identifier_exists><g:mpn>${esc(p.sku || p.id)}</g:mpn><g:product_type>${esc(c.name)}</g:product_type></item>`;
+    return `<item><g:id>${esc(p.id)}</g:id><title>${esc(cdata(p.name).slice(0, 150))}</title><description>${esc(cdata(p.desc || p.name).slice(0, 4900))}</description><link>${esc(pUrl(p, o))}</link><g:image_link>${esc(imgUrl(p, o))}</g:image_link><g:availability>in_stock</g:availability><g:price>${Number(p.price).toFixed(2)} NGN</g:price>${Number(p.discount) > 0 ? `<g:sale_price>${price.toFixed(2)} NGN</g:sale_price>` : ''}<g:brand>${esc(p.brand || s.name || 'Rocero')}</g:brand><g:condition>new</g:condition><g:identifier_exists>no</g:identifier_exists><g:mpn>${esc(p.sku || p.id)}</g:mpn><g:product_type>${esc(c.name)}</g:product_type></item>`;
   }).join('');
   return `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel><title>${esc(s.name || 'Rocero')}</title><link>${esc(o)}</link><description>${esc(s.tagline || 'Products')}</description>${items}</channel></rss>`;
 }

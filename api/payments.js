@@ -31,9 +31,9 @@ module.exports = async (req, res) => {
       return send(200, { ok: true, balance: (r.j.data || []).map(x => ({ currency: x.currency, balance: x.balance / 100 })) });
     }
     if (b.action === 'transactions') {
-      const r = await ps('/transaction?perPage=100&page=' + (Number(b.page) || 1));
+      const r = await ps('/transaction?perPage=100&page=' + (Number(b.page) || 1) + (b.status === 'success' ? '&status=success' : ''));
       if (!r.ok) return send(200, { ok: false, error: r.j.message || 'Paystack refused' });
-      return send(200, { ok: true, items: (r.j.data || []).map(x => ({ ref: x.reference, amount: x.amount / 100, status: x.status, channel: x.channel, paid_at: x.paid_at || x.created_at, email: x.customer && x.customer.email, orderId: x.metadata && x.metadata.orderId || '' })) });
+      return send(200, { ok: true, items: (r.j.data || []).map(x => ({ ref: x.reference, amount: x.amount / 100, status: x.status, channel: x.channel, currency: x.currency, paid_at: x.paid_at || x.created_at, email: x.customer && x.customer.email, orderId: x.metadata && x.metadata.orderId || '' })) });
     }
     if (b.action === 'refund') {
       const ref = String(b.ref || '');

@@ -64,7 +64,7 @@ async function debitWallet(o, t) {
 }
 
 async function confirm(ref) {
-  const m = /^(ORD-[A-Z0-9]+)(?:-(I\d+|BAL))?-(\d{10,})$/.exec(ref || '');
+  const m = /^(ORD-[A-Z0-9]+)(?:-(I\d+|BAL|DEL))?-(\d{10,})$/.exec(ref || '');
   if (!m) return { ok: false, status: 'ignored' };
   const orderId = m[1], kind = m[2] || '';
   const pv = await fetch('https://api.paystack.co/transaction/verify/' + encodeURIComponent(ref), { headers: { Authorization: 'Bearer ' + process.env.PAYSTACK_SECRET } });
@@ -78,9 +78,21 @@ async function confirm(ref) {
   const t = await token();
   const o = await getDoc('orders/' + orderId, t);
   if (!o) return { ok: false, status: 'order_not_found' };
+  const paidK = Math.round(Number(d.amount)), paid = paidK / 100;
+  if (kind === 'DEL') {
+    // delivery fee, paid after the customer chose delivery and you set the price
+    if (!(o.flow === 2 && o.fulfil === 'delivery' && o.delFee != null && o.delFee !== '' && isFinite(Number(o.delFee)))) return { ok: false, status: 'wrong_type' };
+    if (o.delPaid) return { ok: true, status: 'already' };
+    if (paidK < Math.round(Number(o.delFee) * 100)) {
+      await patch('orders/' + orderId, { payNote: ('Delivery fee payment ' + money(paid) + ' ref ' + ref + ' is less than ' + money(o.delFee) + '. CHECK BEFORE SHIPPING').slice(0, 400) }, t);
+      return { ok: true, status: 'review', why: ['delivery fee paid is less than the price'] };
+    }
+    await patch('orders/' + orderId, { delPaid: true, delPaidAt: new Date().toISOString(), delRef: ref, payVia: 'server' }, t);
+    return { ok: true, status: 'paid' };
+  }
   const plan = o.plan && Array.isArray(o.plan.schedule) ? o.plan : null;
   if (!!plan !== !!kind) return { ok: false, status: 'wrong_type' };
-  const paidK = Math.round(Number(d.amount)), paid = paidK / 100, why = [], cb = Number(o.cbUsed) || 0;
+  const why = [], cb = Number(o.cbUsed) || 0;
 
   if (!plan) {
     if (o.payStatus === 'Paid') return { ok: true, status: 'already' };
@@ -103,7 +115,7 @@ async function confirm(ref) {
     }
   }
   try {
-    const [prods, settings, ship, coupons] = await Promise.all([listCol('products', t), getDoc('settings/main', t), listCol('shipping', t), listCol('coupons', t).catch(() => [])]);
+    const [prods, settings, coupons] = await Promise.all([listCol('products', t), getDoc('settings/main', t), listCol('coupons', t).catch(() => [])]);
     const items = Array.isArray(o.items) ? o.items : [];
     let cat = 0, own = 0; const found = [];
     for (const it of items) {
@@ -114,8 +126,7 @@ async function confirm(ref) {
     }
     if (cb < 0) why.push('invalid cashback');
     if (cb > 0) {
-      const okItem = items.some(it => { const p = prods.find(x => x.id === it.id); return p && p.cbPay && cb <= fprice(p) + 1; });
-      if (!okItem) why.push('cashback used on items that do not allow it');
+      if (cb > (Number(o.subtotal) || 0) - (Number(o.discount) || 0) + (Number(o.vat) || 0) + 1) why.push('cashback is more than the order');
       if (!o.cbDebited) { const w = await getDoc('wallets/' + o.userId, t); if (!w || (Number(w.balance) || 0) < cb - 0.01) why.push('cashback balance too low'); }
     }
     if (Math.abs(own - (Number(o.subtotal) || 0)) > 1) why.push('item prices do not add up');
@@ -128,16 +139,6 @@ async function confirm(ref) {
     }
     const vatPct = settings && settings.vat != null ? Number(settings.vat) : 7.5;
     if ((Number(o.vat) || 0) < ((Number(o.subtotal) || 0) - disc) * vatPct / 100 - 1) why.push('VAT too low');
-    if (!o.shipAdj && !o.pickup) {
-      const st = String(o.state || '').toLowerCase();
-      const z = ship.find(z => String(z.states).split(',').map(s => s.trim().toLowerCase()).includes(st)) || ship.find(z => z.states === '*');
-      if (z) {
-        let exp = 0, def = !(o.items || []).length;
-        (o.items || []).forEach(it => { const p = prods.find(x => x.id === it.id), v = p && p.delFees ? p.delFees[z.id] : undefined; if (v !== undefined && v !== null && v !== '' && !isNaN(Number(v))) exp += Number(v) * (Number(it.qty) || 1); else def = true; });
-        if (def) exp += Number(z.fee);
-        if ((Number(o.shipping) || 0) < exp - 1) why.push('delivery fee below the rate');
-      }
-    }
     if ((Number(o.total) || 0) < (Number(o.subtotal) || 0) - disc + (Number(o.vat) || 0) + (Number(o.shipping) || 0) - cb - 1) why.push('total does not add up');
     if (plan) {
       const sum = plan.schedule.reduce((a, x) => a + Number(x.amount), 0);
@@ -159,7 +160,8 @@ async function confirm(ref) {
   }
   const now = new Date().toISOString();
   if (!plan) {
-    const f = { payStatus: 'Paid', payRef: ref, paidAt: now, payChannel: String(d.channel || '') };
+    const f = { payStatus: 'Paid', payRef: ref, paidAt: now, payChannel: String(d.channel || ''), payVia: 'server' };
+    if (o.status === 'Pending') { f.status = 'Processing'; f.track = (Array.isArray(o.track) ? o.track : []).concat([{ t: Date.now(), s: 'Payment received', loc: '', note: '' }]); }
     if (cb > 0) { await debitWallet(o, t); f.cbDebited = true; }
     if (o.status === 'Cancelled') f.payNote = 'Paid after the order was cancelled. Refund or reinstate.';
     await patch('orders/' + orderId, f, t);
@@ -168,7 +170,8 @@ async function confirm(ref) {
   const mark = x => { x.status = 'Paid'; x.paidAt = now; x.method = 'card'; x.ref = ref; };
   if (kind === 'BAL') plan.schedule.filter(x => x.status !== 'Paid').forEach(mark); else mark(plan.schedule[Number(kind.slice(1))]);
   const tot = plan.schedule.filter(x => x.status === 'Paid').reduce((a, x) => a + Number(x.amount), 0), all = plan.schedule.every(x => x.status === 'Paid');
-  const f = { plan, paidTotal: tot, payStatus: all ? 'Paid' : 'Partial', payRef: ref, paidAt: now, payChannel: String(d.channel || '') };
+  const f = { plan, paidTotal: tot, payStatus: all ? 'Paid' : 'Partial', payRef: ref, paidAt: now, payChannel: String(d.channel || ''), payVia: 'server' };
+  if (o.status === 'Pending') { f.status = 'Processing'; f.track = (Array.isArray(o.track) ? o.track : []).concat([{ t: Date.now(), s: 'Payment received', loc: '', note: '' }]); }
   if (cb > 0) { await debitWallet(o, t); f.cbDebited = true; }
   if (o.status === 'Cancelled') f.payNote = 'Paid after the order was cancelled. Refund or reinstate.';
   await patch('orders/' + orderId, f, t);
