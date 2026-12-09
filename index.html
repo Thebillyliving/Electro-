@@ -86,6 +86,112 @@ th{font-size:11px;text-transform:uppercase;color:var(--mut);white-space:nowrap}
 .empty{text-align:center;color:var(--mut);padding:30px}
 .tl{display:flex;gap:4px;margin:8px 0}.tl i{flex:1;height:5px;border-radius:3px;background:#e5e7eb}.tl i.on{background:var(--ok)}
 .login{max-width:360px;margin:12vh auto;background:#fff;padding:24px;border-radius:14px}
+
+/* ===== modern refresh ===== */
+:root{--r:14px;--sh:0 1px 2px rgba(20,20,20,.05),0 4px 16px rgba(20,20,20,.05)}
+body{-webkit-font-smoothing:antialiased;line-height:1.4}
+.btn{border-radius:10px;padding:10px 16px;transition:transform .08s,background .15s}.btn:active{transform:scale(.97)}.btn.sm{padding:6px 11px;border-radius:8px}
+input,select,textarea{border-radius:10px;padding:10px 12px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px rgba(255,106,0,.15)}
+.sec{border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--line)}
+.card{border-radius:var(--r);box-shadow:var(--sh);transition:transform .15s,box-shadow .15s}.card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(20,20,20,.1)}
+.chip{transition:all .15s}.hero{border-radius:18px}
+.tag{padding:3px 9px}
+#modal .box{border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:pop .18s ease-out}
+@keyframes pop{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+@media(max-width:700px){#modal .ov{align-items:flex-end;padding:0}#modal .box{border-radius:22px 22px 0 0;max-height:92vh;padding-bottom:calc(18px + env(safe-area-inset-bottom))}}
+@media(max-width:700px){.hdr .ico{padding:6px 4px;font-size:12px}.hdr .top{gap:2px 6px}.hdr .search{flex:1 1 100%;order:5}.logo{flex:1}}
+.walbtn{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:12px;margin-top:6px;cursor:pointer;background:#fff}
+.walbtn input{width:auto;margin-top:3px}.walbtn small{display:block;color:var(--mut);margin-top:2px;font-size:12px}.walbtn:has(input:checked){border-color:var(--green);background:#f0fdf4}
+.balcard{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border-radius:16px;padding:18px;margin:8px 0}.bigbal{font-size:34px;font-weight:800;margin:4px 0}
+.calc{background:#fff;border:1px dashed #d4d4cf;border-radius:10px;padding:10px;margin-top:8px}.calc>b{display:block;font-size:17px;margin:2px 0}
+.vwrap{overflow:auto;max-height:72vh;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:var(--sh)}
+.vt{border-collapse:separate;border-spacing:0;min-width:980px;width:100%}.vt th,.vt td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:8px;vertical-align:top;text-align:left;background:#fff}
+.vt th{position:sticky;top:0;z-index:2;background:#fafaf7;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+.vt .vc1{position:sticky;left:0;z-index:1;min-width:170px;background:#fff}.vt th.vc1{z-index:3;background:#fafaf7}
+.vt .vl{border-left:4px solid var(--acc)}.vt th.vl{color:var(--acc2)}
+.vt input,.vt textarea{min-width:110px;padding:7px 8px;border-radius:8px;font-size:13px}.vt textarea{min-width:170px;resize:vertical}
+.vimg{display:block;width:64px;height:64px;object-fit:cover;border-radius:10px;background:#f1f1ec;margin-bottom:6px}.vadd{cursor:pointer;white-space:nowrap}
+.vt a.lnk{display:inline-block;margin-top:4px;font-size:12px}
+.vt tr.vhl td{animation:vhl 1s ease-in-out 4;background:#fff3e0}@keyframes vhl{50%{background:#ffd9a8}}
+.vdots{width:44px;text-align:center;padding:4px!important}.dots{border:0;background:#f1f1ec;border-radius:10px;width:36px;height:36px;font-size:22px;font-weight:700;cursor:pointer;line-height:1}.dots:active{background:#e5e5de}
+.vwrap.rv{border:2px solid var(--acc);box-shadow:0 6px 24px rgba(255,106,0,.18)}.rv .vt th{background:#111214;color:#fff}.rv .vt th.vc1{background:#111214}.rv .vt .vc1{box-shadow:inset 4px 0 0 var(--acc)}
+.vtodo .cnt{background:#fff;color:var(--acc2)}.vti{cursor:pointer}
+.dmap{position:relative;height:calc(100vh - 170px);min-height:460px;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--sh);background:#e9e7e1}
+.dm-view{position:absolute;inset:0;touch-action:none;overflow:hidden;cursor:grab}.dm-tl,.dm-mk{position:absolute;inset:0;pointer-events:none}.dm-mk{pointer-events:none}
+.dtile{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none}
+.dmk{position:absolute;left:0;top:0;pointer-events:auto;will-change:transform}.dmk.drag{cursor:grab;touch-action:none}
+.vpin span{display:flex;width:40px;height:40px;margin:-46px 0 0 -20px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--acc);align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.35);border:2px solid #fff}
+.vpin span{font-size:0}.vpin span:after{content:"📦";font-size:18px;transform:rotate(45deg)}
+.rpin{display:flex;flex-direction:column;align-items:center;margin:-34px 0 0 -40px;width:80px}.rpin span{display:flex;width:34px;height:34px;border-radius:50%;background:#2563eb;border:2px solid #fff;align-items:center;justify-content:center;font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.rpin b{background:#fff;border-radius:6px;padding:1px 6px;font-size:11px;margin-top:2px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.3)}.dmk.stale .rpin span{background:#6b7280}
+.dbtn{position:absolute;top:10px;z-index:6;background:#fff;border:0;border-radius:12px;padding:10px 12px;font-weight:700;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:pointer}.dbtn.dl{left:10px}.dbtn.dr{right:10px;background:var(--acc);color:#fff}
+.dbtn b{background:#ef4444;color:#fff;border-radius:99px;padding:0 6px;font-size:11px;margin-left:3px}.dbtn b:empty{display:none}.dbtn.dr b{background:#fff;color:var(--acc2)}
+.dzoom{position:absolute;right:10px;top:64px;z-index:6;display:flex;flex-direction:column;gap:4px}.dzoom button{width:38px;height:38px;border:0;border-radius:10px;background:#fff;font-size:20px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
+.dattr{position:absolute;left:6px;bottom:4px;z-index:3;font-size:10px;background:rgba(255,255,255,.8);padding:0 4px;border-radius:4px}
+.dsheet{position:absolute;left:0;right:0;bottom:0;z-index:7;max-height:56%;overflow:auto;background:#fff;border-radius:18px 18px 0 0;padding:12px 14px 16px;box-shadow:0 -6px 24px rgba(0,0,0,.2)}.dsheet[hidden]{display:none}
+.dsh-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:16px}.dx{border:0;background:#f1f1ec;width:32px;height:32px;border-radius:50%;font-size:20px;cursor:pointer}
+.rrow{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fff}.rkm{font-size:20px;font-weight:800;color:var(--green2)}
+@media(max-width:900px){.dmap{height:calc(100vh - 200px)}}
+/* order flow bits (customer + admin) */
+.opts{display:grid;gap:10px;margin:10px 0}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;transition:all .15s}
+.opt:hover,.opt:active{border-color:var(--acc);background:#fff8f2}.opt b{display:block;font-size:15px}.opt small{display:block;color:var(--mut);margin-top:3px;font-size:12px;line-height:1.4}
+.oi{font-size:26px;line-height:1}
+.pickbox{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:12px;margin:8px 0}
+.paddr{margin:4px 0 8px;font-weight:600}.pcode{font-size:26px;font-weight:800;letter-spacing:4px;margin:4px 0;color:var(--green2)}
+.addrbox,.mc{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.mc>b:first-child{display:block;margin-bottom:4px}
+.payrow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:12px;margin:8px 0}
+.callout{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:12px;margin-top:8px}
+.note{border-radius:10px;padding:9px 12px;margin:8px 0;font-size:13px}.note.ok{background:#dcfce7;color:#14532d}.note.warn{background:#fef3c7;color:#78350f}
+.nextstep{background:var(--bg);border:1px dashed #d4d4cf;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:12.5px;color:#4b5563}.nextstep div{margin-top:3px}
+.sumbox{background:var(--bg);border-radius:12px;padding:10px 12px;margin:10px 0}
+.lnk{color:var(--acc2);font-weight:600;cursor:pointer}.back{background:none;border:0;color:var(--mut);cursor:pointer;padding:0 0 6px}
+.stp{display:flex;gap:0;margin:10px 0 6px;overflow-x:auto}
+.stp>div{flex:1;min-width:58px;text-align:center;font-size:10.5px;color:var(--mut);position:relative}
+.stp>div:not(:last-child):after{content:"";position:absolute;top:11px;left:calc(50% + 13px);right:calc(-50% + 13px);height:2px;background:#e5e7eb}
+.stp i{display:flex;width:22px;height:22px;border-radius:50%;margin:0 auto 4px;background:#e5e7eb;color:#6b7280;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:700}
+.stp .done i{background:var(--green);color:#fff}.stp .done:not(:last-child):after{background:var(--green)}.stp .done{color:var(--ink)}
+.stp .cur i{background:#fff;border:2px solid var(--acc);color:var(--acc)}.stp .cur{color:var(--ink);font-weight:700}
+.oc.cx{opacity:.7}
+.oc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;box-shadow:var(--sh)}
+.oitems{color:var(--mut);font-size:12px;margin:4px 0}
+/* admin */
+.adm{background:var(--bg)}
+.side{width:236px;background:#111214;padding:16px 10px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.side .logo{padding:2px 10px 12px}
+.side .ng{font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:#6b7280;padding:14px 12px 5px}
+.side a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;color:#cbd5e1;font-weight:500}
+.side a .ni{width:20px;text-align:center}.side a.on{background:var(--acc);color:#fff}
+.nb{margin-left:auto;background:#ef4444;color:#fff;border-radius:99px;font-size:10px;padding:1px 7px}
+.main{padding:20px 22px 24px;max-width:1100px}
+.bar h2{font-size:22px}
+.live{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#15803d;background:#dcfce7;padding:2px 9px;border-radius:99px;font-weight:700}
+.live i{width:6px;height:6px;border-radius:50%;background:#16a34a;animation:pls 1.6s infinite}@keyframes pls{50%{opacity:.3}}
+.kpi{border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--line)}.kpi .mut{font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.todo{display:grid;gap:8px;margin-bottom:14px}
+.tdi{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;padding:12px 14px;cursor:pointer;box-shadow:var(--sh)}
+.tdi.ok{border-left-color:var(--green);cursor:default}.tdi .tl2{flex:1;font-weight:600}.tdi b{background:var(--acc);color:#fff;border-radius:99px;min-width:26px;text-align:center;padding:2px 8px}.tdi .ti{font-size:20px}
+.rcl{padding:8px 4px;border-bottom:1px solid var(--line);cursor:pointer}.rcl:last-child{border:0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px;-webkit-overflow-scrolling:touch}.chips .chip{flex:none}
+.cnt{background:#ef4444;color:#fff;border-radius:99px;padding:0 6px;font-size:10px;margin-left:3px}.chip.on .cnt{background:#fff;color:var(--green)}
+.ol{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px}
+.ol .oc{cursor:pointer;margin:0;transition:transform .12s}.ol .oc:hover{transform:translateY(-2px)}.onm{font-weight:600;margin:2px 0}.oit{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:6px}
+th{background:#fafaf7}table{border-radius:10px}
+.bnav{display:none}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 4px}
+.mbtn{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 4px;font-size:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}.mbtn span{font-size:22px}
+@media(max-width:900px){
+.adm{flex-direction:column}.side{display:none}
+.main{padding:14px 12px 90px}
+.bar h2{font-size:19px}
+.bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:45;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(0,0,0,.06)}
+.bnav a{flex:1;display:flex;flex-direction:column;align-items:center;font-size:10.5px;color:var(--mut);gap:1px;position:relative;padding:3px 0;cursor:pointer}
+.bnav a span{font-size:20px}.bnav a.on{color:var(--acc);font-weight:700}
+.bnav .nb{position:absolute;top:0;left:56%;margin:0}
+.ol{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -150,7 +256,7 @@ function seed(){
       {id:'s1',name:'Lagos',states:'Lagos',fee:5000,eta:'1-2 days'},
       {id:'s2',name:'Abuja (FCT)',states:'Abuja (FCT)',fee:8000,eta:'2-3 days'},
       {id:'s3',name:'Other states',states:'*',fee:15000,eta:'3-7 days'}],
-    settings:{name:'Rocero',tagline:'Online Shopping Marketplace',phone:'+234 800 000 0000',whatsapp:'2348000000000',email:'support@electro.ng',address:'Lagos, Nigeria',vat:7.5,lowStock:5,adminEmail:'admin@electro.ng',adminPass:'admin123',card:true,transfer:true,bank:'Bank: Your Bank\nAccount: 0000000000\nName: Rocero Ltd',autoApprove:true},
+    settings:{name:'Rocero',tagline:'Online Shopping Marketplace',phone:'+234 800 000 0000',whatsapp:'2348000000000',email:'',address:'Lagos, Nigeria',vat:7.5,lowStock:5,adminEmail:'admin@rocero.com.ng',adminPass:'admin123',card:true,transfer:true,bank:'Bank: Your Bank\nAccount: 0000000000\nName: Rocero Ltd',autoApprove:true},
     cart:[],wish:[],session:{user:null,admin:false}
   };
 }
@@ -160,13 +266,13 @@ const PAYSTACK_KEY='pk_live_4e3f3c7275604676b75064574ba46896bac20e9f';      /* p
 const CLOUD=!!FIREBASE_CONFIG;
 function blank(){const d=seed();['products','categories','orders','users','coupons','banners','reviews','shipping'].forEach(k=>d[k]=[]);d.settings.adminEmail='';d.settings.adminPass='';try{Object.assign(d,JSON.parse(localStorage.getItem(KEY+'_local'))||{})}catch(e){}d.session={user:null,admin:false};return d}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.products)return d}catch(e){}return seed()}
-let DB=CLOUD?blank():load();DB.wallets=DB.wallets||{};
+let DB=CLOUD?blank():load();DB.wallets=DB.wallets||{};DB.vault=DB.vault||[];DB.riders=DB.riders||[];
 function save(){
   try{if(CLOUD)localStorage.setItem(KEY+'_local',JSON.stringify({cart:DB.cart,wish:DB.wish}));else localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('Storage full. Use smaller images.')}
   if(CLOUD)cloudPush();
 }
 /* ============ CLOUD LAYER (Firebase + Paystack) ============ */
-const PUB=['products','categories','coupons','banners','shipping','reviews'],COLS=[...PUB,'orders','users'];
+const PUB=['products','categories','coupons','banners','shipping','reviews'],COLS=[...PUB,'orders','users','vault','riders'];
 const LOGO_O='data:image/png;base64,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',LOGO_W='data:image/png;base64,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';
 let fs=null,au=null,st=null,SNAP={};
 const pubSettings=()=>{const x={...DB.settings};delete x.adminEmail;delete x.adminPass;return x};
@@ -183,15 +289,134 @@ async function cloudInit(){
 const docs=q=>q.docs.map(d=>({...d.data(),id:d.id}));
 const snapOf=l=>Object.fromEntries(l.map(x=>[x.id,JSON.stringify(x)]));
 async function pull(col){DB[col]=docs(await fs.collection(col).get());SNAP[col]=snapOf(DB[col])}
-async function pullSettings(){const d=await fs.doc('settings/main').get();if(d.exists)Object.assign(DB.settings,d.data());SNAP.settings=JSON.stringify(pubSettings())}
+async function pullSettings(){const d=await fs.doc('settings/main').get();if(d.exists)Object.assign(DB.settings,d.data());SNAP.settings=JSON.stringify(pubSettings());cleanBrand()}
+function cleanBrand(){const S=DB.settings,fx=t=>String(t||'').replace(/electronics\s*(&|and)\s*e-?commerce(ce)?/ig,'Online shopping').replace(/electronics?\s*(&|and)\s*machines?/ig,'quality products').replace(/\belectro\b/ig,'Rocero').replace(/\belectronics?\s+(store|shop|marketplace)/ig,'online store').replace(/e-?commercece/ig,'e-commerce');
+  ['name','tagline','aboutText','seoTitle','seoDesc','siteTitle','siteDesc'].forEach(k=>{if(typeof S[k]==='string'&&/electro|commercece/i.test(S[k]))S[k]=fx(S[k])});
+  if(/electro\.ng/i.test(S.email||''))S.email='';}
 async function pullOrders(){
   const sort=l=>l.sort((a,b)=>new Date(a.date||a.created)-new Date(b.date||b.created));
-  if(DB.session.admin){DB.orders=sort(docs(await fs.collection('orders').get()));DB.users=sort(docs(await fs.collection('users').get()));SNAP.users=snapOf(DB.users)}
+  if(DB.session.admin){DB.orders=sort(docs(await fs.collection('orders').get()));DB.users=sort(docs(await fs.collection('users').get()));SNAP.users=snapOf(DB.users);try{DB.vault=docs(await fs.collection('vault').get())}catch(e){DB.vault=DB.vault||[]}SNAP.vault=snapOf(DB.vault);try{DB.riders=docs(await fs.collection('riders').get())}catch(e){DB.riders=DB.riders||[]}SNAP.riders=snapOf(DB.riders)}
   else if(DB.session.user)DB.orders=sort(docs(await fs.collection('orders').where('userId','==',DB.session.user).get()));
   else DB.orders=[];
   SNAP.orders=snapOf(DB.orders);
   try{if(DB.session.admin)DB.wallets=Object.fromEntries(docs(await fs.collection('wallets').get()).map(w=>[w.id,w]));else if(DB.session.user){const d=await fs.doc('wallets/'+DB.session.user).get();DB.wallets=d.exists?{[DB.session.user]:d.data()}:{}}else DB.wallets={}}catch(e){DB.wallets=DB.wallets||{}}
 }
+
+/* ---- live updates: the admin sees every order change at once, customers see their own orders move ---- */
+const sortKeys=x=>Array.isArray(x)?x.map(sortKeys):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,sortKeys(x[k])])):x;
+let UNSUB=null,LIVEK='';
+let RUNSUB=null;
+function liveStop(){if(UNSUB){try{UNSUB()}catch(e){}UNSUB=null}if(RUNSUB){try{RUNSUB()}catch(e){}RUNSUB=null}LIVEK=''}
+function liveStart(){
+  if(!fs)return;
+  const who=DB.session.admin?'admin':DB.session.user?('u:'+DB.session.user):'';
+  if(who===LIVEK)return;
+  liveStop();if(!who)return;LIVEK=who;
+  const q=DB.session.admin?fs.collection('orders'):fs.collection('orders').where('userId','==',DB.session.user);
+  if(DB.session.admin){try{RUNSUB=fs.collection('riders').onSnapshot(sn=>{const ch=sn.docChanges?sn.docChanges():[];let any=false;
+    ch.forEach(c=>{const id=c.doc.id;if(c.type==='removed'){DB.riders=DB.riders.filter(x=>x.id!==id);if(SNAP.riders)delete SNAP.riders[id];any=true;return}
+      const d={...c.doc.data(),id},i=DB.riders.findIndex(x=>x.id===id),j=JSON.stringify(d);if(i>=0&&JSON.stringify(DB.riders[i])===j)return;if(i>=0)DB.riders[i]=d;else DB.riders.push(d);SNAP.riders=SNAP.riders||{};SNAP.riders[id]=j;any=true});
+    if(any&&typeof dRefresh==='function'&&location.hash==='#admin'&&A.tab==='dispatch')dRefresh()},()=>{})}catch(e){}}
+  let first=true;
+  try{UNSUB=q.onSnapshot(sn=>{
+    const ch=sn.docChanges?sn.docChanges():[],news=[];let any=false;
+    ch.forEach(c=>{
+      const id=c.doc.id;
+      if(c.type==='removed'){if(DB.orders.some(x=>x.id===id)){DB.orders=DB.orders.filter(x=>x.id!==id);if(SNAP.orders)delete SNAP.orders[id];any=true}return}
+      const d={...c.doc.data(),id},old=DB.orders.find(x=>x.id===id);
+      if(old&&JSON.stringify(sortKeys(old))===JSON.stringify(sortKeys(d)))return;
+      const before=old?JSON.parse(JSON.stringify(old)):null;
+      if(old){Object.keys(old).forEach(k=>{if(!(k in d))delete old[k]});Object.assign(old,d)}else DB.orders.push(d);
+      SNAP.orders=SNAP.orders||{};SNAP.orders[id]=JSON.stringify(old||d);news.push({o:old||d,old:before});any=true;
+    });
+    if(any){DB.orders.sort((a,b)=>new Date(a.date||a.created)-new Date(b.date||b.created));liveChanged(news,first)}
+    first=false;
+  },e=>console.error('live updates',e))}catch(e){console.error(e)}
+}
+function beep(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.25,c.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.45);o.start();o.stop(c.currentTime+.5)}catch(e){}}
+function notify(msg){toast(msg,5000);beep();try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}}
+function busyIn(sel){const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest&&a.closest(sel))}
+function liveChanged(news,first){
+  if(DB.session.admin){
+    if(!first)news.forEach(({o,old})=>{
+      if(!old){if(o.status!=='Cancelled'){notify('🛒 New order '+o.id+' · '+fmt(o.total));const vn=o.items.filter(i=>DB.vault.some(v=>v.productId===i.id)).length;if(vn)setTimeout(()=>notify('🔐 Vault to-do: '+vn+' item(s) to source for '+o.id),1800)}}
+      else if((gotPay(o)&&!gotPay(old))||(o.plan&&paidAmt(o)>paidAmt(old)))notify('💰 Payment received · '+o.id+' · '+esc(o.name))
+      else if(o.delPaid&&!old.delPaid)notify('🚚 Delivery fee paid · '+o.id)
+      else if(o.fulfil&&!old.fulfil)notify((o.fulfil==='pickup'?'🏬 Pickup chosen · ':'🚚 Delivery chosen, set the price · ')+o.id)
+    });
+    if(location.hash==='#admin'){
+      if(!busyIn('#adm')&&!busyIn('#modal'))refreshAdmin();
+      const om=document.querySelector('#modal [data-om]');if(om&&!busyIn('#modal'))orderModal(om.dataset.om,true);
+    }
+  }else{
+    if(['orders','balance','track','cashback'].includes(S.view)&&!$('#modal').innerHTML&&location.hash!=='#admin'){const y=window.scrollY;renderStore();window.scrollTo(0,y)}
+  }
+}
+/* ---- admin auto-confirm: asks Paystack which payments succeeded and marks the orders paid (no waiting for your money to settle) ---- */
+let SYNC={busy:false,last:0,err:'',n:0};
+const refParts=ref=>{const m=/^(ORD-[A-Z0-9]+)(?:-(I\d+|BAL|DEL))?-(\d{10,})$/.exec(String(ref||''));return m?{id:m[1],kind:m[2]||'',ref:String(ref)}:null};
+const unpaidWork=()=>DB.orders.some(o=>o.status!=='Cancelled'&&(o.plan?balOf(o)>0:o.payStatus==='Pending'||delDue(o)||(FLOW2(o)&&o.fulfil==='delivery'&&delSet(o)&&Number(o.delFee)>0&&!o.delPaid)));
+function integrity(o){
+  const why=[],items=o.items||[],cb=Number(o.cbUsed)||0;let cat=0,own=0;
+  for(const it of items){const p=DB.products.find(x=>x.id===it.id);if(!p){why.push('product missing: '+it.name);continue}cat+=fprice(p)*(Number(it.qty)||0);own+=(Number(it.price)||0)*(Number(it.qty)||0)}
+  if(Math.abs(own-(Number(o.subtotal)||0))>1)why.push('item prices do not add up');
+  if((Number(o.subtotal)||0)<cat*0.95-1)why.push('items priced below the catalogue');
+  const disc=Number(o.discount)||0;
+  if(disc>1){const c=DB.coupons.find(k=>String(k.code).toLowerCase()===String(o.coupon||'').toLowerCase());const max=c?(c.type==='percent'?o.subtotal*c.value/100:Math.min(Number(c.value),o.subtotal)):0;if(!c||disc>max+1)why.push('discount not valid')}
+  const vp=DB.settings.vat!=null?Number(DB.settings.vat):7.5;
+  if((Number(o.vat)||0)<((Number(o.subtotal)||0)-disc)*vp/100-1)why.push('VAT too low');
+  if(cb<0)why.push('invalid cashback');
+  if(cb>0){if(cb>(Number(o.subtotal)||0)-disc+(Number(o.vat)||0)+1)why.push('cashback is more than the order');const w=(DB.wallets||{})[o.userId];if(!o.cbDebited&&(!w||(Number(w.balance)||0)<cb-0.01))why.push('cashback balance too low')}
+  if((Number(o.total)||0)<(Number(o.subtotal)||0)-disc+(Number(o.vat)||0)-cb-1)why.push('total does not add up');
+  return why;
+}
+async function payNote(o,msg){msg=msg.slice(0,400);if(o.payNote===msg)return false;await ordPatch(o,{payNote:msg});return false}
+async function applyPayment(o,p,x){
+  const amtK=Math.round(Number(x.amount)*100),when=x.paid_at||new Date().toISOString(),ch=x.channel||'';
+  if(x.currency&&x.currency!=='NGN')return false;
+  if(p.kind==='DEL'){
+    if(!(FLOW2(o)&&o.fulfil==='delivery'&&delSet(o)&&!o.delPaid))return false;
+    if(amtK<Math.round(Number(o.delFee)*100))return payNote(o,'Delivery fee payment '+fmt(x.amount)+' is less than '+fmt(o.delFee)+' (ref '+p.ref+'). CHECK BEFORE SHIPPING');
+    await ordPatch(o,{delPaid:true,delPaidAt:when,delRef:p.ref,payVia:'admin'});return true;
+  }
+  const firstPay=!gotPay(o),moved=()=>o.status==='Pending'?{status:'Processing',track:(o.track||[]).concat([{t:Date.now(),s:'Payment received',loc:'',note:''}])}:{};
+  if(!o.plan){
+    if(p.kind||o.payStatus!=='Pending')return false;
+    if(amtK<Math.round((Number(o.total)||0)*100))return payNote(o,'Paystack '+fmt(x.amount)+' ref '+p.ref+' is less than the order total '+fmt(o.total)+'. CHECK BEFORE SHIPPING');
+    const why=integrity(o);if(why.length)return payNote(o,'Paystack '+fmt(x.amount)+' ref '+p.ref+'. CHECK BEFORE SHIPPING: '+why.join('; '));
+    await ordPatch(o,{payStatus:'Paid',payRef:p.ref,paidAt:when,payChannel:ch,payVia:'admin',payNote:'',...moved()});
+    try{await cbDebit(o)}catch(e){cbErrShow(e)}
+    return true;
+  }
+  if(!p.kind)return false;
+  const sc=o.plan.schedule;if(sc.some(z=>z.ref===p.ref))return false;
+  const mark=z=>{z.status='Paid';z.paidAt=when;z.method='card';z.ref=p.ref};
+  if(p.kind==='BAL'){const pend=sc.filter(z=>z.status!=='Paid');if(!pend.length)return false;const need=pend.reduce((a,z)=>a+Number(z.amount),0);if(amtK<Math.round(need*100))return payNote(o,'Paystack '+fmt(x.amount)+' ref '+p.ref+' is less than the balance '+fmt(need)+'. CHECK BEFORE SHIPPING');if(firstPay){const w=integrity(o);if(w.length)return payNote(o,'CHECK BEFORE SHIPPING: '+w.join('; '))}pend.forEach(mark)}
+  else{const it=sc[Number(p.kind.slice(1))];if(!it||it.status==='Paid')return false;if(amtK<Math.round(Number(it.amount)*100))return payNote(o,'Paystack '+fmt(x.amount)+' ref '+p.ref+' is less than the installment '+fmt(it.amount)+'. CHECK BEFORE SHIPPING');if(firstPay){const w=integrity(o);if(w.length)return payNote(o,'CHECK BEFORE SHIPPING: '+w.join('; '))}mark(it)}
+  plan2(o);
+  await ordPatch(o,{plan:o.plan,paidTotal:o.paidTotal,payStatus:o.payStatus,payRef:p.ref,paidAt:when,payChannel:ch,payVia:'admin',payNote:'',...moved()});
+  try{await cbDebit(o)}catch(e){cbErrShow(e)}
+  return true;
+}
+async function paySync(force){
+  if(!CLOUD||!DB.session.admin||SYNC.busy)return 0;
+  if(!force&&!unpaidWork())return 0;
+  SYNC.busy=true;let n=0;
+  try{
+    const r=await pxCall({action:'transactions',status:'success'});
+    if(!r.ok){SYNC.err=r.error||'Paystack not reachable';PX.err=SYNC.err;return 0}
+    SYNC.err='';if(PX)PX.tx=null;
+    for(const x of (r.items||[])){
+      if(x.status!=='success')continue;const p=refParts(x.ref);if(!p)continue;
+      const o=DB.orders.find(q=>q.id===p.id);if(!o||o.status==='Cancelled')continue;
+      try{if(await applyPayment(o,p,x))n++}catch(e){console.error('sync',e)}
+    }
+    SYNC.n+=n;SYNC.last=Date.now();
+  }catch(e){SYNC.err='Could not reach the payment server'}
+  finally{SYNC.busy=false}
+  return n;
+}
+setInterval(()=>{if(document.visibilityState==='visible'&&location.hash==='#admin')paySync()},40000);
 let PEND=0,SERR='',pillT=0;
 function pill(){
   if(!DB.session||!DB.session.admin)return;
@@ -215,7 +440,7 @@ function cloudPush(){
   if(DB.session.admin&&SNAP.settings!==j){const old=SNAP.settings;SNAP.settings=j;track(fs.doc('settings/main').set(pubSettings()),()=>{SNAP.settings=old})}
 }
 async function onAuth(u){
-  DB.session={user:null,admin:false};DB.orders=[];SNAP.orders={};DB.wallets={};
+  liveStop();DB.session={user:null,admin:false};DB.orders=[];SNAP.orders={};DB.wallets={};DB.vault=[];SNAP.vault={};DB.riders=[];SNAP.riders={};
   if(!DB.session.admin)DB.users=[];SNAP.users={};
   if(u){
     let prof=null,adm=false;
@@ -225,6 +450,7 @@ async function onAuth(u){
     DB.session.admin=adm;DB.session.user=prof?u.uid:null;
     if(prof){DB.users=[prof];SNAP.users=snapOf(DB.users)}
     try{await pullOrders()}catch(e){cloudErr(e)}
+    liveStart();if(DB.session.admin){setTimeout(()=>paySync(),1500);ensureVault();if(!DB.settings.vaultSince){DB.settings.vaultSince=new Date().toISOString();save()}if(!DB.settings.lateCb200){DB.settings.lateCb=200;DB.settings.lateCb200=true;save()}}
   }
 }
 async function getStorage(){if(!st){await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js');st=firebase.storage()}return st}
@@ -242,18 +468,18 @@ const paidLocal=()=>{try{return JSON.parse(localStorage.getItem(PAIDK)||'[]')}ca
 function markPaidLocal(id){try{localStorage.setItem(PAIDK,JSON.stringify([id,...paidLocal().filter(x=>x!==id)].slice(0,30)))}catch(e){}}
 function confirmPay(ref,id,n){n=n||0;
   fetch('/api/paystack?reference='+encodeURIComponent(ref),{cache:'no-store'}).then(r=>r.json()).then(j=>{
-    if(j&&j.ok&&(j.status==='paid'||j.status==='already')){pullOrders().then(()=>{if(S.view==='orders'||S.view==='balance')renderStore()}).catch(()=>{})}
-    else if(n<2&&!(j&&j.status==='not_configured'))setTimeout(()=>confirmPay(ref,id,n+1),8000)}).catch(()=>{if(n<2)setTimeout(()=>confirmPay(ref,id,n+1),8000)});
+    if(j&&j.ok&&['paid','already','review','duplicate'].includes(j.status)){pullOrders().then(()=>{if(['orders','balance','track'].includes(S.view))renderStore()}).catch(()=>{})}
+    else if(n<3&&!(j&&j.status==='not_configured'))setTimeout(()=>confirmPay(ref,id,n+1),6000)}).catch(()=>{if(n<2)setTimeout(()=>confirmPay(ref,id,n+1),8000)});
 }
 async function payWithPaystack(o){
   try{if(!window.PaystackPop)await loadScript('https://js.paystack.co/v1/inline.js')}catch(e){return toast('Could not load Paystack')}
   const em=o.email||(au&&au.currentUser&&au.currentUser.email)||'';
   if(!em)return toast('Add an email to your account first');
   PaystackPop.setup({key:PAYSTACK_KEY,email:em,amount:Math.round(o.total*100),currency:'NGN',ref:o.id+'-'+Date.now(),metadata:{orderId:o.id},
-    callback:function(r){markPaidLocal(o.id);if(!CLOUD){o.payStatus='Paid';save()}toast('Payment received. Thank you!');detailsForm(o.id);if(CLOUD)confirmPay(r.reference,o.id)},
+    callback:function(r){markPaidLocal(o.id);if(!CLOUD){o.payStatus='Paid';o.paidAt=new Date().toISOString();o.status='Processing';save()}toast('Payment received. Thank you!');fulfilModal(o.id);if(CLOUD)confirmPay(r.reference,o.id)},
     onClose:function(){toast('Payment not completed. You can pay later from My orders.')}}).openIframe();
 }
-function toast(m){const t=$('#toast'),d=document.createElement('div');d.textContent=m;t.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function toast(m,ms){const t=$('#toast'),d=document.createElement('div');d.textContent=m;t.appendChild(d);setTimeout(()=>d.remove(),ms||2600)}
 function modal(html,wide){$('#modal').innerHTML=`<div class="ov" data-a="ovclose"><div class="box ${wide?'wide':''}"><button class="x" data-a="close">×</button>${html}</div></div>`}
 function closeModal(){$('#modal').innerHTML=''}
 function closeDrawer(){$('#drawer').innerHTML=''}
@@ -330,13 +556,13 @@ function header(){
   </div></div></div>`;
 }
 function card(p){
-  const r=rate(p),inW=DB.wish.includes(p.id),out=p.stock<=0;
+  const r=rate(p),inW=DB.wish.includes(p.id),out=false;
   return `<div class="card">${p.discount?`<span class="off">-${p.discount}%</span>`:''}<button class="heart" data-a="wish" data-id="${p.id}">${inW?'❤️':'♡'}</button>
   <img src="${img(p)}" alt="" loading="lazy" decoding="async" data-a="view" data-id="${p.id}"><div class="b"><div class="nm" data-a="view" data-id="${p.id}">${esc(p.name)}</div>
   <div class="stars">${r.n?stars(r.avg)+` <span class="mut">(${r.n})</span>`:'<span class="mut">No reviews</span>'}</div>
   <div class="price">${fmt(fprice(p))}${p.discount?`<span class="old">${fmt(p.price)}</span>`:''}</div>
   ${instOk(p)?'<div class="mut" style="color:var(--green)">💳 Installments available</div>':''}${p.cbEarn&&cbRate()>0?`<div class="mut" style="color:var(--green)">🎁 ${cbRate()}% cashback</div>`:''}
-  <div class="mut">${out?'<span style="color:var(--bad)">Out of stock</span>':p.stock<=DB.settings.lowStock?`<span style="color:var(--warn)">Only ${p.stock} left</span>`:'In stock'}</div>
+  <div class="mut">In stock</div>
   <button class="btn sm" data-a="add" data-id="${p.id}" ${out?'disabled':''}>Add to cart</button></div></div>`;
 }
 /* ---- smart search ---- */
@@ -365,13 +591,12 @@ function noteViewed(id){logEv({t:'v',pid:id});if(S.q)saveQ(S.q);try{const r=[id,
 function recs(){const act=DB.products.filter(p=>p.active),seeds=[...recent(),...DB.wish,...DB.cart.map(x=>x.id)].map(id=>DB.products.find(p=>p.id===id)).filter(Boolean).concat(recentQ().slice(0,2).flatMap(q=>searchRank(act,q).slice(0,2)));if(!seeds.length)return[];
   const sc=new Map(seeds.map((p,i)=>[p,1/(1+i/3)])),cs={},bs={};seeds.forEach((p,i)=>{const w=1/(1+i/3);cs[p.cat]=(cs[p.cat]||0)+w;bs[p.brand]=(bs[p.brand]||0)+w});
   const seen=new Set(seeds.map(p=>p.id));
-  return act.filter(p=>!seen.has(p.id)&&p.stock>0).map(p=>[p,(cs[p.cat]||0)*3+(bs[p.brand]||0)*1.5+Math.min((p.sold||0),50)/50]).filter(x=>x[1]>=1.5).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0])}
+  return act.filter(p=>!seen.has(p.id)).map(p=>[p,(cs[p.cat]||0)*3+(bs[p.brand]||0)*1.5+Math.min((p.sold||0),50)/50]).filter(x=>x[1]>=1.5).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0])}
 function filtered(){
   let l=DB.products.filter(p=>p.active);
   if(S.cat)l=l.filter(p=>p.cat===S.cat);
   if(S.brand)l=l.filter(p=>p.brand===S.brand);
   if(S.max)l=l.filter(p=>fprice(p)<=Number(S.max));
-  if(S.stock)l=l.filter(p=>p.stock>0);
   if(S.rate)l=l.filter(p=>rate(p).n&&rate(p).avg>=Number(S.rate));
   if(S.q)l=searchRank(l,S.q);
   if(S.sort==='rel')return l;
@@ -393,7 +618,7 @@ function renderStore(){
   let main='';
   if(S.view==='home'){
     const bn=DB.banners.filter(b=>b.active),b=bn[S.banner%Math.max(bn.length,1)];
-    const flash=DB.products.filter(p=>p.active&&p.flash&&p.stock>0);
+    const flash=DB.products.filter(p=>p.active&&p.flash);
     const feat=DB.products.filter(p=>p.active&&p.featured);
     const brands=[...new Set(DB.products.filter(p=>p.active).map(p=>p.brand))].sort();
     main=`<div class="cats">
@@ -409,7 +634,7 @@ function renderStore(){
       <select data-i="brand"><option value="">All brands</option>${brands.map(x=>`<option ${S.brand===x?'selected':''}>${esc(x)}</option>`).join('')}</select>
       <input data-i="max" type="number" placeholder="Max price ₦" value="${esc(S.max)}">
       <select data-i="rate"><option value="">Any rating</option><option value="4" ${S.rate==='4'?'selected':''}>4★ and up</option><option value="3" ${S.rate==='3'?'selected':''}>3★ and up</option></select>
-      <label style="display:flex;align-items:center;gap:6px;flex:none"><input type="checkbox" data-i="stock" ${S.stock?'checked':''} style="width:auto"> In stock only</label></div>
+</div>
       <div class="grid" id="grid"></div></div><div id="sim"></div>`;
   }else if(S.view==='wishlist'){
     const l=DB.products.filter(p=>DB.wish.includes(p.id));
@@ -417,6 +642,7 @@ function renderStore(){
   }else if(S.view==='orders'){
     const u=DB.session.user,l=DB.orders.filter(o=>o.userId===u).reverse();
     main=`<div class="sec"><a href="#" data-a="home" style="display:inline-block;margin-bottom:8px;font-weight:600">← Back to shop</a><h3>My orders</h3>${l.some(o=>o.plan)?'<div class="row" style="margin-bottom:8px"><button class="btn ghost sm" data-a="balance">💳 View my balance</button></div>':''}${!u?'<div class="empty">Log in to see your orders<div style="margin-top:8px"><button class="btn" data-a="account">Login</button></div></div>':l.length?(()=>{const act=l.filter(o=>!['Delivered','Cancelled'].includes(o.status)),old=l.filter(o=>['Delivered','Cancelled'].includes(o.status)),one=o=>{
+      if(FLOW2(o))return orderCard(o);
       const idx=o.status==='Cancelled'?-1:STATUSES.indexOf(o.status);
       return `<div style="border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px"><div class="row sp"><b>${o.id}</b>${stateTag(o.status)}</div>
       <div class="mut">${dstr(o.date)} · ${o.items.length} item(s) · ${fmt(o.total)} · ${stateTag(o.payStatus)}</div>${o.address&&!o.pickup?`<div class="mut">📍 ${esc(o.name)}, ${esc(o.address)}, ${esc(o.city||'')}, ${esc(o.state)}</div>`:''}
@@ -426,6 +652,7 @@ function renderStore(){
       <div class="mut">${o.items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</div>
       ${o.quotePending&&o.status!=='Cancelled'?'<div style="margin-top:8px"><span class="tag warn">Delivery fee coming within 1 hour</span></div>':''}${o.payment==='installment'&&o.plan&&!o.quotePending?instBlock(o):!o.quotePending&&o.payStatus==='Pending'&&o.status!=='Cancelled'?(paidLocal().includes(o.id)?'<div style="margin-top:8px"><span class="tag warn">Payment received, confirming</span></div>':`<div style="margin-top:8px"><div class="mut">Delivery ${fmt(o.shipping)} · <b>Total to pay ${fmt(o.total)}</b></div><button class="btn sm green" style="margin-right:6px" data-a="paynow" data-id="${o.id}">Pay now</button></div>`):''}${o.status!=='Cancelled'?`<button class="btn ghost sm" style="margin-top:8px;margin-right:6px" data-a="track">🚚 Track delivery</button>`:''}${o.detailsPending&&o.status!=='Cancelled'?`<button class="btn sm" style="margin-top:8px;margin-right:6px" data-a="adddetails" data-id="${o.id}">Add delivery address</button>`:''}${o.status==='Pending'&&!(o.plan&&paidAmt(o)>0)?`<button class="btn sm red" style="margin-top:8px" data-a="cancelmine" data-id="${o.id}">Cancel order</button>`:''}</div>`};return (act.length?'<h4 style="margin:10px 0 6px">Current orders</h4>'+act.map(one).join(''):'')+(old.length?'<h4 style="margin:14px 0 6px">Past orders</h4>'+old.map(one).join(''):'')})():'<div class="empty">No orders yet</div>'}</div>`;
   }else if(S.view==='balance'){main=balanceView()}
+  else if(S.view==='profile'){main=profileView()}
   else if(S.view==='track'){main=trackView()}
   else if(S.view==='cashback'){main=cashbackView()}
   const s=DB.settings;
@@ -451,10 +678,10 @@ function viewProduct(id){
   <div class="mut" style="margin:8px 0">🚚 Lagos: delivery within 24 hours · Other states: ${hrsText(prodHrs(p))} · 🏬 Free store pickup available</div>
   ${p.cbEarn&&cbRate()>0||p.cbPay?`<div style="background:#f0fdf4;border:1px dashed var(--green);border-radius:8px;padding:8px;margin:8px 0;font-size:13px">${p.cbEarn&&cbRate()>0?`🎁 Earn <b>${fmt(r2(fprice(p)*cbRate()/100))}</b> cashback after delivery.`:''} ${p.cbPay?'You can pay for this with your cashback.':''}</div>`:''}
   ${instOk(p)?(()=>{const pr=fprice(p),dp=Math.round(pr*minDep()/100),m=monthsN();return `<div style="background:#fff7ed;border:1px dashed var(--acc);border-radius:8px;padding:8px;margin:6px 0;font-size:13px">💳 <b>Pay in installments:</b> from ${fmt(dp)} (${minDep()}%) now, then ${m} × ${fmt(Math.round((pr-dp)/m))} monthly <span class="mut">(delivery and VAT added at checkout)</span></div>`})():''}
-  <p style="margin:8px 0">${p.stock>0?`<span class="tag ok">In stock (${p.stock})</span>`:'<span class="tag bad">Out of stock</span>'} <span class="tag">Warranty: ${esc(p.warranty||'N/A')}</span></p>
+  <p style="margin:8px 0"><span class="tag ok">In stock</span> <span class="tag">Warranty: ${esc(p.warranty||'N/A')}</span></p>
   <div class="row"><div class="qty"><button data-a="qminus">−</button><span id="pq">1</span><button data-a="qplus" data-id="${p.id}">+</button></div>
-  <button class="btn" data-a="addq" data-id="${p.id}" ${p.stock<=0?'disabled':''}>Add to cart</button>
-  <button class="btn dark" data-a="buynow" data-id="${p.id}" ${p.stock<=0?'disabled':''}>Buy now</button></div>
+  <button class="btn" data-a="addq" data-id="${p.id}">Add to cart</button>
+  <button class="btn dark" data-a="buynow" data-id="${p.id}">Buy now</button></div>
   <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-a="wish" data-id="${p.id}">♡ Wishlist</button>
   <a class="btn ghost sm" target="_blank" href="https://wa.me/${esc(DB.settings.whatsapp)}?text=${encodeURIComponent('Hi, I am interested in: '+p.name)}">💬 Ask on WhatsApp</a>
   <a class="btn ghost sm" target="_blank" href="https://wa.me/?text=${encodeURIComponent(p.name+' - '+fmt(fprice(p))+' on '+DB.settings.name+': '+pLink(p))}">📤 Share</a></div></div></div>
@@ -468,7 +695,6 @@ function viewProduct(id){
 function addToCart(id,q){
   const p=DB.products.find(x=>x.id===id);if(!p)return;
   const l=DB.cart.find(x=>x.id===id),n=(l?l.qty:0)+q;
-  if(n>p.stock){toast('Only '+p.stock+' in stock');return false}
   if(l)l.qty=n;else DB.cart.push({id,qty:q});
   save();toast('Added to cart');updateBadges();return true;
 }
@@ -488,43 +714,35 @@ function checkout(){
   closeDrawer();
   if(!DB.session.user){toast('Please login or register first');return authModal('login')}
   const u=DB.users.find(x=>x.id===DB.session.user),sub=cartSub(),cd=couponDiscount(COUPON,sub),s=DB.settings;
-  modal(`<h3>Checkout</h3><form data-f="order"><div class="two"><div><label>Full name</label><input name="name" required value="${esc(u.name)}"></div><div><label>Phone</label><input name="phone" required value="${esc(u.phone||'')}"></div></div><label>Get your order by</label><select name="method" data-i="chmeth"><option value="delivery">Delivery</option><option value="pickup">Store pickup (free)</option></select><div id="stwrap"><label>Delivery state</label><select name="state" data-i="chstate">${STATES.map(x=>`<option ${x==='Lagos'?'selected':''}>${x}</option>`).join('')}</select></div>
-  <div id="adrwrap"><label>Where should we deliver?</label><select name="addrsel" data-i="chaddr">${manDel()?'':'<option value="later">I will add my address after I pay</option>'}${(u.addrs||[]).map((a,i)=>`<option value="${i}">${esc(a.label)}</option>`).join('')}<option value="new" ${manDel()&&!(u.addrs||[]).length?'selected':''}>${(u.addrs||[]).length||!manDel()?'➕ Deliver to a different address':'➕ Enter my delivery address'}</option></select>
-  <div id="adrnew" style="${manDel()&&!(u.addrs||[]).length?'':'display:none'}"><div class="two"><div><label>Receiver name</label><input name="rname" value="${esc(u.name)}"></div><div><label>Receiver phone</label><input name="rphone" type="tel" value="${esc(u.phone||'')}"></div></div><label>House number and street</label><input name="raddr" ${manDel()&&!(u.addrs||[]).length?'required':''}><label>Nearest landmark or bus stop</label><input name="rlandmark" ${manDel()&&!(u.addrs||[]).length?'required':''}><label>Area / LGA</label><input name="rcity" ${manDel()&&!(u.addrs||[]).length?'required':''}><label>Alternative phone (optional)</label><input name="rphone2" type="tel"><label>Alternative address (optional)</label><input name="raddr2"><label>Delivery notes (optional)</label><input name="rnotes" placeholder="Gate colour, who to call, best time"><p class="mut">Choose the delivery state above. The delivery price follows it.</p><label class="chk"><input type="checkbox" name="rsave" checked>Save this address for next time</label></div></div><label>How will you pay?</label><select name="payment" data-i="chpay">${s.card?'<option value="card">Card</option>':''}${s.transfer?'<option value="transfer">Bank transfer</option>':''}${(s.card||s.transfer)&&cartLines().length&&cartLines().every(({p})=>instOk(p))?'<option value="installment">Pay in installments</option>':''}</select>
+  modal(`<h3>Checkout</h3><form data-f="order"><div class="two"><div><label>Full name</label><input name="name" required value="${esc(u.name)}"></div><div><label>Phone</label><input name="phone" type="tel" required value="${esc(u.phone||'')}"></div></div>
+  <label>How will you pay?</label><select name="payment" data-i="chpay">${s.card?'<option value="card">Card</option>':''}${s.transfer?'<option value="transfer">Bank transfer</option>':''}${(s.card||s.transfer)&&cartLines().length&&cartLines().every(({p})=>instOk(p))?'<option value="installment">Pay in installments</option>':''}</select>
   <div id="depwrap" style="display:none"><label>Deposit you pay now (the rest is split monthly)</label><select name="instDep" data-i="chdep">${[...new Set([minDep(),20,30,40,50,60,70])].filter(x=>x>=minDep()&&x<=90).sort((a,b)=>a-b).map(x=>`<option value="${x}">${x}%</option>`).join('')}</select></div>
   <div id="cbbox">${cbBox()}</div>
-  <div style="background:var(--bg);border-radius:8px;padding:10px;margin-top:12px" id="sum">${sumHtml('Lagos',sub,cd.d)}</div>
-  <button class="btn full" style="margin-top:12px">${manDel()?'Place order':'Pay now'}</button></form>`);
-  {const fm=document.querySelector('form[data-f=order]');if(manDel()&&fm&&fm.addrsel&&fm.addrsel.value!=='new')fm.addrsel.dispatchEvent(new Event('change',{bubbles:true}));refreshSum()}
+  <div class="sumbox" id="sum">${sumHtml(sub,cd.d)}</div>
+  <button class="btn full" style="margin-top:12px">Pay now</button></form>`);
+  refreshSum();
 }
-function sumHtml(state,sub,disc){
-  const pk=isPick(),mq=!pk&&manDel(),sh=pk||mq?0:shipFee(state),vat=(sub-disc)*DB.settings.vat/100,pe=document.querySelector('form[data-f=order] [name=payment]'),cb=cbNow(sub-disc+sh+vat-100),pl=pe&&pe.value==='installment'?cartPlan(sub-disc+sh+vat-cb):null,earn=cbEarnFor(cartLines().map(({l,p})=>({id:p.id,price:fprice(p),qty:l.qty})),cb);
+function sumHtml(sub,disc){
+  const vat=(sub-disc)*DB.settings.vat/100,pe=document.querySelector('form[data-f=order] [name=payment]'),cb=cbNow(sub-disc+vat-100),tot=sub-disc+vat-cb,pl=pe&&pe.value==='installment'?cartPlan(tot):null,earn=cbEarnFor(cartLines().map(({l,p})=>({id:p.id,price:fprice(p),qty:l.qty})),cb);
   return `<div class="row sp"><span>Subtotal</span><span>${fmt(sub)}</span></div>${disc?`<div class="row sp"><span>Discount</span><span>-${fmt(disc)}</span></div>`:''}
-  <div class="row sp"><span>${pk?'Store pickup':'Delivery ('+esc(state)+')'}</span><span>${pk?'Free':mq?'To be confirmed':fmt(sh)}</span></div><div class="row sp"><span>VAT (${DB.settings.vat}%)</span><span>${fmt(vat)}</span></div>${cb?`<div class="row sp" style="color:var(--green)"><span>🎁 Cashback</span><span>-${fmt(cb)}</span></div>`:''}
-  <div class="row sp" style="font-size:16px;margin-top:6px"><b>Total</b><b>${fmt(pl?Math.round(sub-disc+sh+vat-cb):sub-disc+sh+vat-cb)}</b></div>${pl?planPreview(pl):''}${earn>0?`<div class="mut" style="color:var(--green);margin-top:4px">🎁 You will earn ${fmt(earn)} cashback after delivery</div>`:''}
-  <p class="mut" style="margin-top:6px">${pk?'📍 Pick up at '+esc(pickAddr())+'. After you pay you get your pickup serial code.':(mq?'🚚 Place your order and you will get your delivery fee within 1 hour (see Orders). Then you pay everything together. Delivery <b>':'🚚 Delivery <b>')+hrsText(promiseHrs(state,cartLines().map(x=>x.p)))+'</b> after payment. If it arrives later than that you get '+fmt(lateAmt())+' cashback. '+(document.querySelector('form[data-f=order] [name=addrsel]')&&document.querySelector('form[data-f=order] [name=addrsel]').value!=='later'?'We deliver to the address you chose.':'You enter your full delivery address right after you pay.')}</p>
-  <p style="margin-top:6px;font-size:12px;color:var(--bad)"><b>${pe&&pe.value==='transfer'?NOCASH_T:NOCASH}</b></p>`;
+  <div class="row sp"><span>VAT (${DB.settings.vat}%)</span><span>${fmt(vat)}</span></div>
+  ${cb?`<div class="row sp"><b>Order total</b><b>${fmt(sub-disc+vat)}</b></div><div class="row sp" style="color:var(--green)"><span>🎁 My balance used</span><span>-${fmt(cb)}</span></div>`:''}<div class="row sp" style="font-size:17px;margin-top:6px"><b>${cb?'Amount to pay now':'Total to pay now'}</b><b>${fmt(pl?Math.round(tot):tot)}</b></div>${pl?planPreview(pl):''}${earn>0?`<div class="mut" style="color:var(--green);margin-top:4px">🎁 You will earn ${fmt(earn)} cashback after delivery</div>`:''}
+  <div class="nextstep"><b>What happens next</b><div>1. You pay for your items.</div><div>2. Then choose <b>store pickup</b> (free) or <b>delivery</b> on your order.</div><div>3. For delivery we send your delivery price within 1 hour and you pay it. Delivery is <b>24 hours in Lagos</b> and <b>72 hours in other states</b> after that.</div></div>
+  <p style="margin-top:8px;font-size:12px;color:var(--bad)"><b>${pe&&pe.value==='transfer'?NOCASH_T:NOCASH}</b></p>`;
 }
 function placeOrder(f){
   const ls=cartLines();if(!ls.length)return;
-  for(const {l,p} of ls)if(l.qty>p.stock)return toast(p.name+': only '+p.stock+' left');
-  const sub=cartSub(),cd=couponDiscount(COUPON,sub),pk=!!(f.method&&f.method.value==='pickup'),sh=pk||manDel()?0:shipFee(f.state.value),vat=(sub-cd.d)*DB.settings.vat/100,cbv=f.usecb&&f.usecb.checked?cbCalc(ls,sub-cd.d+sh+vat-100):{cb:0};let total=sub-cd.d+sh+vat-cbv.cb;
-  const u0=DB.users.find(x=>x.id===DB.session.user)||{},asel=!pk&&f.addrsel?f.addrsel.value:'later';let ad=null;
-  if(asel==='new'){ad={name:(f.rname.value||'').trim()||f.name.value,phone:(f.rphone.value||'').trim()||f.phone.value,address:f.raddr.value.trim(),landmark:f.rlandmark.value.trim(),city:f.rcity.value.trim(),phone2:(f.rphone2.value||'').trim(),altAddress:(f.raddr2.value||'').trim(),notes:(f.rnotes.value||'').trim(),state:f.state.value};if(!ad.address||!ad.landmark||!ad.city)return toast('Fill in the delivery address');if(f.rsave.checked&&u0.id)u0.addrs=(u0.addrs||[]).concat([Object.assign({label:ad.address+', '+ad.city+', '+ad.state},ad)]).slice(-5)}
-  else if(asel!=='later'&&!pk){const a=(u0.addrs||[])[Number(asel)];if(a)ad=Object.assign({},a,{state:f.state.value})}
+  const sub=cartSub(),cd=couponDiscount(COUPON,sub),vat=(sub-cd.d)*DB.settings.vat/100,cbv=f.usecb&&f.usecb.checked?cbCalc(ls,sub-cd.d+vat-100):{cb:0};let total=sub-cd.d+vat-cbv.cb;
   const pay=f.payment.value||'card';let plan=null;
   if(pay==='installment'){total=Math.round(total);plan=buildPlan(ls.map(({l,p})=>({p,sub:fprice(p)*l.qty})),total);if(!plan)return toast('Installments are not available for these items')}
   const id=CLOUD?'ORD-'+Date.now().toString(36).toUpperCase():'ORD-'+(1000+DB.orders.length+1);
-  const o={id,userId:DB.session.user,name:f.name.value,phone:f.phone.value,email:(DB.users.find(u=>u.id===DB.session.user)||{}).email||'',address:pk?'Store pickup: '+pickAddr():'',state:pk?'Lagos':f.state.value,city:pk?'Bariga':'',phone2:'',landmark:'',notes:'',detailsPending:!pk,pickup:pk,pickCode:pk?newCode():'',promiseHrs:pk?0:promiseHrs(f.state.value,ls.map(x=>x.p)),
-    items:ls.map(({l,p})=>({id:p.id,name:p.name,price:fprice(p),qty:l.qty})),subtotal:sub,shipping:sh,discount:cd.d,coupon:cd.c?cd.c.code:'',vat,total,cbUsed:cbv.cb,cbItem:cbv.cb?cbv.item.id:'',payment:pay,quotePending:false,payStatus:'Pending',status:'Pending',date:new Date().toISOString()};
+  const o={id,flow:2,userId:DB.session.user,name:f.name.value,phone:f.phone.value,email:(DB.users.find(u=>u.id===DB.session.user)||{}).email||'',
+    fulfil:'',pickup:false,pickCode:'',address:'',state:'',city:'',landmark:'',phone2:'',notes:'',detailsPending:false,promiseHrs:0,delFee:null,delPaid:false,
+    items:ls.map(({l,p})=>({id:p.id,name:p.name,price:fprice(p),qty:l.qty})),subtotal:sub,shipping:0,shipAdj:true,discount:cd.d,coupon:cd.c?cd.c.code:'',vat,total,cbUsed:cbv.cb,cbItem:cbv.cb?cbv.item.id:'',payment:pay,quotePending:false,payStatus:'Pending',status:'Pending',date:new Date().toISOString()};
   if(plan){o.plan=plan;o.paidTotal=0}
-  if(!pk&&manDel()){if(!ad)return toast('Please enter your delivery address');o.quotePending=true;o.shipAdj=true}
-  if(ad){o.buyerName=o.name;o.buyerPhone=o.phone;Object.assign(o,{address:ad.address,landmark:ad.landmark,city:ad.city,name:ad.name||o.name,phone:ad.phone||o.phone,phone2:ad.phone2||'',altAddress:ad.altAddress||'',notes:ad.notes||'',detailsPending:false})}
-  ls.forEach(({l,p})=>{p.stock-=l.qty;p.sold=(p.sold||0)+l.qty});
+  ls.forEach(({l,p})=>{p.stock=Math.max(0,p.stock-l.qty);p.sold=(p.sold||0)+l.qty});
   if(cd.c)cd.c.used=(cd.c.used||0)+1;
   DB.orders.push(o);DB.cart=[];COUPON='';save();
-  const s=DB.settings;
-  if(o.quotePending){updateBadges();modal(`<h3>✅ Order received</h3><p>Order <b>${o.id}</b> is saved. You will get your delivery fee for <b>${esc(o.state)}</b> within 1 hour. Open <b>Orders</b> to see it and pay. We may also WhatsApp you on <b>${esc(o.phone)}</b>.</p><div class="row end"><button class="btn" data-a="myorders">View my orders</button></div>`);return}
   startPayment(o);
   updateBadges();
 }
@@ -542,6 +760,9 @@ function buildPlan(items,total,start,pctIn){
   return{deposit:dep,months,pct:Math.round(pct),schedule:sch};
 }
 const cartPlan=total=>buildPlan(cartLines().map(({l,p})=>({p,sub:fprice(p)*l.qty})),total);
+const payMethod=o=>{const m=o.payment==='transfer'?'Bank transfer':o.payment==='installment'?'Installments (card)':o.payment==='cod'?'Cash':'Card (Paystack)';return Number(o.cbUsed)>0?'My balance ('+fmt(o.cbUsed)+') + '+m:m};
+const invRows=o=>{const cb=Number(o.cbUsed)||0,net=Number(o.total)||0,gross=net+cb,f2=FLOW2(o);return `<tr><td colspan="2">Subtotal</td><td>${fmt(o.subtotal)}</td></tr>${o.discount?`<tr><td colspan="2">Discount ${esc(o.coupon||'')}</td><td>-${fmt(o.discount)}</td></tr>`:''}${f2?'':`<tr><td colspan="2">Delivery</td><td>${o.quotePending?'Not set':fmt(o.shipping)}</td></tr>`}<tr><td colspan="2">VAT</td><td>${fmt(o.vat)}</td></tr><tr><td colspan="2"><b>Order total</b></td><td><b>${fmt(gross)}</b></td></tr>${cb>0?`<tr><td colspan="2">Less: my balance (cashback) used</td><td>-${fmt(cb)}</td></tr>`:''}<tr><td colspan="2"><b>Amount to pay${cb>0?' (card / transfer)':''}</b></td><td><b>${fmt(net)}</b></td></tr>`};
+const invEq=o=>{const cb=Number(o.cbUsed)||0,net=Number(o.total)||0;return cb>0?`${fmt(net+cb)} − ${fmt(cb)} = ${fmt(net)}`:fmt(net)};
 const paidAmt=o=>o.plan?o.plan.schedule.filter(x=>x.status==='Paid').reduce((a,x)=>a+x.amount,0):(o.payStatus==='Paid'?Number(o.total)||0:0);
 const balOf=o=>o.plan?o.plan.schedule.filter(x=>x.status!=='Paid').reduce((a,x)=>a+x.amount,0):(o.payStatus==='Pending'?Number(o.total)||0:0);
 const unpaid=o=>o.plan?o.plan.schedule.filter(x=>x.status!=='Paid'):[];
@@ -549,9 +770,9 @@ const instState=x=>x.status==='Paid'?'Paid':(new Date(x.due)<new Date(new Date()
 function plan2(o){if(!o.plan)return;o.paidTotal=paidAmt(o);o.payStatus=balOf(o)<=0?'Paid':o.paidTotal>0?'Partial':'Pending'}
 const instTag=x=>{const s=instState(x);return `<span class="tag ${{Paid:'ok',Overdue:'bad',Due:'warn'}[s]}">${s}</span>`};
 function planPreview(pl){return `<div style="margin-top:8px;padding:8px;border:1px dashed var(--acc);border-radius:8px"><div class="row sp"><b>Pay now (deposit ${pl.pct}%)</b><b>${fmt(pl.deposit)}</b></div>${pl.schedule.slice(1).map(x=>`<div class="row sp mut"><span>${x.label} · ${dstr(x.due)}</span><span>${fmt(x.amount)}</span></div>`).join('')}<div class="mut" style="margin-top:4px">Your order ships after the full amount is paid.</div></div>`}
-function orderTotals(state){const sub=cartSub(),cd=couponDiscount(COUPON,sub),sh=isPick()||manDel()?0:shipFee(state),vat=(sub-cd.d)*DB.settings.vat/100,cb=cbNow(sub-cd.d+sh+vat-100);return{sub,cd,sh,vat,cb,total:sub-cd.d+sh+vat-cb}}
-function refreshSum(){const f=document.querySelector('form[data-f=order]');if(!f)return;const sub=cartSub(),cd=couponDiscount(COUPON,sub);$('#sum').innerHTML=sumHtml(f.state.value,sub,cd.d);
-  const b=f.querySelector('button.btn.full'),t=orderTotals(f.state.value),pl=f.payment.value==='installment'?cartPlan(t.total):null;if(b)b.textContent=manDel()&&!isPick()?'Place order':pl?'Pay deposit '+fmt(pl.deposit):'Pay now'}
+function orderTotals(){const sub=cartSub(),cd=couponDiscount(COUPON,sub),vat=(sub-cd.d)*DB.settings.vat/100,cb=cbNow(sub-cd.d+vat-100);return{sub,cd,sh:0,vat,cb,total:sub-cd.d+vat-cb}}
+function refreshSum(){const f=document.querySelector('form[data-f=order]');if(!f)return;const sub=cartSub(),cd=couponDiscount(COUPON,sub);$('#sum').innerHTML=sumHtml(sub,cd.d);
+  const b=f.querySelector('button.btn.full'),t=orderTotals(),pl=f.payment.value==='installment'?cartPlan(t.total):null;if(b)b.textContent=pl?'Pay deposit '+fmt(pl.deposit):'Pay '+fmt(t.total)+' now'}
 const keyOf=(id,k)=>id+':'+k;
 function clearPaid(key){try{localStorage.setItem(PAIDK,JSON.stringify(paidLocal().filter(x=>x!==key)))}catch(e){}}
 function nextIdx(o){const u=unpaid(o)[0];return u?u.n:-1}
@@ -568,7 +789,7 @@ async function instCardPay(o,k){
   const amt=k==='BAL'?balOf(o):o.plan.schedule[k].amount,tag=k==='BAL'?'BAL':'I'+k;
   PaystackPop.setup({key:PAYSTACK_KEY,email:em,amount:Math.round(amt*100),currency:'NGN',ref:o.id+'-'+tag+'-'+Date.now(),metadata:{orderId:o.id,inst:String(k)},
     callback:function(r){markPaidLocal(keyOf(o.id,k));toast('Payment received. Thank you!');if(!CLOUD)instLocalPaid(o,k,'card',r.reference);
-      if(k===0&&o.detailsPending)detailsForm(o.id);else{closeModal();S.view='balance';renderStore();window.scrollTo(0,0)}if(CLOUD)confirmPay(r.reference,o.id)},
+      if(k===0&&FLOW2(o)&&!o.fulfil)fulfilModal(o.id);else if(k===0&&o.detailsPending)detailsForm(o.id);else{closeModal();S.view='balance';renderStore();window.scrollTo(0,0)}if(CLOUD)confirmPay(r.reference,o.id)},
     onClose:function(){toast('Payment not completed. You can pay later from My balance.')}}).openIframe();
 }
 function instTransfer(o,k){
@@ -607,11 +828,11 @@ const wallet=uid=>(DB.wallets&&DB.wallets[uid])||{balance:0,earned:0,spent:0,led
 const cbHeld=uid=>DB.orders.filter(o=>o.userId===uid&&Number(o.cbUsed)>0&&!o.cbDebited&&o.status!=='Cancelled').reduce((a,o)=>a+Number(o.cbUsed),0);
 const cbAvail=uid=>Math.max(0,Math.floor(Number(wallet(uid).balance||0)-cbHeld(uid)));
 function cbCalc(ls,cap){
-  const uid=DB.session.user,el=ls.filter(({p})=>p.cbPay),avail=uid?cbAvail(uid):0;
-  if(!el.length)return{cb:0,avail,elig:false};
-  const best=el.reduce((a,x)=>fprice(x.p)>fprice(a.p)?x:a,el[0]);
-  const cb=Math.max(0,Math.floor(Math.min(avail,fprice(best.p),cap==null?1e12:cap)));
-  return{cb,avail,elig:true,item:best.p};
+  const uid=DB.session.user,avail=uid?cbAvail(uid):0;
+  if(!ls.length||!avail)return{cb:0,avail,elig:false};
+  const best=ls.reduce((a,x)=>fprice(x.p)>fprice(a.p)?x:a,ls[0]);
+  const cb=Math.max(0,Math.floor(Math.min(avail,cap==null?1e12:cap)));
+  return{cb,avail,elig:cb>0,item:best.p};
 }
 function cbEarnFor(items,used){
   let base=0;(items||[]).forEach(it=>{const p=DB.products.find(x=>x.id===it.id);if(p&&p.cbEarn)base+=Math.min(Number(it.price)||0,fprice(p))*(Number(it.qty)||0)});
@@ -620,7 +841,7 @@ function cbEarnFor(items,used){
 function cbNow(cap){const ue=document.querySelector('form[data-f=order] [name=usecb]');return ue&&ue.checked?cbCalc(cartLines(),cap).cb:0}
 function cbBox(){
   const ls=cartLines(),c=cbCalc(ls,null);if(!c.avail)return '';
-  return c.elig&&c.cb>0?`<label class="chk" style="margin-top:10px"><input type="checkbox" name="usecb" data-i="chcb">🎁 Use cashback: take ${fmt(c.cb)} off ${esc(c.item.name)} <span class="mut">(balance ${fmt(c.avail)}, one item per order)</span></label>`:`<div class="mut" style="margin-top:10px">🎁 Cashback balance ${fmt(c.avail)}. Not usable on the items in your cart.</div>`;
+  return `<div class="mut" style="margin-top:10px">Pay with</div><label class="walbtn"><input type="checkbox" name="usecb" data-i="chcb"><span class="wb1"><b>🎁 Use my balance</b><small>Available ${fmt(c.avail)}. It is taken off your total and the rest is paid by card or bank transfer.</small></span></label>`;
 }
 async function walletAdj(uid,delta,type,orderId,note){
   let w;
@@ -652,11 +873,22 @@ async function cbCredit(o){
   }catch(e){o.cbCredited=false;cbErrShow(e)}
 }
 function cbErrShow(e){console.error(e);toast('Cashback: '+(e.code==='permission-denied'?'not allowed. Publish the new Firestore rules.':e.message))}
+function profileView(){
+  const uid=DB.session.user;if(!uid)return `<div class="sec"><h3>My profile</h3><div class="empty">Please login</div><div class="row end"><button class="btn" data-a="account">Login</button></div></div>`;
+  const u=DB.users.find(x=>x.id===uid)||{},w=wallet(uid),held=cbHeld(uid),av=cbAvail(uid),ad=u.addrs||[];
+  return `<div class="sec"><a href="#" data-a="home" class="back">← Back to shop</a>
+  <div class="balcard"><div class="mut" style="color:#d1fae5">My balance</div><div class="bigbal">${fmt(av)}</div><div style="font-size:12px;opacity:.85">Earned ${fmt(w.earned||0)} · Used ${fmt(w.spent||0)}${held?' · On hold '+fmt(held):''}</div><div class="row" style="margin-top:10px"><button class="btn sm" style="background:#fff;color:#166534" data-a="cashback">View history</button></div></div>
+  <p class="mut" style="margin:8px 0">Use your balance at checkout. Tap <b>Use my balance</b> and it comes off your order total.</p>
+  <h3 style="margin-top:14px">My details</h3>
+  <form data-f="profile"><div class="two"><div><label>Full name</label><input name="name" required value="${esc(u.name||'')}"></div><div><label>Phone</label><input name="phone" type="tel" value="${esc(u.phone||'')}"></div></div><label>Email</label><input value="${esc(u.email||'')}" disabled><button class="btn" style="margin-top:10px">Save details</button></form>
+  <h3 style="margin-top:14px">Saved addresses</h3>${ad.length?ad.map((a,i)=>`<div class="addrbox row sp"><div>${esc(a.label||a.address)}</div><button class="btn ghost sm" data-a="deladdr" data-id="${i}">Remove</button></div>`).join(''):'<div class="mut">None yet. You can save one when you choose delivery.</div>'}
+  <div class="row" style="margin-top:14px"><button class="btn" data-a="myorders">My orders</button><button class="btn ghost" data-a="track">Track delivery</button><button class="btn dark" data-a="logout">Logout</button></div></div>`;
+}
 function cashbackView(){
   const u=DB.session.user;if(!u)return `<div class="sec"><h3>🎁 My cashback</h3><div class="empty">Please login to see your cashback</div><div class="row end"><button class="btn" data-a="account">Login</button></div></div>`;
   const w=wallet(u),held=cbHeld(u),pend=DB.orders.filter(o=>o.userId===u&&o.status!=='Cancelled'&&!o.cbCredited).reduce((a,o)=>a+cbEarnFor(o.items,o.cbUsed),0);
   return `<div class="sec"><h3>🎁 My cashback</h3><div class="kpis"><div class="kpi"><b>${fmt(Math.max(0,(w.balance||0)-held))}</b><span>Available</span></div><div class="kpi"><b>${fmt(w.earned||0)}</b><span>Total earned</span></div><div class="kpi"><b>${fmt(w.spent||0)}</b><span>Total used</span></div><div class="kpi"><b>${fmt(pend)}</b><span>Coming after delivery</span></div></div>
-  <p class="mut" style="margin:8px 0">You earn ${cbRate()}% cashback on selected products once your order is delivered. Use it at checkout on products marked "Pay with cashback" (one item per order).</p>
+  <p class="mut" style="margin:8px 0">You earn ${cbRate()}% cashback on selected products once your order is delivered. Use it at checkout: tap "Use my balance" and it is taken off your order total.</p>
   ${(w.ledger||[]).length?(w.ledger).map(x=>`<div class="row sp" style="padding:7px 0;border-top:1px solid var(--line)"><span><b>${({earn:'Cashback earned',spend:'Cashback used',refund:'Cashback restored (order cancelled)',reverse:'Cashback reversed (order cancelled)',late:'Late delivery compensation',latereverse:'Late compensation reversed',adjust:'Adjustment'})[x.type]||'Adjustment'}</b><div class="mut">${tstr(x.t)}${x.order?' · '+esc(x.order):''}${x.note&&x.type==='adjust'?' · '+esc(x.note):''}</div></span><b style="color:${x.amt>=0?'var(--ok)':'var(--bad)'}">${x.amt>=0?'+':'-'}${fmt(Math.abs(x.amt))}</b></div>`).join(''):'<div class="empty">No cashback yet</div>'}</div>`;
 }
 function cashbackTab(){
@@ -668,7 +900,7 @@ function cashbackTab(){
 }
 /* ============ DELIVERY, PICKUP, LATE CASHBACK ============ */
 const pickAddr=()=>DB.settings.pickupAddr||'63 Jagunmolu Street, Somolu, Bariga, Lagos';
-const lateAmt=()=>{const v=DB.settings.lateCb;return v==null||v===''?500:(Number(v)||0)};
+const lateAmt=()=>{const v=DB.settings.lateCb;return v==null||v===''?200:(Number(v)||0)};
 const defHrs=()=>72;
 const hrsText=h=>'within '+h+' hours';
 const prodHrs=p=>72;
@@ -679,7 +911,20 @@ function payDoneAt(o){
   if(o.plan){const sc=o.plan.schedule;if(sc.some(x=>x.status!=='Paid'))return null;return sc.map(x=>new Date(x.paidAt||o.paidAt||o.date).getTime()).reduce((a,b)=>Math.max(a,b),0)}
   return o.payStatus==='Paid'&&o.paidAt?new Date(o.paidAt).getTime():null;
 }
-const dueBy=o=>{const p=payDoneAt(o);return p&&Number(o.promiseHrs)>0&&!o.pickup?p+o.promiseHrs*3600e3:null};
+/* ---- new flow: customer pays first, then chooses pickup or delivery; the delivery fee is a second payment ---- */
+const FLOW2=o=>!!o&&o.flow===2;
+const gotPay=o=>o.plan?o.plan.schedule.some(x=>x.status==='Paid'):o.payStatus==='Paid';
+const payRecv=o=>gotPay(o)||(o.plan?paidLocal().includes(keyOf(o.id,0)):paidLocal().includes(o.id));
+const delSet=o=>o.delFee!=null&&o.delFee!==''&&isFinite(Number(o.delFee));
+const delNeeds=o=>FLOW2(o)&&o.fulfil==='delivery'&&!delSet(o)&&o.status!=='Cancelled';
+const delDue=o=>FLOW2(o)&&o.fulfil==='delivery'&&delSet(o)&&!o.delPaid&&Number(o.delFee)>0&&o.status!=='Cancelled';
+const delWait=o=>paidLocal().includes(o.id+':del');
+const dueBy=o=>{
+  if(o.pickup||(FLOW2(o)&&o.fulfil!=='delivery'))return null;
+  let p=payDoneAt(o);if(!p||!(Number(o.promiseHrs)>0))return null;
+  if(FLOW2(o)){if(!o.delPaid)return null;p=Math.max(p,o.delPaidAt?new Date(o.delPaidAt).getTime():0)}
+  return p+o.promiseHrs*3600e3;
+};
 const NOCASH='Payment is by bank transfer or card only. We do not accept cash, on delivery or at pickup.',NOCASH_T='Pay by bank transfer only. No cash payment, on delivery or at pickup.';
 async function ordPatch(o,f){Object.assign(o,f);if(CLOUD){SNAP.orders=SNAP.orders||{};SNAP.orders[o.id]=JSON.stringify(o);await track(fs.collection('orders').doc(o.id).update(f))}else save()}
 async function cbReverse(o){
@@ -702,11 +947,95 @@ async function lateCredit(o){
 async function afterDelivered(o){await cbCredit(o);await lateCredit(o)}
 function pickBlock(o){
   if(!o.pickup)return '';
-  if(o.payStatus==='Paid'||paidLocal().includes(o.id))return `<div style="margin:10px 0;padding:12px;background:#f0fdf4;border:1px dashed var(--green);border-radius:8px"><b>🏬 Store pickup</b><div style="margin:4px 0">${esc(pickAddr())}</div><div class="mut">Your pickup serial code</div><div style="font-size:26px;font-weight:800;letter-spacing:3px">${esc(o.pickCode)}</div><div class="mut">Show this code at the store.${o.status==='Shipped'?' <b>Your order is ready for pickup.</b>':''}${o.status==='Delivered'?' <b>Collected.</b>':''}</div><a class="btn ghost sm" target="_blank" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(pickAddr())}">Open in Maps</a></div>`;
-  return `<div class="mut" style="margin:8px 0">🏬 Store pickup. Your pickup address and serial code appear here once payment is complete.</div>`;
+  const paid=o.plan?!unpaid(o).length:(o.payStatus==='Paid'||paidLocal().includes(o.id));
+  return `<div class="pickbox"><b>🏬 Store pickup</b><div class="paddr">${esc(pickAddr())}</div>
+  ${paid?`<div class="mut">Your pickup serial code</div><div class="pcode">${esc(o.pickCode)}</div><div class="mut">Show this code at the store.${o.status==='Shipped'?' <b>Your order is ready for pickup.</b>':''}${o.status==='Delivered'?' <b>Collected.</b>':''}</div>`:`<div class="mut">${o.plan?'Your serial code appears once the full amount is paid.':'Your serial code appears once your payment is confirmed.'}</div>`}
+  <a class="btn ghost sm" style="margin-top:8px" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(pickAddr())}">📍 Open in Maps</a></div>`;
 }
 function pickupModal(o){
-  modal(`<h3>Payment received 🎉</h3><p class="mut">Order ${o.id}</p>${pickBlock(o)}<p class="mut">${NOCASH}</p><div class="row end"><button class="btn" data-a="myorders">My orders</button></div>`);
+  modal(`<h3>🏬 Store pickup</h3><p class="mut">Order ${o.id}</p>${pickBlock(o)}<p class="mut" style="margin-top:8px">${NOCASH}</p><div class="row end"><button class="btn" data-a="myorders">My orders</button></div>`);
+}
+/* ---- step 3 for the customer: choose pickup or delivery after paying ---- */
+async function custPatch(o,f){
+  const bak={};Object.keys(f).forEach(k=>bak[k]=o[k]);Object.assign(o,f);
+  if(!CLOUD){save();return true}
+  try{await fs.collection('orders').doc(o.id).update(f);SNAP.orders=SNAP.orders||{};SNAP.orders[o.id]=JSON.stringify(o);return true}
+  catch(e){Object.keys(bak).forEach(k=>{if(bak[k]===undefined)delete o[k];else o[k]=bak[k]});console.error(e);toast(e&&e.code==='permission-denied'?'Not allowed yet. The shop must publish the new Firestore rules.':'Could not save. Check your internet and try again.',5000);return false}
+}
+function fulfilModal(id){
+  const o=DB.orders.find(x=>x.id===id);if(!o)return;
+  if(o.fulfil==='pickup')return pickupModal(o);
+  if(o.fulfil==='delivery'&&delSet(o))return toast('Your delivery details are already with us. See Orders.');
+  modal(`<h3>${payRecv(o)?'Payment received 🎉':'Pickup or delivery'}</h3><p class="mut">Order ${o.id} · last step. How do you want to get your order?</p>
+  <div class="opts"><button class="opt" data-a="fulpick" data-id="${o.id}"><span class="oi">🏬</span><span><b>Pick up from our store</b><small>Free · ${esc(pickAddr())}</small></span></button>
+  <button class="opt" data-a="fuldeliv" data-id="${o.id}"><span class="oi">🚚</span><span><b>Deliver to my address</b><small>Tell us where. We send your delivery price within 1 hour. Delivery is 24 hours in Lagos, 72 hours in other states.</small></span></button></div>
+  <p class="mut" style="margin-top:10px">You can also do this later from <b>Orders</b>.</p>`);
+}
+function delivModal(id){
+  const o=DB.orders.find(x=>x.id===id);if(!o)return;
+  const u=DB.users.find(x=>x.id===DB.session.user)||{},ad=u.addrs||[],dv=o.fulfil==='delivery',g=k=>dv?esc(o[k]||''):'';
+  modal(`<h3>🚚 Delivery details</h3><p class="mut">Order ${o.id}</p><form data-f="fuldel" data-id="${o.id}">
+  ${ad.length?`<label>Use a saved address</label><select name="addrsel" data-i="faddr"><option value="">Choose…</option>${ad.map((a,i)=>`<option value="${i}">${esc(a.label)}</option>`).join('')}</select>`:''}
+  <label>Delivery state</label><select name="state" required>${STATES.map(x=>`<option ${x===(o.state||'Lagos')?'selected':''}>${x}</option>`).join('')}</select>
+  <div class="two"><div><label>Receiver name</label><input name="rname" required value="${esc((dv?o.name:'')||o.buyerName||o.name||u.name||'')}"></div><div><label>Receiver phone</label><input name="rphone" type="tel" required value="${esc((dv?o.phone:'')||o.buyerPhone||o.phone||u.phone||'')}"></div></div>
+  <label>House number and street</label><input name="raddr" required value="${g('address')}">
+  <label>Nearest landmark or bus stop</label><input name="rlandmark" required value="${g('landmark')}">
+  <label>Area / LGA</label><input name="rcity" required value="${g('city')}">
+  <label>Alternative phone (optional)</label><input name="rphone2" type="tel" value="${g('phone2')}">
+  <label>Alternative address (optional)</label><input name="raddr2" value="${g('altAddress')}">
+  <label>Delivery notes (optional)</label><input name="rnotes" placeholder="Gate colour, who to call, best time" value="${g('notes')}">
+  <label class="chk"><input type="checkbox" name="rsave" checked>Save this address for next time</label>
+  <button class="btn full" style="margin-top:12px">Save and get my delivery price</button></form>
+  <p class="mut" style="margin-top:8px">We send your delivery price within 1 hour. You pay it from <b>Orders</b>. Delivery takes 24 hours in Lagos and 72 hours in other states after you pay it.</p>`);
+}
+/* ---- the delivery fee is a second payment ---- */
+function payDelivery(id){
+  const o=DB.orders.find(x=>x.id===id);if(!o||!delDue(o))return;
+  const s=DB.settings,card=s.card&&PAYSTACK_KEY,tr=s.transfer;
+  if(card&&!tr)return delCard(o);if(tr&&!card)return delTransfer(o);
+  modal(`<h3>Pay delivery fee: ${fmt(o.delFee)}</h3><p class="mut">Order ${o.id} · delivery to ${esc(o.state)}</p>${card||tr?`<div class="row" style="margin-top:12px;flex-direction:column;align-items:stretch;gap:8px">${card?`<button class="btn" data-a="delcard" data-id="${o.id}">Pay by card</button>`:''}${tr?`<button class="btn ghost" data-a="deltrans" data-id="${o.id}">Pay by bank transfer</button>`:''}</div>`:'<p>No payment method is available right now. Please contact us.</p>'}<p style="color:var(--bad);font-size:13px;margin-top:8px"><b>${NOCASH}</b></p>`);
+}
+async function delCard(o){
+  try{if(!window.PaystackPop)await loadScript('https://js.paystack.co/v1/inline.js')}catch(e){return toast('Could not load Paystack')}
+  const em=o.email||(au&&au.currentUser&&au.currentUser.email)||'';if(!em)return toast('Add an email to your account first');
+  PaystackPop.setup({key:PAYSTACK_KEY,email:em,amount:Math.round(Number(o.delFee)*100),currency:'NGN',ref:o.id+'-DEL-'+Date.now(),metadata:{orderId:o.id,kind:'delivery'},
+    callback:function(r){markPaidLocal(o.id+':del');closeModal();toast('Delivery fee received. Thank you!');if(!CLOUD){o.delPaid=true;o.delPaidAt=new Date().toISOString();save()}if(['orders','track'].includes(S.view))renderStore();if(CLOUD)confirmPay(r.reference,o.id)},
+    onClose:function(){toast('Payment not completed. You can pay from Orders.')}}).openIframe();
+}
+function delTransfer(o){
+  const s=DB.settings;
+  modal(`<h3>Pay ${fmt(o.delFee)} by bank transfer</h3><pre style="background:var(--bg);padding:10px;border-radius:8px;margin:10px 0;white-space:pre-wrap">${esc(s.bank)}\nAmount: ${fmt(o.delFee)}\nReference: ${o.id}-DEL</pre><p class="mut">Transfer, then send proof on WhatsApp. We mark it paid when we confirm it.</p><p style="color:var(--bad);font-size:13px"><b>${NOCASH_T}</b></p><div class="row end"><a class="btn ghost" target="_blank" href="https://wa.me/${esc(s.whatsapp)}?text=${encodeURIComponent('Delivery fee for '+o.id+' '+fmt(o.delFee))}">Send proof on WhatsApp</a><button class="btn green" data-a="deldone" data-id="${o.id}">I have paid</button></div>`);
+}
+/* ---- My orders (customer) ---- */
+function stepsHtml(o){
+  const f=o.fulfil||'',st=[{t:'Paid',d:payRecv(o)},{t:'Pickup or delivery',d:!!f}];
+  if(f==='delivery')st.push({t:'Delivery fee',d:!!o.delPaid||(delSet(o)&&Number(o.delFee)===0)});
+  st.push({t:f==='pickup'?'Ready':'Shipped',d:['Shipped','Delivered'].includes(o.status)},{t:f==='pickup'?'Collected':'Delivered',d:o.status==='Delivered'});
+  const cur=st.findIndex(x=>!x.d);
+  return `<div class="stp">${st.map((x,i)=>`<div class="${x.d?'done':i===cur?'cur':''}"><i>${x.d?'✓':i+1}</i><span>${x.t}</span></div>`).join('')}</div>`;
+}
+function orderCard(o){
+  const f=o.fulfil||'',paid=payRecv(o),cx=o.status==='Cancelled';let h='';
+  if(!cx){
+    if(o.plan)h+=instBlock(o);
+    else if(o.payStatus==='Pending')h+=paidLocal().includes(o.id)?'<div class="note ok">✅ Payment received. We are confirming it.</div>':`<div class="payrow"><div><div class="mut">Amount to pay</div><b>${fmt(o.total)}</b></div><button class="btn green" data-a="paynow" data-id="${o.id}">Pay now</button></div>`;
+    if(paid&&!f)h+=`<div class="callout"><b>One last step</b><div class="mut">Choose how you want to get this order.</div><button class="btn green full" style="margin-top:8px" data-a="fulfil" data-id="${o.id}">📦 Choose pickup or delivery</button></div>`;
+    if(f==='pickup')h+=pickBlock(o);
+    if(f==='delivery'){
+      h+=`<div class="addrbox"><b>🚚 Delivery to</b><div>${esc(o.name)} · ${esc(o.phone)}</div><div class="mut">${esc(o.address)}${o.landmark?', near '+esc(o.landmark):''}, ${esc(o.city)}, ${esc(o.state)}</div></div>`;
+      if(!delSet(o))h+='<div class="note warn">⏳ We are working out your delivery price. You will see it here within 1 hour.</div>';
+      else if(delDue(o))h+=delWait(o)?'<div class="note ok">✅ Delivery fee received. We are confirming it.</div>':`<div class="payrow"><div><div class="mut">Delivery price (${esc(o.state)})</div><b>${fmt(o.delFee)}</b></div><button class="btn green" data-a="paydel" data-id="${o.id}">Pay delivery fee</button></div>`;
+      else h+=`<div class="note ok">✅ Delivery fee ${Number(o.delFee)>0?'paid':'is free'}.</div>`;
+      const d=dueBy(o);if(d&&o.status!=='Delivered')h+=`<div class="mut" style="margin-top:6px">🚚 Delivery due by <b>${tstr(d)}</b>. If it is later you get ${fmt(lateAmt())} cashback.</div>`;
+      if(o.status!=='Delivered'&&!o.delPaid&&!(delSet(o)&&Number(o.delFee)===0))h+=`<div style="margin-top:6px"><a href="#" data-a="fulfil" data-id="${o.id}" class="lnk">${delSet(o)?'Switch to store pickup':'Change address or switch to pickup'}</a></div>`;
+    }
+    if(f==='delivery'&&delSet(o)&&!delDue(o))h+=`<button class="btn ghost sm" style="margin-top:8px;margin-right:6px" data-a="track">🚚 Track delivery</button>`;
+    if(!paid&&o.status==='Pending'&&!(o.plan&&paidAmt(o)>0))h+=`<div style="margin-top:8px"><button class="btn sm red" data-a="cancelmine" data-id="${o.id}">Cancel order</button></div>`;
+  }
+  return `<div class="oc ${cx?'cx':''}"><div class="row sp"><b>${o.id}</b>${stateTag(o.status)}</div>
+  <div class="mut">${dstr(o.date)} · ${fmt(o.total)}${o.plan?' · installments':''} · ${o.payStatus==='Paid'?'Paid':paid?'Payment received':'Awaiting payment'}</div>
+  <div class="oitems">${o.items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</div>
+  ${cx?'':stepsHtml(o)}${h}</div>`;
 }
 function pickups(){
   const l=DB.orders.filter(o=>o.pickup).reverse(),q=(A.pq||'').trim().toUpperCase(),hit=q?l.filter(o=>String(o.pickCode).toUpperCase().includes(q)||o.id.toUpperCase().includes(q)||String(o.phone||'').includes(A.pq.trim())):[];
@@ -728,15 +1057,15 @@ function sugRender(){
   const hit=searchRank(act,q).slice(0,5),dm=didYouMean(q);
   if(hit.length){
     const cs=new Set(hit.slice(0,2).map(p=>p.cat)),ids=new Set(hit.map(p=>p.id)),sim=act.filter(p=>!ids.has(p.id)&&p.stock>0&&cs.has(p.cat)).sort((a,b)=>(b.sold||0)-(a.sold||0)).slice(0,2);
-    el.innerHTML=`<div class="sh">Products</div>${hit.map(p=>`<div class="sg" data-a="view" data-id="${p.id}"><span><b>${esc(p.name)}</b><div class="mut">${esc(cat(p.cat).name)}${p.stock<=0?' · Out of stock':''}</div></span><b>${fmt(fprice(p))}</b></div>`).join('')}${sim.length?`<div class="sh">Similar</div>${sim.map(p=>`<div class="sg" data-a="view" data-id="${p.id}"><span>${esc(p.name)}</span><span class="mut">${fmt(fprice(p))}</span></div>`).join('')}`:''}<div class="sg" data-a="home" style="justify-content:center;color:var(--acc);font-weight:700">See all results for “${esc(q)}”</div>`;
+    el.innerHTML=`<div class="sh">Products</div>${hit.map(p=>`<div class="sg" data-a="view" data-id="${p.id}"><span><b>${esc(p.name)}</b><div class="mut">${esc(cat(p.cat).name)}</div></span><b>${fmt(fprice(p))}</b></div>`).join('')}${sim.length?`<div class="sh">Similar</div>${sim.map(p=>`<div class="sg" data-a="view" data-id="${p.id}"><span>${esc(p.name)}</span><span class="mut">${fmt(fprice(p))}</span></div>`).join('')}`:''}<div class="sg" data-a="home" style="justify-content:center;color:var(--acc);font-weight:700">See all results for “${esc(q)}”</div>`;
   }else{
-    const pop=act.filter(p=>p.stock>0).sort((a,b)=>(b.sold||0)-(a.sold||0)).slice(0,3);
+    const pop=act.filter(p=>true).sort((a,b)=>(b.sold||0)-(a.sold||0)).slice(0,3);
     el.innerHTML=`<div style="padding:10px 12px">No exact match for “${esc(q)}”.${dm?` Did you mean <a href="#" data-a="didyou" data-id="${esc(dm)}" style="color:var(--acc);font-weight:700">${esc(dm)}</a>?`:''}</div>${pop.length?`<div class="sh">Popular right now</div>${pop.map(p=>`<div class="sg" data-a="view" data-id="${p.id}"><span>${esc(p.name)}</span><span class="mut">${fmt(fprice(p))}</span></div>`).join('')}`:''}`;
   }
 }
 function simRender(l){
   const el=$('#sim');if(!el)return;if(!S.q){el.innerHTML='';return}
-  const act=DB.products.filter(p=>p.active&&p.stock>0),ids=new Set(l.map(p=>p.id));let sim=[];
+  const act=DB.products.filter(p=>p.active),ids=new Set(l.map(p=>p.id));let sim=[];
   if(l.length){const top=l.slice(0,3),cs=new Set(top.map(p=>p.cat)),bs=new Set(top.map(p=>p.brand)),sc=p=>(cs.has(p.cat)?2:0)+(bs.has(p.brand)?1:0)+(p.sold||0)/100;sim=act.filter(p=>!ids.has(p.id)&&cs.has(p.cat));if(sim.length<3)sim=sim.concat(act.filter(p=>!ids.has(p.id)&&!cs.has(p.cat)&&bs.has(p.brand)));sim=sim.sort((a,b)=>sc(b)-sc(a)).slice(0,6)}
   else sim=act.slice().sort((a,b)=>(b.sold||0)-(a.sold||0)).slice(0,6);
   el.innerHTML=sim.length?`<div class="sec"><h3>${l.length?'Similar products':'Nothing matched. You may like these'}</h3><div class="grid">${sim.map(card).join('')}</div></div>`:'';
@@ -883,8 +1212,8 @@ function trkCard(o){
   <div class="row sp mut" style="font-size:11px">${steps.map(x=>`<span>${x}</span>`).join('')}</div>
   ${o.courier||o.trackNo||o.eta?`<div style="margin:10px 0;padding:10px;background:var(--bg);border-radius:8px">${o.courier?`<div>Courier: <b>${esc(o.courier)}</b></div>`:''}${o.trackNo?`<div>Tracking no: <b>${esc(o.trackNo)}</b></div>`:''}${o.eta?`<div>Expected delivery: <b>${dstr(o.eta)}</b></div>`:''}</div>`:''}
   ${trkMapBox(o)}
-  ${o.pickup?pickBlock(o):dueBy(o)&&o.status!=='Delivered'?`<div class="mut" style="margin:6px 0">🚚 Delivery due by <b>${tstr(dueBy(o))}</b></div>`:o.promiseHrs&&o.status!=='Delivered'?`<div class="mut" style="margin:6px 0">🚚 Delivery ${hrsText(o.promiseHrs)} after payment</div>`:''}
-  ${o.pickup?'':o.detailsPending?`<div style="margin:8px 0"><span class="tag warn">Add your delivery address so we can ship</span> <button class="btn sm" data-a="adddetails" data-id="${o.id}">Add address</button></div>`:`<div class="mut" style="margin:6px 0">Delivering to: ${esc(o.address)}, ${esc(o.city)}, ${esc(o.state)}</div>`}
+  ${o.pickup?pickBlock(o):dueBy(o)&&o.status!=='Delivered'?`<div class="mut" style="margin:6px 0">🚚 Delivery due by <b>${tstr(dueBy(o))}</b></div>`:o.promiseHrs&&o.status!=='Delivered'?`<div class="mut" style="margin:6px 0">🚚 Delivery ${hrsText(o.promiseHrs)} after payment</div>`:FLOW2(o)&&o.fulfil==='delivery'&&delDue(o)?`<div style="margin:6px 0"><span class="tag warn">Pay your delivery fee ${fmt(o.delFee)}</span> <button class="btn sm green" data-a="paydel" data-id="${o.id}">Pay</button></div>`:''}
+  ${o.pickup?'':FLOW2(o)&&!o.fulfil?`<div style="margin:8px 0"><span class="tag warn">${payRecv(o)?'One last step':'Pay first, then choose pickup or delivery'}</span> ${payRecv(o)?`<button class="btn sm green" data-a="fulfil" data-id="${o.id}">Choose pickup or delivery</button>`:''}</div>`:o.detailsPending?`<div style="margin:8px 0"><span class="tag warn">Add your delivery address so we can ship</span> <button class="btn sm" data-a="adddetails" data-id="${o.id}">Add address</button></div>`:`<div class="mut" style="margin:6px 0">Delivering to: ${esc(o.address)}, ${esc(o.city)}, ${esc(o.state)}</div>`}
   <div style="margin-top:8px">${trkEvents(o).map((e,i)=>`<div style="display:flex;gap:10px;padding:6px 0"><div style="width:10px;height:10px;border-radius:50%;margin-top:5px;flex:none;background:${i===0?'var(--ok)':'#cbd5e1'}"></div><div><b>${esc(e.s)}</b>${e.loc?` · ${esc(e.loc)}`:''}<div class="mut">${tstr(e.t)}${e.note?' · '+esc(e.note):''}</div></div></div>`).join('')}</div>
   ${DB.settings.whatsapp?`<a class="btn ghost sm" target="_blank" href="https://wa.me/${String(DB.settings.whatsapp).replace(/\D/g,'').replace(/^0/,'234')}?text=${encodeURIComponent('Hello, I need an update on my order '+o.id)}">Ask about this order</a>`:''}</div>`;
 }
@@ -951,6 +1280,7 @@ function startPayment(o){
 }
 function detailsForm(id){
   const o=DB.orders.find(x=>x.id===id);if(!o)return;
+  if(FLOW2(o))return fulfilModal(id);
   if(o.pickup)return pickupModal(o);
   modal(`<h3>Delivery details</h3><p class="mut">Order ${o.id} · delivering to ${esc(o.state)}</p><form data-f="details" data-id="${o.id}"><label>House number and street</label><input name="address" required><label>Nearest landmark or bus stop</label><input name="landmark" required><div class="two"><div><label>Area / LGA</label><input name="city" required></div><div><label>Alternative phone (optional)</label><input name="phone2" type="tel"></div></div><label>Delivery notes (optional)</label><textarea name="notes" placeholder="Gate colour, who to call, best time"></textarea><button class="btn full" style="margin-top:12px">Save delivery details</button></form>`);
 }
@@ -958,7 +1288,7 @@ function payOrder(id){
   const o=DB.orders.find(x=>x.id===id);if(!o)return;
   if(o.payment==='card'&&PAYSTACK_KEY)return payWithPaystack(o);
   const s=DB.settings;
-  modal(`<h3>Pay ${fmt(o.total)}</h3><p>Order <b>${o.id}</b></p><pre style="background:var(--bg);padding:10px;border-radius:8px;margin:10px 0;white-space:pre-wrap">${esc(s.bank)}\nAmount: ${fmt(o.total)}\nReference: ${o.id}</pre><p class="mut">Pay by bank transfer, then send proof on WhatsApp and we will confirm.</p><p style="color:var(--bad);font-size:13px"><b>${NOCASH_T}</b></p><div class="row end"><a class="btn ghost" target="_blank" href="https://wa.me/${esc(s.whatsapp)}?text=${encodeURIComponent('Payment for '+o.id+' '+fmt(o.total))}">Send proof on WhatsApp</a><button class="btn green" data-a="adddetails" data-id="${o.id}">I have paid. Add delivery address</button></div>`);
+  modal(`<h3>Pay ${fmt(o.total)}</h3><p>Order <b>${o.id}</b></p><pre style="background:var(--bg);padding:10px;border-radius:8px;margin:10px 0;white-space:pre-wrap">${esc(s.bank)}\nAmount: ${fmt(o.total)}\nReference: ${o.id}</pre><p class="mut">Pay by bank transfer, then send proof on WhatsApp and we will confirm.</p><p style="color:var(--bad);font-size:13px"><b>${NOCASH_T}</b></p><div class="row end"><a class="btn ghost" target="_blank" href="https://wa.me/${esc(s.whatsapp)}?text=${encodeURIComponent('Payment for '+o.id+' '+fmt(o.total))}">Send proof on WhatsApp</a><button class="btn green" data-a="paiddone" data-id="${o.id}">I have paid. Next step</button></div>`);
 }
 function authModal(mode){
   modal(`<h3>${mode==='login'?'Login':'Create account'}</h3><form data-f="${mode}">
@@ -970,7 +1300,13 @@ function authModal(mode){
 
 /* ============ ADMIN ============ */
 const A={tab:'dashboard',q:'',ostatus:''};
-const TABS=[['dashboard','📊 Dashboard'],['products','📦 Products'],['seo','🔎 SEO & Pages'],['categories','🗂 Categories'],['orders','🧾 Orders'],['payments','💰 Payments & Refunds'],['pickups','🏬 Pickups'],['installments','💳 Installments'],['cashback','🎁 Cashback'],['customers','👥 Customers'],['inventory','🏭 Inventory'],['coupons','🏷 Coupons'],['banners','🖼 Banners'],['reviews','⭐ Reviews'],['analytics','📈 Analytics'],['insights','📍 Insights'],['settings','⚙️ Settings']];
+const TABS=[['dashboard','📊 Dashboard'],['orders','🧾 Orders'],['payments','💰 Payments & Refunds'],['pickups','🏬 Pickups'],['dispatch','🛵 Dispatch'],['installments','💳 Installments'],['products','📦 Products'],['categories','🗂 Categories'],['inventory','🏭 Inventory'],['coupons','🏷 Coupons'],['banners','🖼 Banners'],['customers','👥 Customers'],['reviews','⭐ Reviews'],['cashback','🎁 Cashback'],['seo','🔎 SEO & Pages'],['analytics','📈 Analytics'],['insights','📍 Insights'],['vault','🔐 The Vault'],['settings','⚙️ Settings']];
+const NAVG=[['Overview',['dashboard']],['Sales',['orders','dispatch','payments','pickups','installments']],['Catalog',['products','vault','categories','inventory','coupons','banners']],['Customers',['customers','reviews','cashback']],['Growth',['seo','analytics','insights']],['Store',['settings']]];
+const NAVB=[['dashboard','🏠','Home'],['orders','🧾','Orders'],['products','📦','Products'],['payments','💰','Payments']];
+const tabName=id=>(TABS.find(t=>t[0]===id)||['',id])[1];
+const tabLbl=id=>tabName(id).replace(/^\S+\s/,'');
+const tabIco=id=>tabName(id).split(' ')[0];
+function admBadge(id){if(id==='dispatch'){const n=vPicks().filter(x=>!(x.v.disp&&x.v.disp[x.k])).length;return n?`<b class="nb">${n}</b>`:''}if(id==='vault'){const n=vTodos().length;return n?`<b class="nb">${n}</b>`:''}if(id==='orders'){const n=DB.orders.filter(needsAct).length;return n?`<b class="nb">${n}</b>`:''}return ''}
 const CRUD={
   categories:{title:'category',def:{name:'',icon:'📦'},fields:[{k:'name',l:'Name'},{k:'icon',l:'Icon (emoji)'}]},
   coupons:{title:'coupon',def:{code:'',type:'percent',value:10,min:0,expires:'',active:true,used:0},fields:[{k:'code',l:'Code'},{k:'type',l:'Type',t:'select',o:['percent','fixed']},{k:'value',l:'Value (% or ₦)',t:'number'},{k:'min',l:'Minimum spend ₦',t:'number'},{k:'expires',l:'Expires',t:'date'},{k:'active',l:'Active',t:'checkbox'}]},
@@ -996,35 +1332,45 @@ function renderAdmin(){
     $('#app').innerHTML=`<div class="login"><div class="logo" style="margin:0 auto 12px;width:fit-content"><img src="${LOGO_O}" alt="Rocero"><div style="text-align:center;font-size:12px;font-weight:700;margin-top:4px">ADMIN</div></div><form data-f="admlogin"><label>Email</label><input name="email" type="email" required><label>Password</label><input name="pass" type="password" required>
     <button class="btn full" style="margin-top:12px">Login</button></form><p class="mut" style="text-align:center;margin-top:10px"><a href="#" data-a="tostore">← Back to store</a></p></div>`;return;
   }
-  const pend=DB.orders.filter(o=>o.status==='Pending').length;
-  const _sd=document.querySelector('.side'),_sl=_sd?_sd.scrollLeft:0;
-  $('#app').innerHTML=`<div class="adm"><div class="side"><div class="logo"><img src="${LOGO_W}" alt="Rocero"> <span style="font-size:12px;opacity:.7">ADMIN</span></div>${TABS.map(t=>`<a class="${A.tab===t[0]?'on':''}" data-a="tab" data-id="${t[0]}">${t[1]}${t[0]==='orders'&&pend?` (${pend})`:''}</a>`).join('')}</div>
-  <div class="main"><div class="bar"><h2>${TABS.find(t=>t[0]===A.tab)[1]}</h2><div class="row"><button class="btn ghost sm" data-a="tostore">View store</button><button class="btn dark sm" data-a="admlogout">Logout</button></div></div><div id="adm">${adminTab()}</div></div></div>`;
-  const _sn=document.querySelector('.side');if(_sn){_sn.scrollLeft=_sl;const on=_sn.querySelector('a.on');if(on&&_sn.scrollWidth>_sn.clientWidth){const t=on.offsetLeft-(_sn.clientWidth-on.offsetWidth)/2;_sn.scrollLeft=Math.max(0,t)}}
+  const _sd=document.querySelector('.side'),_sl=_sd?_sd.scrollTop:0;
+  const warn=(SYNC.err||(PX.diag&&PX.diag.bad))&&A.tab!=='payments'?`<div class="note warn" data-a="tab" data-id="payments" style="cursor:pointer">⚠ Automatic payment confirmation needs attention. Tap here to fix it.</div>`:'';
+  $('#app').innerHTML=`<div class="adm"><div class="side"><div class="logo"><img src="${LOGO_W}" alt="Rocero"> <span style="font-size:11px;opacity:.7;letter-spacing:1px">ADMIN</span></div>${NAVG.map(g=>`<div class="ng">${g[0]}</div>${g[1].map(id=>`<a class="${A.tab===id?'on':''}" data-a="tab" data-id="${id}"><span class="ni">${tabIco(id)}</span>${tabLbl(id)}${admBadge(id)}</a>`).join('')}`).join('')}</div>
+  <div class="main"><div class="bar"><div class="row"><h2>${tabLbl(A.tab)}</h2><span class="live" title="Updates appear instantly"><i></i>Live</span></div><div class="row"><button class="btn ghost sm" data-a="tostore">View store</button><button class="btn dark sm" data-a="admlogout">Logout</button></div></div>${warn}<div id="adm">${adminTab()}</div></div>
+  <div class="bnav">${NAVB.map(t=>`<a class="${A.tab===t[0]?'on':''}" data-a="tab" data-id="${t[0]}"><span>${t[1]}</span>${t[2]}${admBadge(t[0])}</a>`).join('')}<a class="${NAVB.some(t=>t[0]===A.tab)?'':'on'}" data-a="admmore"><span>☰</span>More</a></div></div>`;
+  const _sn=document.querySelector('.side');if(_sn)_sn.scrollTop=_sl;
 }
 function refreshAdmin(){const y=window.scrollY;renderAdmin();window.scrollTo(0,y)}
-function adminTab(){return ({dashboard,products,seo:seoTab,categories,orders,pickups,installments,cashback:cashbackTab,customers,inventory,coupons,banners,reviews,shipping,payments,analytics,insights,settings})[A.tab]()}
+function adminTab(){return ({dashboard,products,seo:seoTab,categories,orders,pickups,installments,cashback:cashbackTab,customers,inventory,coupons,banners,reviews,shipping,payments,analytics,insights,vault:vaultTab,dispatch:dispatchTab,settings})[A.tab]()}
 
 function dashboard(){
   const ro=revenueOrders(),rev=ro.reduce((a,o)=>a+(o.plan?paidAmt(o):o.total),0),low=DB.products.filter(p=>p.stock<=DB.settings.lowStock);
   const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));const k=d.toDateString();return [d.toLocaleDateString('en',{weekday:'short'}),DB.orders.filter(o=>o.status!=='Cancelled'&&new Date(o.date).toDateString()===k).reduce((a,o)=>a+o.total,0)]});
   const top=[...DB.products].sort((a,b)=>b.sold-a.sold).slice(0,5);
-  return `<div class="kpis">
+  const live=DB.orders.filter(o=>o.status!=='Cancelled');
+  const todo=[
+    ['🚚','Set delivery price',live.filter(delNeeds).concat(live.filter(o=>o.quotePending)),'action'],
+    ['📦','Ready to ship / prepare',live.filter(readyShip),'action'],
+    ['⏳','Waiting for customer to pick pickup/delivery',live.filter(o=>FLOW2(o)&&gotPay(o)&&!o.fulfil),''],
+    ['⚠️','Payments to review',live.filter(o=>o.payNote),'action'],
+    ['💵','Unpaid orders',live.filter(o=>!gotPay(o)),'unpaid']
+  ].filter(x=>x[2].length);
+  const ovd=live.filter(o=>o.plan&&unpaid(o).some(x=>instState(x)==='Overdue')).length;
+  return `<div class="todo">${todo.length?todo.map(t=>`<div class="tdi" data-a="dgo" data-id="${t[3]}"><span class="ti">${t[0]}</span><span class="tl2">${t[1]}</span><b>${t[2].length}</b></div>`).join(''):'<div class="tdi ok"><span class="ti">✅</span><span class="tl2">You are all caught up. Nothing needs action.</span></div>'}${ovd?`<div class="tdi" data-a="tab" data-id="installments"><span class="ti">💳</span><span class="tl2">Overdue installments</span><b>${ovd}</b></div>`:''}</div>
+  <div class="kpis">
   <div class="kpi"><div class="mut">Revenue (paid)</div><div class="v">${fmt(rev)}</div></div>
   <div class="kpi"><div class="mut">Orders</div><div class="v">${DB.orders.length}</div></div>
-  <div class="kpi"><div class="mut">Pending orders</div><div class="v">${DB.orders.filter(o=>o.status==='Pending').length}</div></div>
   <div class="kpi"><div class="mut">Customers</div><div class="v">${DB.users.length}</div></div>
-  <div class="kpi"><div class="mut">Products</div><div class="v">${DB.products.length}</div></div>
   <div class="kpi"><div class="mut">Low stock</div><div class="v" style="color:${low.length?'var(--bad)':'inherit'}">${low.length}</div></div></div>
   <div class="cols"><div class="sec"><h3>Sales, last 7 days</h3>${barChart(days.map(d=>[d[0],d[1]]),short)}</div>
   <div class="sec"><h3>Top selling</h3>${top.map(p=>`<div class="row sp" style="padding:5px 0"><span>${esc(p.name)}</span><b>${p.sold||0} sold</b></div>`).join('')}</div></div>
-  <div class="cols"><div class="sec"><h3>Recent orders</h3>${[...DB.orders].reverse().slice(0,6).map(o=>`<div class="row sp" style="padding:5px 0"><span>${o.id} · ${esc(o.name)}</span><span>${fmt(o.total)} ${stateTag(o.status)}</span></div>`).join('')||'<div class="empty">No orders</div>'}</div>
+  <div class="cols"><div class="sec"><h3>Recent orders</h3>${[...DB.orders].reverse().slice(0,6).map(o=>`<div class="row sp rcl" data-a="oview" data-id="${o.id}"><span>${o.id} · ${esc(o.buyerName||o.name)}</span><span>${fmt(o.total)} ${stateTag(o.status)}</span></div>`).join('')||'<div class="empty">No orders</div>'}</div>
   <div class="sec"><h3>Low stock alerts</h3>${low.map(p=>`<div class="row sp" style="padding:5px 0"><span>${esc(p.name)}</span><span class="tag ${p.stock<=0?'bad':'warn'}">${p.stock} left</span></div>`).join('')||'<div class="empty">All good</div>'}</div></div>`;
 }
 function products(){
-  const q=A.q.toLowerCase(),l=DB.products.filter(p=>!q||(p.name+p.brand+p.sku).toLowerCase().includes(q));
-  return `<div class="row sp" style="margin-bottom:10px"><input id="aq" placeholder="Search products..." value="${esc(A.q)}" style="max-width:300px"><div class="row"><button class="btn ghost sm" data-a="csvprod">Export CSV</button><button class="btn" data-a="pedit" data-id="">+ Add product</button></div></div>`+
-  `<div class="sec">${l.length?l.map(p=>`<div class="pcard"><img class="thumb" loading="lazy" src="${img(p)}"><div style="flex:1;min-width:0"><b>${esc(p.name)}</b><div class="mut">${esc(cat(p.cat).name)} · ${esc(p.sku)}</div><div>${fmt(fprice(p))}${p.discount?` <span class="mut"><s>${fmt(p.price)}</s> -${p.discount}%</span>`:''} · Stock ${p.stock}</div><div style="margin:4px 0">${p.active?'<span class="tag ok">Active</span>':'<span class="tag">Hidden</span>'}${p.flash?' <span class="tag bad">Flash</span>':''}${p.featured?' <span class="tag blue">Featured</span>':''}</div><div class="row"><button class="btn sm" data-a="pedit" data-id="${p.id}">Edit</button><button class="btn ghost sm" data-a="ptoggle" data-id="${p.id}">${p.active?'Hide':'Show'}</button><button class="btn red sm" data-a="del" data-col="products" data-id="${p.id}">Delete</button></div></div></div>`).join(''):'<div class="empty">No products yet</div>'}</div>`;
+  const q=A.q.toLowerCase(),arch=A.pt==='archive',all=DB.products.filter(p=>!q||(p.name+p.brand+p.sku).toLowerCase().includes(q)),nA=DB.products.filter(p=>!p.archived).length,nR=DB.products.filter(p=>p.archived).length,l=all.filter(p=>!!p.archived===arch);
+  return `<div class="row sp" style="margin-bottom:10px"><input id="aq" placeholder="Search products..." value="${esc(A.q)}" style="max-width:300px"><div class="row"><button class="btn ghost sm" data-a="csvprod">Export CSV</button><button class="btn" data-a="pedit" data-id="">+ Add product</button></div></div>
+  <div class="chips"><span class="chip ${arch?'':'on'}" data-a="ptab" data-id="active">Active <b class="cnt" style="background:#6b7280">${nA}</b></span><span class="chip ${arch?'on':''}" data-a="ptab" data-id="archive">🗄 Archive <b class="cnt" style="background:#6b7280">${nR}</b></span></div>`+
+  `<div class="sec">${l.length?l.map(p=>`<div class="pcard"><img class="thumb" loading="lazy" src="${img(p)}"><div style="flex:1;min-width:0"><b>${esc(p.name)}</b><div class="mut">${esc(cat(p.cat).name)} · ${esc(p.sku)}</div><div>${fmt(fprice(p))}${p.discount?` <span class="mut"><s>${fmt(p.price)}</s> -${p.discount}%</span>`:''} · Stock ${p.stock}</div><div style="margin:4px 0">${arch?'<span class="tag">Archived</span>':p.active?'<span class="tag ok">Active</span>':'<span class="tag">Hidden</span>'}${p.flash?' <span class="tag bad">Flash</span>':''}${p.featured?' <span class="tag blue">Featured</span>':''}</div><div class="row">${arch?`<button class="btn green sm" data-a="punarch" data-id="${p.id}">Activate</button><button class="btn red sm" data-a="del" data-col="products" data-id="${p.id}">Delete</button>`:`<button class="btn sm" data-a="pedit" data-id="${p.id}">Edit</button><button class="btn ghost sm" data-a="ptoggle" data-id="${p.id}">${p.active?'Hide':'Show'}</button><button class="btn ghost sm" data-a="parch" data-id="${p.id}">🗄 Archive</button>`}</div></div></div>`).join(''):`<div class="empty">${arch?'Nothing archived. Use the Archive button on a product to put it away without deleting it.':'No products yet'}</div>`}</div>`;
 }
 function productForm(id){
   const p=id?DB.products.find(x=>x.id===id):{name:'',cat:DB.categories[0]?.id,brand:'',price:0,discount:0,stock:0,sku:'RC-'+(1000+DB.products.length),desc:'',specs:'',warranty:'12 months',image:'',active:true,flash:false,featured:false};
@@ -1037,7 +1383,6 @@ function productForm(id){
   <label class="chk"><input type="checkbox" name="instOn" ${p.instOn?'checked':''}>Allow installments for this product</label>
   <p class="mut" style="margin:0 0 6px">Installments: deposit starts at ${minDep()}% (customer can pay more) and the rest is split into ${monthsN()} automatic monthly payments. Change this in Settings.</p>
   <label class="chk"><input type="checkbox" name="cbEarn" ${p.cbEarn?'checked':''}>🎁 Customer earns cashback when buying this</label>
-  <label class="chk"><input type="checkbox" name="cbPay" ${p.cbPay?'checked':''}>🎁 Customer can pay for this with cashback</label>
   <label>Search keywords (other names people use, separated by commas)</label><input name="tags" placeholder="e.g. gen, light, fridge, freezer" value="${esc(p.tags||'')}">
   <label>Google page title (optional, leave empty to auto-generate)</label><input name="seoTitle" maxlength="70" value="${esc(p.seoTitle||'')}">
   <label>Google description (optional, up to 158 letters)</label><textarea name="seoDesc" rows="2" maxlength="158">${esc(p.seoDesc||'')}</textarea>
@@ -1065,22 +1410,234 @@ function categories(){
   return `<div class="row end" style="margin:0 0 10px"><button class="btn ghost" data-a="popcats">+ Add popular store categories</button> <button class="btn" data-a="crudopen" data-col="categories" data-id="">+ Add category</button></div>`+
   tbl(['Icon','Name','Products',''],DB.categories.map(c=>`<tr><td style="font-size:22px">${c.icon}</td><td>${esc(c.name)}</td><td>${DB.products.filter(p=>p.cat===c.id).length}</td><td><button class="btn ghost sm" data-a="crudopen" data-col="categories" data-id="${c.id}">Edit</button> <button class="btn red sm" data-a="del" data-col="categories" data-id="${c.id}">Del</button></td></tr>`));
 }
-function orders(){
-  const l=[...DB.orders].reverse().filter(o=>!A.ostatus||o.status===A.ostatus);
-  return `<div class="row sp" style="margin-bottom:10px"><div class="row">${['',...STATUSES,'Cancelled'].map(s=>`<span class="chip ${A.ostatus===s?'on':''}" data-a="ofilter" data-id="${s}">${s||'All'}</span>`).join('')}</div><button class="btn ghost sm" data-a="csvord">Export CSV</button></div>`+
-  tbl(['Order','Customer','Date','Total','Payment','Status',''],l.map(o=>`<tr data-a="oview" data-id="${o.id}" style="cursor:pointer"><td><b>${o.id}</b></td><td>${esc(o.name)}<div class="mut">${esc(o.state)}</div></td><td>${dstr(o.date)}</td><td>${fmt(o.total)}</td><td>${esc(o.payment)} ${stateTag(o.payStatus)}${o.plan?`<div class="mut">Balance ${fmt(balOf(o))}</div>`:''}</td><td>${stateTag(o.status)}${o.pickup?' <span class="tag blue">Pickup '+esc(o.pickCode)+'</span>':''}${o.quotePending&&o.status!=='Cancelled'?' <span class="tag bad">Needs delivery price</span>':''}${o.detailsPending&&o.status!=='Cancelled'?' <span class="tag warn">Waiting for address</span>':''}</td><td><button class="btn ghost sm" data-a="oview" data-id="${o.id}">Manage</button></td></tr>`));
+
+/* ===== The Vault ===== */
+function ensureVault(){let n=0;DB.products.forEach(p=>{if(!DB.vault.some(v=>v.productId===p.id)){DB.vault.push({id:'v_'+p.id,productId:p.id,pic:'',rpic:'',rprice:'',addr:'',phone:'',wa:'',note:'',done:{}});n++}});if(n)save();return n}
+const vOf=pid=>DB.vault.find(v=>v.productId===pid&&v.kind!=='rocero');
+function vTodos(){
+  const since=DB.settings.vaultSince?new Date(DB.settings.vaultSince).getTime():Infinity,out=[];
+  DB.orders.forEach(o=>{if(o.status==='Cancelled'||o.payStatus==='Refunded'||new Date(o.date).getTime()<since)return;
+    o.items.forEach(it=>{const v=vOf(it.id);if(!v||v.deleted||v.archived)return;const k=o.id+':'+it.id;if(v.done&&v.done[k])return;out.push({k,o,it,v})})});
+  return out.sort((a,b)=>new Date(b.o.date)-new Date(a.o.date));
 }
-function orderModal(id){
+function vaultTab(){
+  ensureVault();
+  const q=(A.vq||'').toLowerCase(),t=A.vt==='rocero'?'rocero':'vendors',arch=A.va==='archive',n=vTodos().length;
+  const vend=DB.vault.filter(v=>v.kind!=='rocero'&&!v.deleted&&DB.products.some(p=>p.id===v.productId)),roc=DB.vault.filter(v=>v.kind==='rocero');
+  const list=t==='vendors'?vend:roc,nA=list.filter(v=>!v.archived).length,nR=list.filter(v=>v.archived).length;
+  const head=`<div class="row sp" style="margin-bottom:10px;flex-wrap:nowrap"><input id="vq" placeholder="Search the vault..." value="${esc(A.vq||'')}" style="max-width:300px;flex:1;min-width:0"><span style="flex:none"></span><button class="btn ${n?'':'ghost'} vtodo" style="flex:none" data-a="vtodo">🔔 To-do${n?` <b class="cnt">${n}</b>`:''}</button></div>
+  <div class="chips"><span class="chip ${t==='vendors'?'on':''}" data-a="vsub" data-id="vendors">🏭 Vendors Vault</span><span class="chip ${t==='rocero'?'on':''}" data-a="vsub" data-id="rocero">🔐 Rocero's Vault</span></div>
+  <div class="chips"><span class="chip ${arch?'':'on'}" data-a="vtab" data-id="active">Active <b class="cnt" style="background:#6b7280">${nA}</b></span><span class="chip ${arch?'on':''}" data-a="vtab" data-id="archive">🗄 Archive <b class="cnt" style="background:#6b7280">${nR}</b></span></div>`;
+  const dots=v=>`<td class="vdots"><button class="dots" data-a="vmenu" data-id="${v.id}" aria-label="Options">⋮</button></td>`;
+  if(t==='vendors'){
+    const rows=vend.filter(v=>!!v.archived===arch).map(v=>[DB.products.find(p=>p.id===v.productId),v]).filter(([p])=>!q||(p.name+' '+(p.brand||'')+' '+(p.sku||'')).toLowerCase().includes(q));
+    return head+`<div class="mut" style="margin-bottom:6px">Every product you post is linked here automatically. Type in any cell, it saves by itself. Use ⋮ on a row for more.</div><div class="vwrap"><table class="vt"><tr><th class="vc1">Product</th><th>Public price</th><th>Picture</th><th class="vl">Rocero</th><th>Price</th><th>Address</th><th>Phone number</th><th>WhatsApp number</th><th></th></tr>`+
+    (rows.length?rows.map(([p,v])=>{const wa=String(v.wa||'').replace(/\D/g,'').replace(/^0/,'234'),ph=String(v.phone||'').replace(/\s/g,'');
+      return `<tr id="vr-${v.id}"><td class="vc1"><b>${esc(p.name)}</b><div class="mut">${esc(p.brand||'')} ${esc(p.sku||'')}</div><a class="lnk" data-a="pedit" data-id="${p.id}">🔗 Open product</a></td>
+      <td><b>${fmt(fprice(p))}</b>${p.discount?`<div class="mut"><s>${fmt(p.price)}</s></div>`:''}</td>
+      <td><img class="vimg" src="${v.pic||img(p)}" alt=""><label class="btn ghost sm vadd">📷 ${v.pic?'Change':'Add'} picture<input type="file" accept="image/*" hidden data-vpic="pic" data-id="${v.id}"></label></td>
+      <td class="vl"><img class="vimg" ${v.rpic?`src="${v.rpic}"`:'style="visibility:hidden"'} alt=""><label class="btn ghost sm vadd">📷 ${v.rpic?'Change':'Add'} picture<input type="file" accept="image/*" hidden data-vpic="rpic" data-id="${v.id}"></label></td>
+      <td><input type="number" min="0" step="any" data-vf="rprice" data-id="${v.id}" value="${esc(v.rprice)}" placeholder="₦"></td>
+      <td><textarea rows="2" data-vf="addr" data-id="${v.id}" placeholder="Vendor address">${esc(v.addr)}</textarea></td>
+      <td><input type="tel" data-vf="phone" data-id="${v.id}" value="${esc(v.phone)}" placeholder="080...">${ph?`<a class="lnk" href="tel:${esc(ph)}">📞 Call</a>`:''}</td>
+      <td><input type="tel" data-vf="wa" data-id="${v.id}" value="${esc(v.wa)}" placeholder="080...">${wa?`<a class="lnk" target="_blank" rel="noopener" href="https://wa.me/${wa}">💬 Chat</a>`:''}</td>${dots(v)}</tr>`}).join(''):`<tr><td colspan="9" class="empty">${arch?'Nothing archived':'No products yet'}</td></tr>`)+`</table></div>`;
+  }
+  const rows=roc.filter(v=>!!v.archived===arch&&(!q||String(v.name||'').toLowerCase().includes(q)));
+  return head+`<div class="mut" style="margin-bottom:6px">Items you sent here with ⋮ → Add item to Rocero. These are copies, so changes in the Vendors Vault do not touch them.</div><div class="vwrap rv"><table class="vt"><tr><th class="vc1">Product</th><th>Picture</th><th>Price</th><th>Address</th><th></th></tr>`+
+  (rows.length?rows.map(v=>`<tr id="vr-${v.id}"><td class="vc1"><textarea rows="2" data-vf="name" data-id="${v.id}" placeholder="Product name">${esc(v.name)}</textarea></td>
+    <td><img class="vimg" ${v.pic?`src="${v.pic}"`:'style="visibility:hidden"'} alt=""><label class="btn ghost sm vadd">📷 ${v.pic?'Change':'Add'} picture<input type="file" accept="image/*" hidden data-vpic="pic" data-id="${v.id}"></label></td>
+    <td><input type="number" min="0" step="any" data-vf="price" data-id="${v.id}" value="${esc(v.price)}" placeholder="₦"></td>
+    <td><textarea rows="2" data-vf="addr" data-id="${v.id}" placeholder="Address">${esc(v.addr)}</textarea></td>${dots(v)}</tr>`).join(''):`<tr><td colspan="5" class="empty">${arch?'Nothing archived':'Empty. In the Vendors Vault tap ⋮ on a product and choose Add item to Rocero.'}</td></tr>`)+`</table></div>`;
+}
+function vTodoModal(){
+  const l=vTodos();
+  modal(`<h3>🔔 Vault to-do</h3><div class="mut" style="margin-bottom:8px">Products from new orders that you need to source. Tap one to jump to it in the vault.</div>`+(l.length?l.map(x=>`<div class="oc vti" data-a="vgo" data-id="${x.v.id}"><div class="row sp"><b>${esc(x.it.name)} ×${x.it.qty}</b><span class="tag ${gotPay(x.o)?'ok':'warn'}">${gotPay(x.o)?'Paid':'Unpaid'}</span></div><div class="mut">${x.o.id} · ${esc(x.o.buyerName||x.o.name)} · ${dstr(x.o.date)}</div><div class="row end"><button class="btn green sm" data-a="vdone" data-id="${esc(x.k)}">✓ Done</button></div></div>`).join(''):'<div class="empty">Nothing to do. New orders for vault products show up here.</div>'));
+}
+
+/* ===== Dispatch: map, riders, pickups ===== */
+const D={sel:null,panel:null,place:null},DM={root:null,view:null,tl:null,mkl:null,z:11,c:{lat:6.5244,lng:3.3792},tiles:{},mk:{},w:0,h:0};
+const dmW=(lat,lng,z)=>{const sc=256*Math.pow(2,z),r=lat*Math.PI/180;return{x:(lng+180)/360*sc,y:(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*sc}};
+const dmL=(x,y,z)=>{const sc=256*Math.pow(2,z),n=Math.PI-2*Math.PI*y/sc;return{lat:180/Math.PI*Math.atan(.5*(Math.exp(n)-Math.exp(-n))),lng:x/sc*360-180}};
+function dmDraw(){
+  const v=DM.view;if(!v)return;const w=v.clientWidth,h=v.clientHeight;if(!w||!h)return;DM.w=w;DM.h=h;
+  const z=DM.z,zi=Math.max(2,Math.min(18,Math.round(z))),ts=256*Math.pow(2,z-zi),c=dmW(DM.c.lat,DM.c.lng,z),n=Math.pow(2,zi),need={};
+  for(let tx=Math.floor((c.x-w/2)/ts);tx<=Math.floor((c.x+w/2)/ts);tx++)for(let ty=Math.floor((c.y-h/2)/ts);ty<=Math.floor((c.y+h/2)/ts);ty++){
+    if(ty<0||ty>=n)continue;const wx=((tx%n)+n)%n,k=zi+'/'+wx+'/'+ty+'/'+tx;need[k]=1;let im=DM.tiles[k];
+    if(!im){im=new Image();im.className='dtile';im.draggable=false;im.alt='';im.onerror=()=>{im.style.visibility='hidden'};im.src='https://tile.openstreetmap.org/'+zi+'/'+wx+'/'+ty+'.png';DM.tiles[k]=im;DM.tl.appendChild(im)}
+    im.style.width=im.style.height=ts+'px';im.style.transform='translate('+Math.round(tx*ts-c.x+w/2)+'px,'+Math.round(ty*ts-c.y+h/2)+'px)'}
+  for(const k in DM.tiles)if(!need[k]){DM.tiles[k].remove();delete DM.tiles[k]}
+  for(const id in DM.mk){const m=DM.mk[id],p=dmW(m.lat,m.lng,z);m.el.style.transform='translate('+Math.round(p.x-c.x+w/2)+'px,'+Math.round(p.y-c.y+h/2)+'px)'}
+}
+function dmPt(e){const r=DM.view.getBoundingClientRect(),c=dmW(DM.c.lat,DM.c.lng,DM.z);return dmL(c.x+(e.clientX-r.left-DM.w/2),c.y+(e.clientY-r.top-DM.h/2),DM.z)}
+function dmMark(id,o){
+  let m=DM.mk[id];
+  if(!m){const el=document.createElement('div');el.className='dmk';DM.mkl.appendChild(el);m=DM.mk[id]={el,lat:o.lat,lng:o.lng};
+    el.addEventListener('pointerdown',e=>{if(!m.drag)return;e.stopPropagation();e.preventDefault();m.dragging=true;try{el.setPointerCapture(e.pointerId)}catch(x){}});
+    el.addEventListener('pointermove',e=>{if(!m.dragging)return;const ll=dmPt({clientX:e.clientX,clientY:e.clientY+22});m.lat=ll.lat;m.lng=ll.lng;dmDraw()});
+    const end=()=>{if(m.dragging){m.dragging=false;m.onDrag&&m.onDrag(m.lat,m.lng)}};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)}
+  if(!m.dragging){m.lat=o.lat;m.lng=o.lng}
+  m.drag=!!o.drag;m.onDrag=o.onDrag;m.el.className='dmk'+(o.drag?' drag':'')+(o.cls?' '+o.cls:'');m.el.style.zIndex=o.z||1;m.el.innerHTML=o.html;
+}
+function dmUnmark(id){const m=DM.mk[id];if(m){m.el.remove();delete DM.mk[id]}}
+function dmFit(pts){
+  if(!pts.length||!DM.w)return;if(pts.length===1){DM.c={lat:pts[0].lat,lng:pts[0].lng};DM.z=15;return dmDraw()}
+  const la=pts.map(p=>p.lat),ln=pts.map(p=>p.lng),mnla=Math.min(...la),mxla=Math.max(...la),mnln=Math.min(...ln),mxln=Math.max(...ln);
+  let z=17;for(;z>3;z--){const a=dmW(mxla,mnln,z),b=dmW(mnla,mxln,z);if(b.x-a.x<DM.w-110&&b.y-a.y<DM.h*.42)break}
+  const m=dmW((mnla+mxla)/2,(mnln+mxln)/2,z),cc=dmL(m.x,m.y+DM.h*.2,z);DM.z=z;DM.c=cc;dmDraw();
+}
+function dmBind(v){
+  const P={};let pinch=null,moved=0;
+  v.addEventListener('pointerdown',e=>{if(e.target.closest('.dbtn,.dsheet,.dzoom'))return;try{v.setPointerCapture(e.pointerId)}catch(x){}P[e.pointerId]={x:e.clientX,y:e.clientY};moved=0;const ks=Object.keys(P);if(ks.length===2){const a=P[ks[0]],b=P[ks[1]];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:DM.z}}});
+  v.addEventListener('pointermove',e=>{const p=P[e.pointerId];if(!p)return;const ks=Object.keys(P);
+    if(ks.length===2&&pinch){P[e.pointerId]={x:e.clientX,y:e.clientY};const a=P[ks[0]],b=P[ks[1]];DM.z=Math.max(3,Math.min(18,pinch.z+Math.log2((Math.hypot(a.x-b.x,a.y-b.y)||1)/pinch.d)));moved=99;dmDraw();return}
+    const dx=e.clientX-p.x,dy=e.clientY-p.y;moved+=Math.abs(dx)+Math.abs(dy);P[e.pointerId]={x:e.clientX,y:e.clientY};
+    const c=dmW(DM.c.lat,DM.c.lng,DM.z),n=dmL(c.x-dx,c.y-dy,DM.z);DM.c={lat:Math.max(-80,Math.min(80,n.lat)),lng:n.lng};dmDraw()});
+  const up=e=>{const was=P[e.pointerId];delete P[e.pointerId];const left=Object.keys(P).length;if(left<2)pinch=null;if(was&&e.type==='pointerup'&&!left&&moved<8)dmClick(dmPt(e))};
+  v.addEventListener('pointerup',up);v.addEventListener('pointercancel',up);
+  v.addEventListener('wheel',e=>{e.preventDefault();DM.z=Math.max(3,Math.min(18,DM.z-Math.sign(e.deltaY)*.5));dmDraw()},{passive:false});
+}
+function dmClick(ll){
+  if(!D.place)return;
+  if(D.place==='vendor'){const x=vPicks().find(a=>a.k===D.sel);if(x){x.v.lat=ll.lat;x.v.lng=ll.lng;x.v.geo='manual';save();D.place=null;toast('Pickup pin saved');dRefresh()}}
+  else if(D.place.indexOf('rider:')===0){const r=DB.riders.find(x=>x.id===D.place.slice(6));if(r){r.lat=ll.lat;r.lng=ll.lng;r.t=Date.now();r.src='manual';save();D.place=null;toast('Rider location saved');dRefresh()}}
+}
+const kmTxt=k=>k<1?Math.round(k*1000)+' m':(k<10?k.toFixed(1):Math.round(k))+' km';
+const agoTxt=t=>{if(!t)return '';const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+function vPicks(){
+  const since=DB.settings.vaultSince?new Date(DB.settings.vaultSince).getTime():Infinity,out=[];
+  DB.orders.forEach(o=>{if(o.status==='Cancelled'||o.payStatus==='Refunded'||new Date(o.date).getTime()<since)return;
+    o.items.forEach(it=>{const v=vOf(it.id);if(!v||v.deleted||v.archived)return;const k=o.id+':'+it.id,d=v.disp&&v.disp[k];if(d&&d.picked)return;out.push({k,o,it,v,d})})});
+  return out.sort((a,b)=>new Date(b.o.date)-new Date(a.o.date));
+}
+const vendCo=v=>v&&isFinite(v.lat)&&v.lat!==''&&v.lat!=null&&v.lng!=null?{lat:Number(v.lat),lng:Number(v.lng)}:null;
+async function dGeo(v){
+  if(vendCo(v))return true;
+  const a=String(v.addr||'').trim();if(!a){toast('This vendor has no address yet. Add it in The Vault first.',4000);return false}
+  const parts=a.split(',').map(x=>x.trim()).filter(Boolean),qs=[a+', Nigeria',parts.slice(-3).join(', ')+', Nigeria',parts.slice(-2).join(', ')+', Nigeria'];
+  toast('Finding the address on the map…',2000);
+  for(const q of [...new Set(qs)]){try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ng&q='+encodeURIComponent(q)),j=await r.json();if(j&&j[0]){v.lat=Number(j[0].lat);v.lng=Number(j[0].lon);v.geo='auto';save();return true}}catch(e){}}
+  return false;
+}
+async function dSelect(k){
+  const x=vPicks().find(a=>a.k===k);if(!x)return;D.sel=k;D.panel='riders';D.place=null;
+  const ok=await dGeo(x.v);
+  if(!ok&&x.v.addr){D.place='vendor';x.v.lat=DM.c.lat;x.v.lng=DM.c.lng;toast('Could not find that address automatically. Drag the 📦 pin or tap the map where the vendor is.',6000);x.v.geo='pending'}
+  dRefresh(true);
+}
+function riderDist(r,t){return t&&isFinite(r.lat)&&r.lat!=null&&r.lat!==''?hav(t.lat,t.lng,Number(r.lat),Number(r.lng)):null}
+function dRefresh(fit){
+  if(!DM.root)return;
+  const picks=vPicks(),sel=picks.find(a=>a.k===D.sel),tgt=sel?vendCo(sel.v):null;
+  const b1=DM.root.querySelector('#dbp'),b2=DM.root.querySelector('#dbr');if(b1)b1.textContent=picks.filter(a=>!a.d).length||'';if(b2)b2.textContent=DB.riders.length||'';
+  const seen={};
+  DB.riders.forEach(r=>{if(r.active===false||r.lat==null||r.lat==='')return;const id='r:'+r.id,stale=!r.t||Date.now()-r.t>10*60000,k=tgt?riderDist(r,tgt):null;seen[id]=1;
+    dmMark(id,{lat:Number(r.lat),lng:Number(r.lng),cls:stale?'stale':'',z:2,html:`<div class="rpin"><span>🛵</span><b>${esc(r.name)}${k!=null?' · '+kmTxt(k):''}</b></div>`})});
+  if(tgt){seen.vend=1;dmMark('vend',{lat:tgt.lat,lng:tgt.lng,z:5,drag:true,onDrag:(la,ln)=>{sel.v.lat=la;sel.v.lng=ln;sel.v.geo='manual';save();dRefresh()},html:`<div class="vpin"><span>📦</span></div>`})}
+  for(const id in DM.mk)if(!seen[id])dmUnmark(id);
+  dmDraw();
+  if(fit){const pts=[];if(tgt)pts.push(tgt);DB.riders.forEach(r=>{if(r.lat!=null&&r.lat!=='')pts.push({lat:Number(r.lat),lng:Number(r.lng)})});if(pts.length)dmFit(tgt?pts:pts)}
+  const sh=DM.root.querySelector('.dsheet');if(!sh)return;
+  if(!D.panel){sh.hidden=true;return}
+  if(sh.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&!fit)return;
+  sh.hidden=false;sh.innerHTML=D.panel==='pick'?dPickHtml(picks):dRiderHtml(sel,tgt);
+}
+function dPickHtml(picks){
+  return `<div class="dsh-h"><b>📦 Initiate pick up</b><button class="dx" data-a="dclose">×</button></div><div class="mut" style="margin-bottom:8px">Items ordered that are not yet picked from the vendor. Tap one to see where the vendor is.</div>`+
+  (picks.length?picks.map(x=>`<div class="oc vti" data-a="dsel" data-id="${esc(x.k)}"><div class="row sp"><b>${esc(x.it.name)} ×${x.it.qty}</b><span class="tag ${gotPay(x.o)?'ok':'warn'}">${gotPay(x.o)?'Paid':'Unpaid'}</span></div><div class="mut">${x.o.id} · ${dstr(x.o.date)}</div><div class="mut">📍 ${esc(x.v.addr||'No vendor address yet')}</div>${x.d?`<div class="row sp" style="margin-top:6px"><span class="tag blue">🛵 ${esc(x.d.rname||'Rider')}</span><button class="btn green sm" data-a="dpicked" data-id="${esc(x.k)}">✓ Picked up</button></div>`:''}</div>`).join(''):'<div class="empty">Nothing to pick up. New orders for vault products show here.</div>');
+}
+function dRiderHtml(sel,tgt){
+  const rs=DB.riders.map(r=>({r,k:riderDist(r,tgt)})).sort((a,b)=>(a.k==null)-(b.k==null)||(a.k||0)-(b.k||0));
+  const hd=sel?`<div class="note ok" style="margin:0 0 8px"><b>${esc(sel.it.name)} ×${sel.it.qty}</b> · ${sel.o.id}<div>📍 ${esc(sel.v.addr||'')}${sel.v.geo==='pending'?' <span class="tag warn">Drag the pin to the right place</span>':''}</div><div class="row" style="margin-top:6px"><button class="btn ghost sm" data-a="dpick">Change item</button><button class="btn ghost sm" data-a="dplace" data-id="vendor">📍 Fix pin</button></div></div>`:`<div class="note warn" style="margin:0 0 8px">Tap <b>📦 Initiate pick up</b> and choose an item to see how far each rider is from the vendor.</div>`;
+  return `<div class="dsh-h"><b>🛵 Riders</b><button class="dx" data-a="dclose">×</button></div>${hd}`+
+  (rs.length?rs.map(({r,k})=>{const stale=r.t&&Date.now()-r.t>10*60000;return `<div class="rrow"><div class="row sp"><div><b>${esc(r.name)}</b><div class="mut">${esc(r.phone||'No phone')}</div></div><div style="text-align:right">${k!=null?`<div class="rkm">${kmTxt(k)}</div><div class="mut">away</div>`:`<div class="mut">${r.lat!=null&&r.lat!==''?'Pick an item':'No location yet'}</div>`}</div></div>
+   <div class="mut">${r.t?(r.src==='manual'?'📌 Set by you ':'📡 Live ')+agoTxt(r.t)+(stale?' · may be outdated':''):''}</div>
+   <div class="row" style="margin-top:6px;gap:6px;flex-wrap:wrap">${sel?`<button class="btn sm" data-a="dassign" data-id="${r.id}">Assign pick up</button>`:''}<button class="btn ghost sm" data-a="dplace" data-id="rider:${r.id}">📍 Set location</button><button class="btn ghost sm" data-a="dedit" data-id="${r.id}">✎ Edit</button><button class="btn ghost sm" data-a="dtrack" data-id="${r.id}">📡 Live setup</button><button class="btn red sm" data-a="ddel" data-id="${r.id}">🗑</button></div></div>`}).join(''):'<div class="empty">No riders yet. Add your first rider below.</div>')+
+  `<form data-f="drider" class="rrow"><b>+ Add rider</b><div class="two"><div><label>Name</label><input name="name" required placeholder="e.g. Tunde"></div><div><label>Phone</label><input name="phone" type="tel" placeholder="080..."></div></div><button class="btn" style="margin-top:8px">Add rider</button></form>`+
+  (tgt?'<div class="mut" style="margin-top:6px">Distances are in a straight line, roads can be longer.</div>':'');
+}
+function dMount(){
+  const w=document.getElementById('dmw');if(!w)return;
+  if(!DM.root){
+    const r=document.createElement('div');r.className='dmap';
+    r.innerHTML=`<div class="dm-view"><div class="dm-tl"></div><div class="dm-mk"></div></div><button class="dbtn dl" data-a="drid">🛵 Riders <b id="dbr"></b></button><button class="dbtn dr" data-a="dpick">📦 Initiate pick up <b id="dbp"></b></button><div class="dzoom"><button data-a="dzin" aria-label="Zoom in">+</button><button data-a="dzout" aria-label="Zoom out">−</button></div><div class="dattr">© OpenStreetMap contributors</div><div class="dsheet" hidden></div>`;
+    DM.root=r;DM.view=r.querySelector('.dm-view');DM.tl=r.querySelector('.dm-tl');DM.mkl=r.querySelector('.dm-mk');dmBind(DM.view);
+    try{new ResizeObserver(()=>dmDraw()).observe(DM.view)}catch(e){window.addEventListener('resize',dmDraw)}
+  }
+  w.appendChild(DM.root);dmDraw();dRefresh();
+}
+function dispatchTab(){setTimeout(dMount,0);return `<div id="dmw"></div><div class="mut" style="margin-top:8px">Tap 📦 to choose an item to pick up, and 🛵 to see your riders and how far they are.</div>`}
+const waNum=p=>String(p||'').replace(/\D/g,'').replace(/^0/,'234');
+const parseCo=t=>{const m=String(t||'').match(/(-?\d{1,3}\.\d+)\s*[, ]\s*(-?\d{1,3}\.\d+)/);return m?{lat:Number(m[1]),lng:Number(m[2])}:null};
+const readyShip=o=>o.status==='Processing'&&FLOW2(o)&&!!o.fulfil&&balOf(o)<=0&&(o.fulfil==='pickup'||(delSet(o)&&(o.delPaid||!Number(o.delFee))));
+function oTags(o){const t=[];if(o.status==='Cancelled')return t;
+  if(delNeeds(o))t.push(['bad','Set delivery price']);
+  else if(delDue(o))t.push(['warn','Waiting for delivery fee']);
+  else if(FLOW2(o)&&gotPay(o)&&!o.fulfil)t.push(['warn','Customer has not chosen pickup/delivery']);
+  if(readyShip(o))t.push(['ok',o.fulfil==='pickup'?'Prepare for pickup':'Ready to ship']);
+  if(o.quotePending)t.push(['bad','Needs delivery price']);
+  if(o.detailsPending)t.push(['warn','Waiting for address']);
+  if(o.payNote)t.push(['bad','Payment needs review']);
+  return t}
+const needsAct=o=>oTags(o).some(x=>x[0]==='bad'||x[1]==='Ready to ship'||x[1]==='Prepare for pickup');
+const OFILT=[['','All'],['action','Needs action'],['unpaid','Unpaid'],['Processing','Processing'],['Shipped','Shipped'],['Delivered','Delivered'],['Cancelled','Cancelled']];
+function ofl(o,f){return !f||(f==='action'?needsAct(o):f==='unpaid'?(o.status!=='Cancelled'&&!gotPay(o)):o.status===f)}
+const cph=o=>String(o.phone||'').replace(/\D/g,'').replace(/^0/,'234');
+function orders(){
+  const q=(A.oq||'').trim().toLowerCase(),l=[...DB.orders].reverse().filter(o=>ofl(o,A.ostatus)&&(!q||(o.id+' '+o.name+' '+(o.buyerName||'')+' '+o.phone+' '+o.email+' '+(o.state||'')+' '+(o.pickCode||'')).toLowerCase().includes(q)));
+  return `<div class="row sp" style="margin-bottom:10px"><input id="oq" placeholder="Search order, name, phone…" value="${esc(A.oq||'')}" style="max-width:320px"><button class="btn ghost sm" data-a="csvord">Export CSV</button></div>
+  <div class="chips">${OFILT.map(([k,n])=>{const c=k==='action'||k==='unpaid'?DB.orders.filter(o=>ofl(o,k)).length:0;return `<span class="chip ${(A.ostatus||'')===k?'on':''}" data-a="ofilter" data-id="${k}">${n}${c?` <b class="cnt">${c}</b>`:''}</span>`}).join('')}</div>`+
+  (l.length?`<div class="ol">${l.map(o=>`<div class="oc" data-a="oview" data-id="${o.id}"><div class="row sp"><b>${o.id}</b><span class="mut">${dstr(o.date)}</span></div>
+  <div class="onm">${esc(o.buyerName||o.name)}<span class="mut"> · ${esc(o.state||'')}</span></div>
+  <div class="mut oit">${o.items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</div>
+  <div class="row sp"><b>${fmt(o.total)}</b><span>${stateTag(o.payStatus)} ${stateTag(o.status)}${o.fulfil==='pickup'?' <span class="tag blue">Pickup</span>':o.fulfil==='delivery'?' <span class="tag blue">Delivery</span>':''}</span></div>
+  ${o.plan?`<div class="mut">Installments · balance ${fmt(balOf(o))}</div>`:''}
+  ${oTags(o).length?`<div class="row" style="margin-top:6px;gap:4px">${oTags(o).map(x=>`<span class="tag ${x[0]}">${esc(x[1])}</span>`).join('')}</div>`:''}</div>`).join('')}</div>`:'<div class="sec empty">No orders here</div>');
+}
+function delWa(o){const m=`Hello ${o.name}, delivery for your ${DB.settings.name} order ${o.id} to ${o.state} is ${fmt(o.delFee)}. Open ${location.origin} > My orders > Pay delivery fee. Delivery is ${o.promiseHrs||(/lagos/i.test(o.state)?24:72)} hours after the fee is paid.`;return 'https://wa.me/'+cph(o)+'?text='+encodeURIComponent(m)}
+function fulBox(o){
+  if(!FLOW2(o))return '';
+  const maps=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((o.address||'')+', '+(o.city||'')+', '+(o.state||'')+', Nigeria')}`;
+  let h='<div class="mc"><b>📦 Pickup or delivery</b>';
+  if(!o.fulfil)h+=gotPay(o)?'<div class="note warn">Payment received. Waiting for the customer to choose pickup or delivery. They see a button on their order.</div>':'<div class="mut" style="margin-top:6px">Opens after the customer pays.</div>';
+  else if(o.fulfil==='pickup')h+=`<div class="pickbox"><div class="pcode">${esc(o.pickCode||'')}</div><div class="mut">Customer collects at ${esc(DB.settings.address||'')}</div></div>
+    <div class="row">${o.status==='Processing'||o.status==='Pending'?`<button class="btn sm" data-a="pickready" data-id="${o.id}">Mark ready for pickup</button>`:''}${o.status!=='Delivered'&&o.status!=='Cancelled'?`<button class="btn sm green" data-a="pickdone" data-id="${o.id}">Handed over (collected)</button>`:''}</div>`;
+  else{
+    h+=`<div class="addrbox"><b>Deliver to ${esc(o.name)}</b> · ${esc(o.phone)}${o.phone2?' / '+esc(o.phone2):''}<div>${esc(o.address)}${o.landmark?', near '+esc(o.landmark):''}</div><div>${esc(o.city)}, ${esc(o.state)}</div>${o.altAddress?`<div class="mut">Alternative: ${esc(o.altAddress)}</div>`:''}${o.notes?`<div class="mut">Note: ${esc(o.notes)}</div>`:''}
+    <div class="row" style="margin-top:6px"><button class="btn ghost sm" data-a="copyaddr" data-id="${o.id}">Copy address</button><a class="btn ghost sm" target="_blank" rel="noopener" href="${maps}">Open in Maps</a></div></div>`;
+    if(o.status!=='Cancelled'){
+      if(delNeeds(o)||(delSet(o)&&!o.delPaid))h+=`<form data-f="delquote" data-id="${o.id}" class="row" style="align-items:flex-end"><div style="flex:1"><label>Delivery price ₦ ${delNeeds(o)?'<span class="tag bad">customer waiting</span>':''}</label><input name="fee" type="number" min="0" step="any" required value="${delSet(o)?o.delFee:''}" placeholder="e.g. 3500"></div><button class="btn sm green">${delSet(o)?'Update price':'Send price'}</button></form>
+      <div class="mut">Customer pays this separately. Delivery time: ${/lagos/i.test(o.state)?'24':'72'} hours after they pay it. Enter 0 for free delivery.</div>`;
+      if(delSet(o)){
+        h+=`<div class="payrow"><div><div class="mut">Delivery fee</div><b>${fmt(o.delFee)}</b></div><div>${o.delPaid?'<span class="tag ok">Paid'+(o.delRef==='free'?' (free)':'')+'</span>':'<span class="tag warn">Not paid</span>'}</div></div>`;
+        if(delDue(o))h+=`<div class="row"><a class="btn ghost sm" target="_blank" rel="noopener" href="${delWa(o)}">📲 Tell customer</a><button class="btn ghost sm" data-a="delpaid" data-id="${o.id}">Mark fee paid (transfer)</button></div>`;
+      }
+    }
+  }
+  return h+'</div>';
+}
+function orderModal(id,keep){
   const o=DB.orders.find(x=>x.id===id);if(!o)return;
-  modal(`<h3>${o.id} ${stateTag(o.status)}</h3><div class="mut">${dstr(o.date)} · ${esc(o.name)} · ${esc(o.phone)} · ${esc(o.email)}</div><div style="margin:8px 0;padding:10px;background:var(--bg);border-radius:8px"><b>Delivery address</b>${o.detailsPending?' <span class="tag warn">Customer has not added it yet</span>':''}<div>${esc(o.address)}${o.landmark?', near '+esc(o.landmark):''}</div><div>${esc(o.city)}, ${esc(o.state)}</div><div class="mut">Phone: ${esc(o.phone)}${o.phone2?' / '+esc(o.phone2):''}</div>${o.altAddress?`<div class="mut">Alternative address: ${esc(o.altAddress)}</div>`:''}${o.notes?`<div class="mut">Note: ${esc(o.notes)}</div>`:''}<div class="row" style="margin-top:6px"><button class="btn ghost sm" data-a="copyaddr" data-id="${o.id}">Copy address</button><a class="btn ghost sm" target="_blank" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.address+', '+o.city+', '+o.state+', Nigeria')}">Open in Maps</a></div></div>
-  ${o.status!=='Cancelled'&&o.payStatus!=='Paid'&&(!o.plan||paidAmt(o)===0)&&!o.pickup?`<form data-f="quote" data-id="${o.id}" class="row" style="margin:8px 0;align-items:flex-end"><div style="flex:1"><label>Delivery fee ₦ ${o.quotePending?'(waiting for your quote)':''}</label><input name="fee" type="number" min="0" step="any" required value="${o.quotePending?'':o.shipping}"></div><button class="btn sm green">${o.quotePending?'Send delivery price':'Update delivery price'}</button></form>${!o.quotePending&&o.shipAdj&&o.payStatus==='Pending'?`<a class="btn ghost sm" target="_blank" href="${quoteWa(o)}">📲 WhatsApp customer to pay</a>`:''}`:''}
-  <table style="margin:10px 0">${o.items.map(i=>`<tr><td>${esc(i.name)}</td><td>×${i.qty}</td><td>${fmt(i.price*i.qty)}</td></tr>`).join('')}
-  <tr><td colspan="2">Subtotal</td><td>${fmt(o.subtotal)}</td></tr>${o.discount?`<tr><td colspan="2">Discount ${esc(o.coupon)}</td><td>-${fmt(o.discount)}</td></tr>`:''}<tr><td colspan="2">Delivery</td><td>${o.quotePending?'Not set':fmt(o.shipping)}</td></tr><tr><td colspan="2">VAT</td><td>${fmt(o.vat)}</td></tr>${Number(o.cbUsed)>0?`<tr><td colspan="2">Cashback used</td><td>-${fmt(o.cbUsed)}</td></tr>`:''}<tr><td colspan="2"><b>Total</b></td><td><b>${fmt(o.total)}</b></td></tr></table>
-  ${Number(o.cbUsed)>0?`<div class="mut">🎁 Cashback used: ${fmt(o.cbUsed)} ${o.cbDebited?'(deducted from wallet)':'(deducts when payment is confirmed)'}</div>`:''}${o.cbCredited?`<div class="mut">🎁 Cashback credited: ${fmt(o.cbEarned)}</div>`:''}${o.plan?instAdmin(o):''}${o.payRef?`<div class="mut">Paystack ref: ${esc(o.payRef)}${o.paidAt?' · '+dstr(o.paidAt):''}</div>`:''}${o.payNote?`<div style="margin:6px 0"><span class="tag warn">${esc(o.payNote)}</span></div>`:''}
-  <div class="two"><div><label>Order status</label><select data-i="ostat" data-id="${o.id}">${[...STATUSES,'Cancelled'].map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select></div>
-  ${o.plan?`<div><label>Payment (installments)</label><div style="padding:8px 0">${stateTag(o.payStatus)} ${fmt(paidAmt(o))} of ${fmt(o.total)}</div></div>`:`<div><label>Payment (${esc(o.payment)})</label><select data-i="opay" data-id="${o.id}">${['Pending','Paid','Failed','Refunded'].map(s=>`<option ${s===o.payStatus?'selected':''}>${s}</option>`).join('')}</select></div>`}</div>
-  ${trkAdmin(o)}
-  <div class="row end"><a class="btn ghost" target="_blank" href="https://wa.me/${o.phone.replace(/\D/g,'').replace(/^0/,'234')}">WhatsApp customer</a>${o.status==='Delivered'?`<a class="btn green" target="_blank" href="https://wa.me/${o.phone.replace(/\D/g,'').replace(/^0/,'234')}?text=${encodeURIComponent('Hi '+o.name+', thank you for buying from '+DB.settings.name+'! Please rate your purchase, it takes 30 seconds and helps others: '+o.items.map(i=>{const p=DB.products.find(x=>x.id===i.id);return p?pLink(p):''}).filter(Boolean).join(' '))}">Ask for review</a>`:''}<button class="btn dark" data-a="invoice" data-id="${o.id}">Print invoice</button></div>`,true);
+  const bx=document.querySelector('#modal .box'),same=bx&&bx.querySelector('[data-om="'+id+'"]'),st=same?bx.scrollTop:0;
+  const f2=FLOW2(o),ph=cph(o),tg=oTags(o);
+  modal(`<div data-om="${o.id}"></div><h3>${o.id} ${stateTag(o.status)}</h3>
+  ${tg.length?`<div class="row" style="gap:4px;margin-bottom:6px">${tg.map(x=>`<span class="tag ${x[0]}">${esc(x[1])}</span>`).join('')}</div>`:''}
+  <div class="mc"><div class="row sp"><div><b>${esc(o.buyerName||o.name)}</b><div class="mut">${dstr(o.date)} · ${esc(o.buyerPhone||o.phone)} · ${esc(o.email||'')}</div></div><div class="row"><a class="btn ghost sm" href="tel:${esc(o.buyerPhone||o.phone)}">📞 Call</a><a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/${ph}">WhatsApp</a></div></div></div>
+  ${f2?'':`<div class="mc"><b>Delivery address</b>${o.detailsPending?' <span class="tag warn">Customer has not added it yet</span>':''}<div>${esc(o.address)}${o.landmark?', near '+esc(o.landmark):''}</div><div>${esc(o.city)}, ${esc(o.state)}</div><div class="mut">Phone: ${esc(o.phone)}${o.phone2?' / '+esc(o.phone2):''}</div>${o.altAddress?`<div class="mut">Alternative address: ${esc(o.altAddress)}</div>`:''}${o.notes?`<div class="mut">Note: ${esc(o.notes)}</div>`:''}<div class="row" style="margin-top:6px"><button class="btn ghost sm" data-a="copyaddr" data-id="${o.id}">Copy address</button><a class="btn ghost sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.address+', '+o.city+', '+o.state+', Nigeria')}">Open in Maps</a></div></div>
+  ${o.status!=='Cancelled'&&o.payStatus!=='Paid'&&(!o.plan||paidAmt(o)===0)&&!o.pickup?`<form data-f="quote" data-id="${o.id}" class="row" style="margin:8px 0;align-items:flex-end"><div style="flex:1"><label>Delivery fee ₦ ${o.quotePending?'(waiting for your quote)':''}</label><input name="fee" type="number" min="0" step="any" required value="${o.quotePending?'':o.shipping}"></div><button class="btn sm green">${o.quotePending?'Send delivery price':'Update delivery price'}</button></form>${!o.quotePending&&o.shipAdj&&o.payStatus==='Pending'?`<a class="btn ghost sm" target="_blank" href="${quoteWa(o)}">📲 WhatsApp customer to pay</a>`:''}`:''}`}
+  <div class="mc inv"><div class="row sp"><b>🧾 Invoice ${o.id}</b><span class="mut">${dstr(o.date)}</span></div><table style="margin:6px 0">${o.items.map(i=>`<tr><td>${esc(i.name)}</td><td>×${i.qty}</td><td>${fmt(i.price*i.qty)}</td></tr>`).join('')}${invRows(o)}</table>
+  <div class="calc"><div class="mut">Payment calculation</div><b>${invEq(o)}</b><div class="mut">Method: <b>${esc(payMethod(o))}</b> · ${o.payStatus==='Paid'?'Paid in full':o.plan?'Paid so far '+fmt(paidAmt(o)):esc(o.payStatus)}</div></div>
+  ${f2?`<div class="mut" style="margin-top:6px">Delivery fee is separate: ${o.fulfil==='pickup'?'none (pickup)':delSet(o)?fmt(o.delFee)+(o.delPaid?' (paid)':' (not paid yet)'):'not set yet'}</div>`:''}
+  ${Number(o.cbUsed)>0?`<div class="mut">🎁 Balance ${o.cbDebited?'deducted from the customer wallet':'will be deducted when payment is confirmed'}</div>`:''}${o.cbCredited?`<div class="mut">🎁 Cashback credited: ${fmt(o.cbEarned)}</div>`:''}</div>
+  <div class="mc"><div class="row sp"><b>💰 Payment</b><span>${stateTag(o.payStatus)}</span></div>
+  <div class="mut">${esc(o.payment)}${o.payVia?' · confirmed by '+(o.payVia==='server'?'Paystack (automatic)':o.payVia==='admin'?'admin sync':esc(o.payVia)):''}${o.payRef?' · Ref '+esc(o.payRef):''}${o.paidAt?' · '+dstr(o.paidAt):''}</div>
+  ${o.payNote?`<div class="note warn">${esc(o.payNote)}</div>`:''}${o.plan?instAdmin(o):''}
+  <div class="row" style="margin-top:8px">${o.payStatus!=='Paid'&&o.status!=='Cancelled'&&CLOUD?`<button class="btn sm" data-a="verifypay" data-id="${o.id}">↻ Verify with Paystack</button>`:''}</div>
+  ${o.plan?'':`<label>Change payment status</label><select data-i="opay" data-id="${o.id}">${['Pending','Paid','Failed','Refunded'].map(s=>`<option ${s===o.payStatus?'selected':''}>${s}</option>`).join('')}</select>`}</div>
+  ${fulBox(o)}
+  <div class="mc"><label style="margin-top:0">Order status</label><select data-i="ostat" data-id="${o.id}">${[...STATUSES,'Cancelled'].map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select></div>
+  ${f2?(o.fulfil==='delivery'&&delSet(o)&&(o.delPaid||!Number(o.delFee))?trkAdmin(o):''):trkAdmin(o)}
+  <div class="row end">${o.status==='Delivered'?`<a class="btn green" target="_blank" rel="noopener" href="https://wa.me/${ph}?text=${encodeURIComponent('Hi '+o.name+', thank you for buying from '+DB.settings.name+'! Please rate your purchase, it takes 30 seconds and helps others: '+o.items.map(i=>{const p=DB.products.find(x=>x.id===i.id);return p?pLink(p):''}).filter(Boolean).join(' '))}">Ask for review</a>`:''}<button class="btn dark" data-a="invoice" data-id="${o.id}">Print invoice</button></div>`,true);
+  if(st){const nb=document.querySelector('#modal .box');if(nb)nb.scrollTop=st}
 }
 function setOrderStatus(o,s){
   if(s==='Cancelled'&&o.status!=='Cancelled')o.items.forEach(i=>{const p=DB.products.find(x=>x.id===i.id);if(p){p.stock+=i.qty;p.sold=Math.max(0,(p.sold||0)-i.qty)}});
@@ -1093,7 +1650,7 @@ function invoice(id){
   const o=DB.orders.find(x=>x.id===id),s=DB.settings,w=window.open('','_blank');if(!w)return toast('Allow popups to print');
   w.document.write(`<html><head><title>${o.id}</title><style>body{font-family:sans-serif;padding:30px}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #ddd;text-align:left}</style></head><body><h1>${esc(s.name)}</h1><p>${esc(s.address)} · ${esc(s.phone)}</p><h2>Invoice ${o.id}</h2><p>${dstr(o.date)}<br>${esc(o.name)}<br>${esc(o.address)}, ${esc(o.city)}, ${esc(o.state)}<br>${esc(o.phone)}</p>
   <table><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr>${o.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${i.qty}</td><td>${fmt(i.price)}</td><td>${fmt(i.price*i.qty)}</td></tr>`).join('')}</table>
-  <p>Subtotal: ${fmt(o.subtotal)}<br>Discount: ${fmt(o.discount)}<br>Delivery: ${fmt(o.shipping)}<br>VAT: ${fmt(o.vat)}<br>${Number(o.cbUsed)>0?'Cashback used: -'+fmt(o.cbUsed)+'<br>':''}<b>Total: ${fmt(o.total)}</b><br>Payment: ${esc(o.payment)} (${o.payStatus})</p><script>print()<\/script></body></html>`);w.document.close();
+  <p>Subtotal: ${fmt(o.subtotal)}<br>Discount: ${fmt(o.discount)}<br>Delivery: ${FLOW2(o)?(o.fulfil==='pickup'?'Pickup (free)':delSet(o)?fmt(o.delFee)+' (paid separately)':'to be quoted'):fmt(o.shipping)}<br>VAT: ${fmt(o.vat)}<br><b>Order total: ${fmt((Number(o.total)||0)+(Number(o.cbUsed)||0))}</b><br>${Number(o.cbUsed)>0?'Less my balance (cashback) used: -'+fmt(o.cbUsed)+'<br>':''}<b>Amount to pay: ${fmt(o.total)}</b><br>Calculation: ${invEq(o)}<br>Payment method: ${esc(payMethod(o))} (${o.payStatus})</p><script>print()<\/script></body></html>`);w.document.close();
 }
 function customers(){
   return `<div class="row end" style="margin:0 0 10px"><button class="btn ghost sm" data-a="csvcus">Export CSV</button></div>`+
@@ -1118,7 +1675,19 @@ function shipping(){
   return `<div class="row end" style="margin:0 0 10px"><button class="btn" data-a="crudopen" data-col="shipping" data-id="">+ Add zone</button></div>`+
   tbl(['Zone','States','Fee','Delivery time',''],DB.shipping.map(z=>`<tr><td><b>${esc(z.name)}</b></td><td>${esc(z.states==='*'?'All other states':z.states)}</td><td>${fmt(z.fee)}</td><td>${esc(z.eta)}</td><td><button class="btn ghost sm" data-a="crudopen" data-col="shipping" data-id="${z.id}">Edit</button> <button class="btn red sm" data-a="del" data-col="shipping" data-id="${z.id}">Del</button></td></tr>`));
 }
-let PX={bal:null,tx:null,err:'',busy:false};
+let PX={bal:null,tx:null,err:'',busy:false,diag:null};
+async function diagLoad(){
+  try{const r=await fetch('/api/paystack?diag=1'),d=await r.json();
+    const msgs=[];
+    if(!d.PAYSTACK_SECRET)msgs.push('Vercel is missing PAYSTACK_SECRET (Vercel > Settings > Environment Variables).');
+    else if(d.paystackKey&&d.paystackKey!=='ok')msgs.push('Paystack rejected the secret key ('+d.paystackKey+'). Paste the correct sk_live key in Vercel.');
+    if(!d.ROBOT_EMAIL||!d.ROBOT_PASSWORD)msgs.push('Vercel is missing ROBOT_EMAIL or ROBOT_PASSWORD.');
+    else if(d.robotLogin===false)msgs.push('The robot account cannot log in. Check ROBOT_EMAIL and ROBOT_PASSWORD match a Firebase user.');
+    else if(d.robotIsOwner===false)msgs.push('The robot account is not an owner. In Firestore add a document in "admins" with its UID and role = owner.');
+    PX.diag={d,msgs,bad:msgs.length>0,at:Date.now()};
+  }catch(e){PX.diag={d:{},msgs:['Could not reach /api/paystack. Upload the api folder to GitHub and let Vercel redeploy.'],bad:true,at:Date.now()}}
+  if(A.tab==='payments'||A.tab==='dashboard')refreshAdmin();
+}
 async function pxCall(body){
   const u=au&&au.currentUser;if(!u)throw new Error('Sign in again');
   const r=await fetch('/api/payments',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await u.getIdToken()},body:JSON.stringify(body)});
@@ -1134,18 +1703,19 @@ async function pxLoad(){
   PX.busy=false;if(A.tab==='payments')refreshAdmin();
 }
 function payments(){
-  if(PX.tx===null&&!PX.busy&&CLOUD)setTimeout(pxLoad,0);
+  if(PX.tx===null&&!PX.busy&&CLOUD)setTimeout(()=>{pxLoad();paySync(true)},0);
+  if(!PX.diag&&CLOUD)setTimeout(diagLoad,0);
   const paid=DB.orders.reduce((a,o)=>a+paidAmt(o),0),pend=DB.orders.filter(o=>o.status!=='Cancelled').reduce((a,o)=>a+balOf(o),0);
   const ref=DB.orders.filter(o=>o.payStatus==='Refunded').reduce((a,o)=>a+(Number(o.refundAmt)||Number(o.total)||0),0);
   const day=n=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-n);return d.getTime()};
-  const inc=since=>DB.orders.reduce((a,o)=>a+(o.paidAt&&new Date(o.paidAt).getTime()>=since&&o.payStatus!=='Refunded'?paidAmt(o):0),0);
+  const inc=since=>DB.orders.reduce((a,o)=>a+(o.paidAt&&new Date(o.paidAt).getTime()>=since&&o.payStatus!=='Refunded'?paidAmt(o):0)+(o.delPaid&&o.delRef!=='free'&&o.delPaidAt&&new Date(o.delPaidAt).getTime()>=since?Number(o.delFee)||0:0),0);
   const bal=PX.bal&&PX.bal.length?PX.bal.map(x=>fmt(x.balance)).join(' · '):(PX.busy?'Loading…':'—');
   const txs=PX.tx||[];
   const tx=txs.map(x=>{const o=DB.orders.find(q=>q.id===(x.orderId||(String(x.ref).match(/^(ORD-[A-Z0-9]+)/)||[])[1]));
     const ok=x.status==='success';const need=ok&&o&&o.payStatus==='Pending'&&!o.plan;
     return `<tr><td>${esc(dstr(x.paid_at))}</td><td>${o?o.id:esc(x.ref)}</td><td>${esc(x.email||'')}</td><td>${fmt(x.amount)}</td><td>${ok?'<span class="tag ok">success</span>':'<span class="tag warn">'+esc(x.status)+'</span>'}</td><td>${need?`<button class="btn sm green" data-a="pxconfirm" data-id="${esc(x.ref)}">Confirm</button> `:''}${ok&&o&&o.payStatus!=='Refunded'?`<button class="btn sm ghost" data-a="pxrefund" data-id="${esc(x.ref)}" data-amt="${x.amount}" data-order="${o.id}">Refund</button>`:''}</td></tr>`});
   return `<div class="kpis"><div class="kpi"><div class="mut">Paystack balance</div><div class="v">${bal}</div></div><div class="kpi"><div class="mut">Today</div><div class="v">${fmt(inc(day(0)))}</div></div><div class="kpi"><div class="mut">Last 7 days</div><div class="v">${fmt(inc(day(6)))}</div></div><div class="kpi"><div class="mut">Last 30 days</div><div class="v">${fmt(inc(day(29)))}</div></div><div class="kpi"><div class="mut">Received (orders)</div><div class="v">${fmt(paid)}</div></div><div class="kpi"><div class="mut">Awaiting payment</div><div class="v">${fmt(pend)}</div></div><div class="kpi"><div class="mut">Refunded</div><div class="v">${fmt(ref)}</div></div></div>
-  ${PX.err?`<div class="sec"><span class="tag bad">${esc(PX.err)}</span></div>`:''}
+  <div class="sec"><div class="row sp"><b>🔌 Payment connection</b><button class="btn sm ghost" data-a="diagre">Check again</button></div>${!PX.diag?'<div class="mut">Checking…</div>':PX.diag.bad?PX.diag.msgs.map(m=>`<div class="note warn">${esc(m)}</div>`).join(''):'<div class="note ok">✅ Connected. Successful Paystack payments show as Paid here automatically, without waiting for settlement into your wallet.</div>'}${PX.err?`<div class="note warn">Paystack lookup failed: ${esc(PX.err)}</div>`:''}</div>
   <div class="row sp" style="margin:8px 0"><h3 style="margin:0">Paystack transactions</h3><button class="btn sm ghost" data-a="pxreload">${PX.busy?'Loading…':'↻ Refresh'}</button></div>
   <div class="mut" style="margin-bottom:6px">Refunds go back to the customer's card or bank through Paystack. They may take a few days. "Confirm" marks an order Paid if the customer paid but it still shows Pending.</div>
   ${tbl(['Date','Order','Customer','Amount','Status',''],tx)}
@@ -1267,10 +1837,10 @@ const ACT={
   addq:id=>{if(addToCart(id,Number($('#pq').textContent)))closeModal()},
   buynow:id=>{if(addToCart(id,Number($('#pq').textContent))){closeModal();checkout()}},
   qminus:()=>{const e=$('#pq');e.textContent=Math.max(1,Number(e.textContent)-1)},
-  qplus:id=>{const e=$('#pq'),p=DB.products.find(x=>x.id===id);e.textContent=Math.min(p.stock,Number(e.textContent)+1)},
+  qplus:id=>{const e=$('#pq'),p=DB.products.find(x=>x.id===id);e.textContent=Math.min(99,Number(e.textContent)+1)},
   wish:id=>{const i=DB.wish.indexOf(id);i<0?DB.wish.push(id):DB.wish.splice(i,1);save();updateBadges()},
   cart:openCart,
-  cplus:id=>{const l=DB.cart.find(x=>x.id===id),p=DB.products.find(x=>x.id===id);if(l.qty<p.stock)l.qty++;else toast('Max stock reached');save();openCart();updateBadgesQuiet()},
+  cplus:id=>{const l=DB.cart.find(x=>x.id===id),p=DB.products.find(x=>x.id===id);if(l.qty<99)l.qty++;else toast('Maximum 99 per order');save();openCart();updateBadgesQuiet()},
   cminus:id=>{const l=DB.cart.find(x=>x.id===id);l.qty--;if(l.qty<=0)DB.cart=DB.cart.filter(x=>x.id!==id);save();openCart();updateBadgesQuiet()},
   cdel:id=>{DB.cart=DB.cart.filter(x=>x.id!==id);save();openCart();updateBadgesQuiet()},
   applycpn:()=>{COUPON=$('#cpn').value.trim();openCart()},
@@ -1297,7 +1867,7 @@ const ACT={
   payagain:(id,el)=>{clearPaid(keyOf(id,el.dataset.k));payInst(id,Number(el.dataset.k))},
   instcard:(id,el)=>{const o=DB.orders.find(x=>x.id===id);if(o)instCardPay(o,el.dataset.k==='BAL'?'BAL':Number(el.dataset.k))},
   insttrans:(id,el)=>{const o=DB.orders.find(x=>x.id===id);if(o)instTransfer(o,el.dataset.k==='BAL'?'BAL':Number(el.dataset.k))},
-  insttdone:(id,el)=>{const k=el.dataset.k==='BAL'?'BAL':Number(el.dataset.k),o=DB.orders.find(x=>x.id===id);markPaidLocal(keyOf(id,k));if(k===0&&o&&o.detailsPending)detailsForm(id);else{closeModal();S.view='balance';renderStore();window.scrollTo(0,0)}},
+  insttdone:(id,el)=>{const k=el.dataset.k==='BAL'?'BAL':Number(el.dataset.k),o=DB.orders.find(x=>x.id===id);markPaidLocal(keyOf(id,k));if(k===0&&o&&FLOW2(o)&&!o.fulfil)fulfilModal(id);else if(k===0&&o&&o.detailsPending)detailsForm(id);else{closeModal();S.view='balance';renderStore();window.scrollTo(0,0)}},
   ifilter:id=>{A.ifilter=id;refreshAdmin()},
   instpaid:(id,el)=>admPlanEdit(id,o=>{const it=o.plan.schedule[Number(el.dataset.k)];if(it&&it.status!=='Paid'){it.status='Paid';it.paidAt=new Date().toISOString();it.method='transfer'}}),
   instundo:(id,el)=>{if(!confirm('Mark this installment as unpaid again?'))return;admPlanEdit(id,o=>{const it=o.plan.schedule[Number(el.dataset.k)];if(it){it.status='Pending';delete it.paidAt;delete it.method;delete it.ref}})},
@@ -1306,33 +1876,81 @@ const ACT={
     window.open('https://wa.me/'+o.phone.replace(/\D/g,'').replace(/^0/,'234')+'?text='+encodeURIComponent(msg),'_blank')},
   paynow:id=>payOrder(id),
   adddetails:id=>detailsForm(id),
+  fulfil:(id,el,e)=>{if(e&&e.preventDefault)e.preventDefault();fulfilModal(id)},
+  fulpick:async id=>{const o=DB.orders.find(x=>x.id===id);if(!o)return;const ok=await custPatch(o,{fulfil:'pickup',pickup:true,pickCode:o.pickCode||newCode(),address:'Store pickup: '+pickAddr(),landmark:'',city:'Bariga',state:'Lagos',detailsPending:false});if(ok){pickupModal(o);if(S.view==='orders')renderStore()}},
+  fuldeliv:id=>delivModal(id),
+  paydel:id=>payDelivery(id),
+  delcard:id=>{const o=DB.orders.find(x=>x.id===id);if(o)delCard(o)},
+  deltrans:id=>{const o=DB.orders.find(x=>x.id===id);if(o)delTransfer(o)},
+  deldone:id=>{markPaidLocal(id+':del');closeModal();renderStore();toast('Thanks. We will confirm your transfer shortly')},
+  paiddone:id=>{markPaidLocal(id);fulfilModal(id);if(S.view==='orders')renderStore()},
   gimg:id=>{const [pid,i]=String(id).split('|'),p=DB.products.find(x=>x.id===pid),m=$('#pmain');if(p&&m&&p.images&&p.images[i])m.src=p.images[i]},
   pimgdel:id=>{PIMGS.splice(Number(id),1);drawPrev()},
   pimgcover:id=>{const x=PIMGS.splice(Number(id),1)[0];PIMGS.unshift(x);drawPrev()},
   popcats:()=>{const want=[['Fashion','👗'],['Shoes','👟'],['Bags','👜'],['Home & Kitchen','🏠'],['Furniture','🛋️'],['Beauty & Personal Care','💄'],['Baby & Kids','🧸'],['Groceries','🛒'],['Sports & Fitness','🏀'],['Automotive','🚗'],['Books & Stationery','📚'],['Toys & Games','🎮'],['Garden & Outdoor','🌿'],['Jewelry & Watches','⌚'],['Building Materials','🧱'],['Pets','🐾'],['Art & Decor','🖼️'],['Tools & Hardware','🔧']];let n=0;want.forEach(([nm,ic])=>{if(!DB.categories.some(c=>c.name.toLowerCase()===nm.toLowerCase())){DB.categories.push({id:'c'+uid(),name:nm,icon:ic});n++}});save();refreshAdmin();toast(n?n+' categories added':'You already have them all')},
-  account:()=>{if(DB.session.user){const u=DB.users.find(x=>x.id===DB.session.user);modal(`<h3>Hi, ${esc(u.name)}</h3><p class="mut">${esc(u.email)}</p><div class="row" style="margin-top:12px"><button class="btn" data-a="myorders">My orders</button><button class="btn ghost" data-a="track">Track delivery</button><button class="btn ghost" data-a="cashback">🎁 Cashback ${fmt(Math.max(0,cbAvail(u.id)))}</button><button class="btn ghost" data-a="balance">My balance</button><button class="btn ghost" data-a="logout">Logout</button></div>`)}else authModal('login')},
+  account:()=>{if(DB.session.user){closeModal();S.view='profile';renderStore();window.scrollTo(0,0);return;const u=DB.users.find(x=>x.id===DB.session.user);modal(`<h3>Hi, ${esc(u.name)}</h3><p class="mut">${esc(u.email)}</p><div class="row" style="margin-top:12px"><button class="btn" data-a="myorders">My orders</button><button class="btn ghost" data-a="track">Track delivery</button><button class="btn ghost" data-a="cashback">🎁 Cashback ${fmt(Math.max(0,cbAvail(u.id)))}</button><button class="btn ghost" data-a="balance">My balance</button><button class="btn ghost" data-a="logout">Logout</button></div>`)}else authModal('login')},
   reg:()=>authModal('register'),log:()=>authModal('login'),
   logout:()=>{if(CLOUD){au.signOut();closeModal();S.view='home';return}DB.session.user=null;save();closeModal();S.view='home';renderStore()},
   cancelmine:id=>{const o=DB.orders.find(x=>x.id===id);if(o&&o.status==='Pending'&&confirm('Cancel this order?')){if(CLOUD){o.status='Cancelled';SNAP.orders=SNAP.orders||{};SNAP.orders[o.id]=JSON.stringify(o);track(fs.collection('orders').doc(id).update({status:'Cancelled'}),()=>{o.status='Pending';SNAP.orders[o.id]=JSON.stringify(o)})}else{setOrderStatus(o,'Cancelled');save()}renderStore()}},
   tostore:()=>{location.hash='';},
   admlogout:()=>{if(CLOUD){au.signOut();return}DB.session.admin=false;save();renderAdmin()},
-  tab:id=>{A.tab=id;A.q='';renderAdmin();window.scrollTo(0,0);if(CLOUD&&id==='insights')pullStats().then(refreshAdmin);if(CLOUD&&['dashboard','orders','customers','payments','analytics'].includes(id)&&Date.now()-(window.__po||0)>60000){window.__po=Date.now();pullOrders().then(refreshAdmin).catch(cloudErr)}},
+  admmore:()=>modal(`<h3>Menu</h3>${NAVG.map(g=>`<div class="ng" style="color:var(--mut)">${g[0]}</div><div class="mgrid">${g[1].map(id=>`<button class="mbtn" data-a="tab" data-id="${id}"><span>${tabIco(id)}</span>${tabLbl(id)}</button>`).join('')}</div>`).join('')}`),
+  tab:id=>{closeModal();A.tab=id;A.q='';renderAdmin();window.scrollTo(0,0);if(CLOUD&&id==='insights')pullStats().then(refreshAdmin);if(CLOUD&&['dashboard','orders','customers','payments','analytics'].includes(id)&&Date.now()-(window.__po||0)>60000){window.__po=Date.now();pullOrders().then(refreshAdmin).catch(cloudErr)}},
   cloudseed:()=>{if(!confirm('Upload demo products, categories, banners, coupons and shipping zones to the cloud?'))return;const d=seed();['products','categories','coupons','banners','shipping','reviews'].forEach(k=>DB[k]=d[k]);save();refreshAdmin();toast('Demo catalogue uploaded')},
   pedit:id=>productForm(id),
+  deladdr:id=>{const u=DB.users.find(x=>x.id===DB.session.user);if(!u)return;u.addrs=(u.addrs||[]).filter((_,i)=>i!==Number(id));save();renderStore()},
+  drid:()=>{D.panel=D.panel==='riders'?null:'riders';dRefresh()},
+  dpick:()=>{D.panel='pick';dRefresh()},
+  dclose:()=>{D.panel=null;D.place=null;dRefresh()},
+  dzin:()=>{DM.z=Math.min(18,Math.round(DM.z)+1);dmDraw()},
+  dzout:()=>{DM.z=Math.max(3,Math.round(DM.z)-1);dmDraw()},
+  dsel:id=>dSelect(id),
+  dplace:id=>{if(id==='vendor'){D.place='vendor';toast('Tap the map or drag the 📦 pin to the vendor location',4000);return}
+    const r=DB.riders.find(x=>x.id===id.slice(6));if(!r)return;const t=prompt('Paste the rider location (coordinates or a Google Maps link).\nTo tap on the map instead, press Cancel.','');
+    if(t===null||t===''){D.place=id;toast('Tap the map where '+r.name+' is',4000);return}
+    const c=parseCo(t);if(!c)return toast('Could not read that location. Use coordinates like 6.5244, 3.3792');r.lat=c.lat;r.lng=c.lng;r.t=Date.now();r.src='manual';save();dRefresh(true);toast('Rider location saved')},
+  dedit:id=>{const r=DB.riders.find(x=>x.id===id);if(!r)return;const n=prompt('Rider name',r.name);if(n===null)return;const p=prompt('Rider phone',r.phone||'');r.name=n.trim()||r.name;if(p!==null)r.phone=p.trim();save();dRefresh()},
+  ddel:id=>{const r=DB.riders.find(x=>x.id===id);if(!r||!confirm('Delete rider '+r.name+'?'))return;DB.riders=DB.riders.filter(x=>x.id!==id);dmUnmark('r:'+id);save();dRefresh();toast('Rider deleted')},
+  dassign:id=>{const r=DB.riders.find(x=>x.id===id),x=vPicks().find(a=>a.k===D.sel);if(!r||!x)return;x.v.disp=x.v.disp||{};x.v.disp[x.k]={rid:r.id,rname:r.name,t:Date.now()};save();
+    const m=`Hello ${r.name}, pick up for Rocero:\n${x.it.name} ×${x.it.qty} (order ${x.o.id})\nVendor address: ${x.v.addr||'-'}\nVendor phone: ${x.v.phone||'-'}\nMap: https://www.google.com/maps/search/?api=1&query=${vendCo(x.v)?vendCo(x.v).lat+','+vendCo(x.v).lng:encodeURIComponent(x.v.addr||'')}`;
+    D.panel='pick';dRefresh();toast('Assigned to '+r.name);if(r.phone)window.open('https://wa.me/'+waNum(r.phone)+'?text='+encodeURIComponent(m),'_blank')},
+  dpicked:(id,el)=>{const x=vPicks().find(a=>a.k===id);if(!x||!x.d)return;x.v.disp[id].picked=Date.now();save();if(D.sel===id)D.sel=null;dRefresh();toast('Marked as picked up')},
+  dtrack:id=>{const r=DB.riders.find(x=>x.id===id);if(!r)return;const tid=r.id+'_'+r.key,url=location.origin+'/api/rider';
+    modal(`<h3>📡 Live location: ${esc(r.name)}</h3><div class="mut">The rider installs the free <b>Traccar Client</b> app on his phone. It sends his position even when the screen is off.</div><div class="mc"><div class="mut">Device identifier</div><b style="word-break:break-all">${esc(tid)}</b><div class="mut" style="margin-top:8px">Server URL</div><b style="word-break:break-all">${esc(url)}</b></div><ol style="padding-left:18px;line-height:1.6"><li>Install <b>Traccar Client</b> (Play Store / App Store).</li><li>Paste the identifier and URL above.</li><li>Set Frequency to 30 seconds and turn <b>Service status</b> on.</li><li>Allow location "Always".</li></ol><div class="mut">No phone? Use 📍 Set location to put a rider on the map by hand (for example from the GeoTag Pro app).</div>`)},
+  vsub:id=>{A.vt=id;refreshAdmin()},
+  vtab:id=>{A.va=id;refreshAdmin()},
+  vmenu:id=>{const v=DB.vault.find(x=>x.id===id);if(!v)return;const r=v.kind==='rocero',p=r?null:DB.products.find(x=>x.id===v.productId),nm=r?v.name:(p&&p.name);
+    modal(`<h3>${esc(nm||'Item')}</h3><div class="opts">${r?'':`<button class="opt" data-a="vadd2r" data-id="${id}"><span class="oi">🔐</span><span><b>Add item to Rocero</b><small>Copies the product name, the Rocero picture, the Rocero price and the address into Rocero's Vault.</small></span></button>`}${v.archived?`<button class="opt" data-a="vrestore" data-id="${id}"><span class="oi">♻️</span><span><b>Restore</b><small>Move it back to Active.</small></span></button>`:`<button class="opt" data-a="varch" data-id="${id}"><span class="oi">🗄</span><span><b>Archive</b><small>Move to Archive. ${r?'':"Rocero's Vault is not affected."}</small></span></button>`}<button class="opt" data-a="vdel" data-id="${id}"><span class="oi">🗑</span><span><b>Delete item</b><small>Removes this whole row. ${r?'':"Copies in Rocero's Vault stay."}</small></span></button></div>`)},
+  vadd2r:id=>{const v=DB.vault.find(x=>x.id===id),p=v&&DB.products.find(x=>x.id===v.productId);if(!v||!p)return;
+    if(DB.vault.some(x=>x.kind==='rocero'&&x.from===id)&&!confirm('This item is already in Rocero\'s Vault. Add another copy?'))return;
+    DB.vault.push({id:'r_'+uid(),kind:'rocero',from:id,name:p.name,pic:v.rpic||v.pic||'',price:v.rprice||'',addr:v.addr||'',note:'',created:new Date().toISOString()});save();closeModal();refreshAdmin();toast('Added to Rocero\'s Vault')},
+  varch:id=>{const v=DB.vault.find(x=>x.id===id);if(!v)return;v.archived=true;save();closeModal();refreshAdmin();toast('Archived')},
+  vrestore:id=>{const v=DB.vault.find(x=>x.id===id);if(!v)return;v.archived=false;save();closeModal();refreshAdmin();toast('Restored')},
+  vdel:id=>{const v=DB.vault.find(x=>x.id===id);if(!v||!confirm('Delete this whole row?'))return;if(v.kind==='rocero')DB.vault=DB.vault.filter(x=>x.id!==id);else{v.deleted=true;v.archived=false}save();closeModal();refreshAdmin();toast('Deleted')},
+  vtodo:()=>vTodoModal(),
+  vgo:id=>{closeModal();A.vt='vendors';A.va='active';A.vq='';ACT.tab('vault');setTimeout(()=>{const r=document.getElementById('vr-'+id);if(r){r.scrollIntoView({behavior:'smooth',block:'center'});r.classList.add('vhl');setTimeout(()=>r.classList.remove('vhl'),4000)}},120)},
+  vdone:(id,el)=>{const[oid,pid]=id.split(':'),v=vOf(pid);if(!v)return;v.done=v.done||{};v.done[id]=new Date().toISOString();save();vTodoModal();refreshAdmin()},
+  ptab:id=>{A.pt=id;refreshAdmin()},
+  parch:id=>{const p=DB.products.find(x=>x.id===id);if(!p)return;p.archived=true;p.active=false;save();refreshAdmin();toast('Archived. Find it under Products → Archive.')},
+  punarch:id=>{const p=DB.products.find(x=>x.id===id);if(!p)return;p.archived=false;p.active=true;save();refreshAdmin();toast('Product is active again')},
   ptoggle:id=>{const p=DB.products.find(x=>x.id===id);p.active=!p.active;save();refreshAdmin()},
   crudopen:(id,el)=>{const col=el.dataset.col,c=CRUD[col],it=id?DB[col].find(x=>x.id===id):{...c.def};
     modal(`<h3>${id?'Edit':'Add'} ${c.title}</h3><form data-f="crud" data-col="${col}" data-id="${id||''}">${c.fields.map(f=>fieldHtml(f,it[f.k])).join('')}<div class="row end"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn">Save</button></div></form>`)},
   del:(id,el)=>{const col=el.dataset.col;
     if(col==='categories'&&DB.products.some(p=>p.cat===id))return toast('Move or delete its products first');
-    if(!confirm('Delete permanently?'))return;DB[col]=DB[col].filter(x=>x.id!==id);save();refreshAdmin()},
+    if(!confirm('Delete permanently?'))return;DB[col]=DB[col].filter(x=>x.id!==id);if(col==='products')DB.vault=DB.vault.filter(v=>v.productId!==id);save();refreshAdmin()},
   ofilter:id=>{A.ostatus=id;refreshAdmin()},
   oview:id=>orderModal(id),
+  dgo:id=>{A.ostatus=id;A.oq='';ACT.tab('orders')},
+  verifypay:async id=>{toast('Checking Paystack…');const n=await paySync(true);refreshAdmin();orderModal(id);toast(n?n+' payment(s) confirmed':(SYNC.err?'Paystack check failed: '+SYNC.err:'No successful payment found on Paystack for this order yet'),4000)},
+  delpaid:async id=>{const o=DB.orders.find(x=>x.id===id);if(!o||!confirm('Mark the delivery fee of '+fmt(o.delFee)+' as paid (bank transfer)?'))return;await ordPatch(o,{delPaid:true,delPaidAt:new Date().toISOString(),delRef:'transfer',payVia:'admin'});refreshAdmin();orderModal(id);toast('Delivery fee marked paid')},
   invoice,
   copyaddr:id=>{const o=DB.orders.find(x=>x.id===id);if(!o)return;const t=`${o.name}, ${o.phone}${o.phone2?' / '+o.phone2:''}\n${o.address}${o.landmark?', near '+o.landmark:''}\n${o.city}, ${o.state}${o.altAddress?'\nAlternative address: '+o.altAddress:''}${o.notes?'\nNotes: '+o.notes:''}`;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Address copied')).catch(()=>toast('Could not copy'))},
   ublock:id=>{const u=DB.users.find(x=>x.id===id);u.blocked=!u.blocked;save();refreshAdmin()},
   stk:(id,el)=>{const p=DB.products.find(x=>x.id===id);p.stock=Math.max(0,p.stock+Number(el.dataset.n));save();refreshAdmin()},
   rtoggle:id=>{const r=DB.reviews.find(x=>x.id===id);r.approved=!r.approved;save();refreshAdmin()},
-  pxreload:()=>{PX.tx=null;PX.bal=null;pxLoad()},
+  diagre:()=>{PX.diag=null;diagLoad()},
+  pxreload:()=>{PX.tx=null;PX.bal=null;pxLoad();paySync(true)},
   pxconfirm:async ref=>{try{const j=await (await fetch('/api/paystack?reference='+encodeURIComponent(ref),{cache:'no-store'})).json();toast(j.status==='paid'||j.status==='already'?'Confirmed. Order marked Paid':j.status==='review'?'Needs your check: '+((j.why||[]).join('; ')||'see order note'):'Not confirmed: '+j.status+(j.detail?' ('+j.detail+')':''));await pullOrders();refreshAdmin()}catch(e){toast('Could not reach the server')}},
   pxrefund:async(ref,a)=>{const o=DB.orders.find(x=>x.id===a.dataset.order);if(!o)return;const max=Number(a.dataset.amt)||0;
     const v=prompt('Refund how much? (max '+max+'). Leave as is for a full refund.',max);if(v===null)return;const amt=Number(v);
@@ -1362,22 +1980,23 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{
   const t=e.target;
   if(t.id==='q'){qLog(t.value);S.q=t.value;setTimeout(sugRender,0);S.view='home';if(S.q&&S.sort==='new')S.sort='rel';else if(!S.q&&S.sort==='rel')S.sort='new';if($('#grid')){renderGrid();const so=$('[data-i=sort]');if(so)so.value=S.sort;const h=$('#allp h3 span');if(h)h.textContent=S.q?'Results for “'+S.q+'”':(S.cat?cat(S.cat).name:'All products')}else{renderStore();const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
+  if(t.id==='vq'){A.vq=t.value;const p=t.selectionStart;$('#adm').innerHTML=adminTab();const n=$('#vq');n.focus();n.setSelectionRange(p,p)}
+  if(t.id==='oq'){A.oq=t.value;const p=t.selectionStart;$('#adm').innerHTML=adminTab();const n=$('#oq');n.focus();n.setSelectionRange(p,p)}
   if(t.id==='aq'){A.q=t.value;const p=t.selectionStart;$('#adm').innerHTML=adminTab();const n=$('#aq');n.focus();n.setSelectionRange(p,p)}
   if(t.dataset.i==='max'){S.max=t.value;renderGrid()}
 });
-document.addEventListener('change',e=>{
-  const t=e.target,i=t.dataset.i;if(!i)return;
+document.addEventListener('change',async e=>{
+  const t=e.target;
+  if(t.dataset.vf){const v=DB.vault.find(x=>x.id===t.dataset.id);if(v){v[t.dataset.vf]=t.value.trim();if(t.dataset.vf==='addr'){delete v.lat;delete v.lng;delete v.geo}save();toast('Saved',900);if(['phone','wa'].includes(t.dataset.vf))setTimeout(()=>{if(!busyIn('#adm'))refreshAdmin()},300)}return}
+  if(t.dataset.vpic){const f=t.files&&t.files[0],v=DB.vault.find(x=>x.id===t.dataset.id);if(!f||!v)return;toast('Adding picture…',1500);const d=await fastImg(f,640);if(!d)return toast('Could not read that picture');v[t.dataset.vpic]=d;save();refreshAdmin();toast('Picture saved');return}
+  const i=t.dataset.i;if(!i)return;
   if(i==='sort'){S.sort=t.value;renderGrid()}
   if(i==='rate'){S.rate=t.value;renderGrid()}
   if(i==='stock'){S.stock=t.checked;renderGrid()}
   if(i==='brand'){S.brand=t.value;renderGrid()}
-  if(i==='chmeth'){const w=$('#stwrap');if(w)w.style.display=t.value==='pickup'?'none':''}
-  if(i==='chmeth'){const w=$('#adrwrap');if(w)w.style.display=t.value==='pickup'?'none':'';const bt=t.form.querySelector('button.btn.full');if(bt)bt.textContent=manDel()&&t.value!=='pickup'?'Place order':'Pay now';if(manDel()&&t.form.addrsel)['raddr','rlandmark','rcity'].forEach(k=>{if(t.form[k])t.form[k].required=t.value!=='pickup'&&t.form.addrsel.value==='new'})}
-  if(i==='chaddr'){const fm=t.form,v=t.value,u=DB.users.find(x=>x.id===DB.session.user)||{},n=$('#adrnew');if(n)n.style.display=v==='new'?'':'none';['raddr','rlandmark','rcity'].forEach(k=>{if(fm[k])fm[k].required=v==='new'});
-    if(v!=='new'&&v!=='later'){const a=(u.addrs||[])[Number(v)];if(a&&fm.state)fm.state.value=a.state}
-    if(fm.state)fm.state.disabled=(v!=='new'&&v!=='later')}
+  if(i==='faddr'){const u=DB.users.find(x=>x.id===DB.session.user)||{},a=(u.addrs||[])[Number(t.value)],fm=t.form;if(a&&fm){[['state','state'],['rname','name'],['rphone','phone'],['raddr','address'],['rlandmark','landmark'],['rcity','city'],['rphone2','phone2'],['raddr2','altAddress'],['rnotes','notes']].forEach(([k,v])=>{if(fm[k]&&a[v]!=null)fm[k].value=a[v]})}}
   if(i==='chpay'){const w=$('#depwrap');if(w)w.style.display=t.value==='installment'?'':'none'}
-  if(['chstate','chpay','chcb','chmeth','chaddr','chdep'].includes(i))refreshSum();
+  if(['chpay','chcb','chdep'].includes(i))refreshSum();
   if(i==='ostat'){const oo=DB.orders.find(o=>o.id===t.dataset.id);if(oo.plan&&balOf(oo)>0&&['Shipped','Delivered'].includes(t.value)&&!confirm('Balance not fully paid ('+fmt(balOf(oo))+' left). Mark as '+t.value+' anyway?')){orderModal(oo.id);return}setOrderStatus(oo,t.value);save();refreshAdmin();orderModal(t.dataset.id);toast('Status updated');Promise.resolve().then(()=>cbReverse(oo)).then(()=>afterDelivered(oo)).then(()=>refreshAdmin())}
   if(i==='opay'){const oo=DB.orders.find(o=>o.id===t.dataset.id);oo.payStatus=t.value;if(t.value==='Paid'&&!oo.paidAt)oo.paidAt=new Date().toISOString();(async()=>{try{await cbDebit(oo);await cbReverse(oo);await afterDelivered(oo)}catch(e){cbErrShow(e)}save();refreshAdmin();orderModal(oo.id);toast('Payment updated')})();return}
   if(i==='cbtog'){const p=DB.products.find(x=>x.id===t.dataset.id);if(p){p[t.dataset.k]=t.checked;save();toast('Saved')}return}
@@ -1403,18 +2022,35 @@ document.addEventListener('submit',e=>{
     DB.users.push(u);DB.session.user=u.id;save();closeModal();renderStore();toast('Account created')}
   if(k==='order')placeOrder(f);
   if(k==='review'){if(CLOUD&&!DB.session.user)return toast('Please login to leave a review');DB.reviews.push({id:'r'+uid(),pid:f.dataset.id,name:f.name.value,rating:Number(f.rating.value),text:f.text.value,date:new Date().toISOString(),approved:DB.settings.autoApprove});save();toast(DB.settings.autoApprove?'Review posted':'Review submitted for approval');viewProduct(f.dataset.id)}
+  if(k==='fuldel'){
+    const o=DB.orders.find(x=>x.id===f.dataset.id);if(!o)return;const v=n=>String(f[n]?f[n].value:'').trim();
+    const ad={name:v('rname'),phone:v('rphone'),address:v('raddr'),landmark:v('rlandmark'),city:v('rcity'),state:v('state'),phone2:v('rphone2'),altAddress:v('raddr2'),notes:v('rnotes')};
+    if(!ad.name||!ad.phone||!ad.address||!ad.landmark||!ad.city||!ad.state)return toast('Fill in all the required delivery details');
+    const dd={fulfil:'delivery',pickup:false,pickCode:'',detailsPending:false,buyerName:o.buyerName||o.name,buyerPhone:o.buyerPhone||o.phone,name:ad.name,phone:ad.phone,address:ad.address,landmark:ad.landmark,city:ad.city,state:ad.state,phone2:ad.phone2,altAddress:ad.altAddress,notes:ad.notes};
+    custPatch(o,dd).then(ok=>{if(!ok)return;
+      const u0=DB.users.find(x=>x.id===DB.session.user);if(f.rsave&&f.rsave.checked&&u0&&!(u0.addrs||[]).some(a=>a.address===ad.address&&a.state===ad.state)){u0.addrs=(u0.addrs||[]).concat([Object.assign({label:ad.address+', '+ad.city+', '+ad.state},ad)]).slice(-5);save()}
+      modal(`<h3>✅ Delivery details saved</h3><p>Order <b>${o.id}</b> will be delivered to <b>${esc(ad.state)}</b>. You will get your delivery price within <b>1 hour</b>. Open <b>Orders</b> to see it and pay. We may also WhatsApp you on <b>${esc(ad.phone)}</b>.</p><div class="row end"><button class="btn" data-a="myorders">View my orders</button></div>`);
+      if(S.view==='orders')renderStore()});return}
   if(k==='details'){const o=DB.orders.find(x=>x.id===f.dataset.id);if(!o)return;const dd={address:f.address.value,landmark:f.landmark.value,city:f.city.value,phone2:f.phone2.value,notes:f.notes.value,detailsPending:false};Object.assign(o,dd);if(CLOUD){SNAP.orders=SNAP.orders||{};SNAP.orders[o.id]=JSON.stringify(o);track(fs.collection('orders').doc(o.id).update(dd),()=>{o.detailsPending=true;SNAP.orders[o.id]=JSON.stringify(o)})}else save();closeModal();updateBadges();modal(`<h3>✅ All set</h3><p>Order <b>${o.id}</b> is received. We will call <b>${esc(o.phone)}</b> about delivery.</p><div class="row end"><button class="btn" data-a="myorders">View my orders</button></div>`)}
   if(k==='pickfind'){A.pq=f.code.value;refreshAdmin();return}
   if(k==='cbrate'){DB.settings.cbRate=Math.max(0,Math.min(20,Number(f.cbRate.value)||0));save();refreshAdmin();return toast('Cashback rate saved')}
   if(k==='trkmeta'){const v={courier:f.courier.value.trim(),trackNo:f.trackNo.value.trim(),eta:f.eta.value};return admTrk(f.dataset.id,o=>Object.assign(o,v)).then(()=>toast('Saved'))}
   if(k==='trkpost'){const st=f.stage.value,v={t:Date.now(),s:st,loc:f.loc.value.trim(),note:f.note.value.trim()};return admTrk(f.dataset.id,o=>{o.track=o.track||[];o.track.push(v);if(['Dispatched','In transit','Arrived at local hub','Out for delivery','Delivery attempted'].includes(st)&&STATUSES.indexOf(o.status)<2)o.status='Shipped';if(st==='Delivered'){o.status='Delivered';o.deliveredAt=o.deliveredAt||new Date().toISOString()}}).then(()=>toast('Posted. Tap 📲 Notify to alert the customer'))}
+  if(k==='delquote'){const o=DB.orders.find(x=>x.id===f.dataset.id),fee=Math.max(0,Math.round(Number(f.fee.value)||0));if(!o)return;
+    const p={delFee:fee,delQuotedAt:new Date().toISOString(),promiseHrs:/lagos/i.test(o.state)?24:72};
+    if(fee===0){p.delPaid=true;p.delRef='free';p.delPaidAt=p.delQuotedAt}
+    p.track=[...(o.track||[]),{t:Date.now(),s:fee?'Delivery price set: '+fmt(fee):'Free delivery',loc:'',note:''}];
+    ordPatch(o,p).then(()=>{refreshAdmin();orderModal(o.id);toast(fee?'Price sent. The customer can pay now.':'Free delivery saved.')}).catch(x=>toast('Could not save: '+(x&&x.message||x)));return}
   if(k==='quote'){const o=DB.orders.find(x=>x.id===f.dataset.id),fee=Number(f.fee.value)||0;o.shipping=fee;o.shipAdj=true;o.total=o.subtotal-o.discount+o.vat+fee-(Number(o.cbUsed)||0);o.quotePending=false;if(o.plan){o.total=Math.round(o.total);const pl=buildPlan((o.items||[]).map(it=>({p:DB.products.find(x=>x.id===it.id),sub:it.price*it.qty})),o.total,Date.now(),o.plan.pct);if(pl){o.plan=pl;o.paidTotal=0}}save();refreshAdmin();orderModal(o.id);toast('Delivery price saved. Customer can now pay.')}
   if(k==='admlogin'&&CLOUD)return au.signInWithEmailAndPassword(f.email.value,f.pass.value).then(async c=>{await onAuth(c.user);if(!DB.session.admin){await au.signOut();toast('This account is not an admin')}else route()}).catch(x=>toast(authMsg(x)));
   if(k==='admlogin'){if(f.email.value===DB.settings.adminEmail&&f.pass.value===DB.settings.adminPass){DB.session.admin=true;save();renderAdmin()}else toast('Wrong admin credentials')}
+  if(k==='profile'){const u=DB.users.find(x=>x.id===DB.session.user);if(!u)return;u.name=f.name.value.trim()||u.name;u.phone=f.phone.value.trim();save();renderStore();toast('Details saved');return}
+  if(k==='drider'){const n=f.name.value.trim();if(!n)return;DB.riders.push({id:'rd'+uid()+uid(),name:n,phone:f.phone.value.trim(),key:uid()+uid(),active:true,created:new Date().toISOString()});save();dRefresh(true);toast('Rider added');return}
   if(k==='product'){
     if(f.dataset.busy)return toast('Image still loading. Wait a moment, then tap Save.');
-    const id=f.dataset.id,d={name:f.name.value,cat:f.cat.value,brand:f.brand.value,price:Number(f.price.value),discount:Number(f.discount.value)||0,stock:Number(f.stock.value)||0,sku:f.sku.value,warranty:f.warranty.value,desc:f.desc.value,specs:f.specs.value,instOn:f.instOn.checked,cbEarn:f.cbEarn.checked,cbPay:f.cbPay.checked,tags:f.tags.value,seoTitle:f.seoTitle.value.trim(),seoDesc:f.seoDesc.value.trim(),image:PIMGS[0]||'',images:PIMGS.slice(),videos:(f.videos.value||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3),active:f.active.checked,flash:f.flash.checked,featured:f.featured.checked};
+    const id=f.dataset.id,d={name:f.name.value,cat:f.cat.value,brand:f.brand.value,price:Number(f.price.value),discount:Number(f.discount.value)||0,stock:Number(f.stock.value)||0,sku:f.sku.value,warranty:f.warranty.value,desc:f.desc.value,specs:f.specs.value,instOn:f.instOn.checked,cbEarn:f.cbEarn.checked,tags:f.tags.value,seoTitle:f.seoTitle.value.trim(),seoDesc:f.seoDesc.value.trim(),image:PIMGS[0]||'',images:PIMGS.slice(),videos:(f.videos.value||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3),active:f.active.checked,flash:f.flash.checked,featured:f.featured.checked};
     if(id)Object.assign(DB.products.find(p=>p.id===id),d);else DB.products.push({id:'p'+uid(),created:new Date().toISOString(),sold:0,...d});
+    ensureVault();
     save();closeModal();refreshAdmin();toast('Product saved');
   }
   if(k==='crud'){
