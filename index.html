@@ -39,6 +39,9 @@ label.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:13p
 .sec h3{margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .timer{background:var(--nav);color:#fff;padding:3px 9px;border-radius:6px;font-size:12px;font-variant-numeric:tabular-nums}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card .nm{font-size:13px}}
+.pwx{position:relative;display:block}.pwx input{padding-right:44px!important;width:100%}.pwx .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:18px;cursor:pointer;padding:6px;line-height:1}
+.dclamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.dmore{border:0;background:none;color:var(--acc);font-weight:700;padding:4px 0;cursor:pointer}
 .card{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;position:relative;display:flex;flex-direction:column}
 .card img{width:100%;aspect-ratio:1;object-fit:cover;cursor:pointer;background:#eee}
 .card .b{padding:8px 10px;display:flex;flex-direction:column;gap:3px;flex:1}
@@ -245,10 +248,7 @@ function seed(){
   return {
     products,categories:cats,orders,users,
     coupons:[{id:'k1',code:'WELCOME10',type:'percent',value:10,min:50000,expires:'2027-12-31',active:true,used:0}],
-    banners:[
-      {id:'b1',title:'Power Up Your Home',sub:'Generators, inverters & solar from trusted brands',icon:'🔌',color:'#ff6a00',cat:'c0',active:true},
-      {id:'b2',title:'Latest Phones & Laptops',sub:'Genuine devices with warranty',icon:'💻',color:'#16a34a',cat:'c1',active:true},
-      {id:'b3',title:'Home Appliances Sale',sub:'Up to 15% off fridges, ACs and TVs',icon:'🧊',color:'#141414',cat:'c4',active:true}],
+    banners:[],
     reviews:[
       {id:'r1',pid:'p0',name:'Ada Obi',rating:5,text:'Very quiet and fuel efficient. Delivered fast.',date:day(4),approved:true},
       {id:'r2',pid:'p4',name:'Tunde Bello',rating:4,text:'Great phone, original.',date:day(3),approved:true}],
@@ -277,6 +277,22 @@ const LOGO_O='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWgAAABJCAYAAAAQYrzy
 let fs=null,au=null,st=null,SNAP={};
 const pubSettings=()=>{const x={...DB.settings};delete x.adminEmail;delete x.adminPass;return x};
 const clean=x=>{const o=JSON.parse(JSON.stringify(x));delete o.pass;return o};
+const PHDOM='@phone.rocero.com.ng';
+const normPh=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('234'))d=d.slice(3);else if(d.startsWith('0'))d=d.slice(1);return d.length===10?'234'+d:''};
+const loginEmail=v=>{v=String(v||'').trim();if(v.includes('@'))return v;const p=normPh(v);return p?p+PHDOM:v};
+const WORKS=['Student','Employed (private company)','Civil / public servant','Self-employed / business owner','Trader / artisan','Looking for work','Retired','Other'];
+const EDUS=['Secondary school','OND / NCE','HND / Bachelor\'s degree','Master\'s degree','Doctorate','Other','Prefer not to say'];
+const aboutFields=u=>`<label>What do you do for work?</label><select name="work"><option value="">Choose…</option>${WORKS.map(x=>`<option ${x===u.work?'selected':''}>${x}</option>`).join('')}</select>
+  <label>Level of education</label><select name="education"><option value="">Choose…</option>${EDUS.map(x=>`<option ${x===u.education?'selected':''}>${x}</option>`).join('')}</select>
+  <div class="two"><div><label>Date of birth</label><input name="dob" type="date" min="1900-01-01" max="${new Date().toISOString().slice(0,10)}" value="${esc(u.dob||'')}"></div><div><label>Current state</label><select name="ustate"><option value="">Choose…</option>${STATES.map(x=>`<option ${x===u.state?'selected':''}>${x}</option>`).join('')}</select></div></div>`;
+const aboutSave=(u,f)=>{u.work=f.work.value;u.education=f.education.value;u.dob=f.dob.value;u.state=f.ustate.value};
+function aboutModal(){const u=DB.users.find(x=>x.id===DB.session.user)||{};modal(`<h3>Tell us a little about you</h3><p class="mut">Helps us show you the right products and offers. You can change it later in your profile.</p><form data-f="about">${aboutFields(u)}<div class="row end" style="margin-top:12px"><button type="button" class="btn ghost" data-a="aboutskip">Skip for now</button><button class="btn">Save</button></div></form>`)}
+async function vcall(body){try{const t=await au.currentUser.getIdToken();const r=await fetch('/api/verify',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body)});return await r.json()}catch(e){return{ok:false,error:'Network problem. Try again.'}}}
+function afterAbout(){const u=DB.users.find(x=>x.id===DB.session.user);if(CLOUD&&u&&u.email&&!u.emailVerified)verifyModal(true);else{closeModal();renderStore()}}
+async function verifyModal(send){const u=DB.users.find(x=>x.id===DB.session.user)||{};
+  modal(`<h3>Confirm your email</h3><p class="mut" id="vmsg">${send?'Sending a 6-digit code to':'We sent a 6-digit code to'} <b>${esc(u.email)}</b>. It expires in 10 minutes.</p><form data-f="vcode"><input name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required placeholder="123456" style="font-size:24px;letter-spacing:8px;text-align:center"><button class="btn full" style="margin-top:10px">Confirm</button></form><div class="row sp" style="margin-top:10px"><a href="#" data-a="vresend" style="color:var(--acc)">Send a new code</a><a href="#" data-a="close" class="mut">Later</a></div>`);
+  if(send){const r=await vcall({action:'send'});const m=$('#vmsg');if(r.ok){if(m)m.innerHTML='We sent a 6-digit code to <b>'+esc(u.email)+'</b>. It expires in 10 minutes. Check spam too.'}else{if(m)m.textContent=r.error||'Could not send the code'}}
+}
 const authMsg=e=>({'auth/invalid-credential':'Wrong email or password','auth/user-not-found':'No account with that email','auth/wrong-password':'Wrong email or password','auth/email-already-in-use':'Email already registered','auth/weak-password':'Password must be at least 6 characters','auth/too-many-requests':'Too many attempts. Try later'}[e.code]||e.message);
 function cloudErr(e){console.error(e);toast('Cloud: '+(e.code==='permission-denied'?'not allowed':e.message))}
 function loadScript(u){return new Promise((r,j)=>{const x=document.createElement('script');x.src=u;x.onload=r;x.onerror=()=>j(new Error('Failed to load '+u));document.head.appendChild(x)})}
@@ -370,7 +386,7 @@ function integrity(o){
   if((Number(o.total)||0)<(Number(o.subtotal)||0)-disc+(Number(o.vat)||0)-cb-1)why.push('total does not add up');
   return why;
 }
-async function payNote(o,msg){msg=msg.slice(0,400);if(o.payNote===msg)return false;await ordPatch(o,{payNote:msg});return false}
+async function payNote(o,msg){msg=msg.slice(0,400);if(o.payNote===msg||o.payCleared)return false;await ordPatch(o,{payNote:msg});return false}
 async function applyPayment(o,p,x){
   const amtK=Math.round(Number(x.amount)*100),when=x.paid_at||new Date().toISOString(),ch=x.channel||'';
   if(x.currency&&x.currency!=='NGN')return false;
@@ -450,7 +466,7 @@ async function onAuth(u){
     DB.session.admin=adm;DB.session.user=prof?u.uid:null;
     if(prof){DB.users=[prof];SNAP.users=snapOf(DB.users)}
     try{await pullOrders()}catch(e){cloudErr(e)}
-    liveStart();if(DB.session.admin){setTimeout(()=>paySync(),1500);ensureVault();if(!DB.settings.vaultSince){DB.settings.vaultSince=new Date().toISOString();save()}if(!DB.settings.lateCb200){DB.settings.lateCb=200;DB.settings.lateCb200=true;save()}}
+    liveStart();if(DB.session.admin){setTimeout(()=>paySync(),1500);vaultClean();if(!DB.settings.bnClean){DB.banners=DB.banners.filter(b=>!['b1','b2','b3'].includes(b.id));DB.settings.bnClean=true;save()}if(!DB.settings.vaultSince){DB.settings.vaultSince=new Date().toISOString();save()}if(!DB.settings.lateCb200){DB.settings.lateCb=200;DB.settings.lateCb200=true;save()}}
   }
 }
 async function getStorage(){if(!st){await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js');st=firebase.storage()}return st}
@@ -553,6 +569,7 @@ function header(){
   <button class="ico" data-a="myorders">📦 Orders</button>
   <button class="ico" data-a="wishlist">♡ Wishlist${DB.wish.length?`<span class="badge">${DB.wish.length}</span>`:''}</button>
   <button class="ico" data-a="cart">🛒 Cart${cartCount()?`<span class="badge">${cartCount()}</span>`:''}</button>
+  ${isApp()?'':'<button class="ico" data-a="install">📲 Install app</button>'}
   </div></div></div>`;
 }
 function card(p){
@@ -561,8 +578,8 @@ function card(p){
   <img src="${img(p)}" alt="" loading="lazy" decoding="async" data-a="view" data-id="${p.id}"><div class="b"><div class="nm" data-a="view" data-id="${p.id}">${esc(p.name)}</div>
   <div class="stars">${r.n?stars(r.avg)+` <span class="mut">(${r.n})</span>`:'<span class="mut">No reviews</span>'}</div>
   <div class="price">${fmt(fprice(p))}${p.discount?`<span class="old">${fmt(p.price)}</span>`:''}</div>
-  ${instOk(p)?'<div class="mut" style="color:var(--green)">💳 Installments available</div>':''}${p.cbEarn&&cbRate()>0?`<div class="mut" style="color:var(--green)">🎁 ${cbRate()}% cashback</div>`:''}
-  <div class="mut">In stock</div>
+  ${instOk(p)?'<div class="mut" style="color:var(--green)">💳 Installments available</div>':''}${p.cbEarn&&cbAmt()>0?`<div class="mut" style="color:var(--green)">🎁 ${fmt(cbAmt())} cashback</div>`:''}
+  <div class="mut">In stock${Number(p.stock)>0?' · '+p.stock+' left':''}</div>
   <button class="btn sm" data-a="add" data-id="${p.id}" ${out?'disabled':''}>Add to cart</button></div></div>`;
 }
 /* ---- smart search ---- */
@@ -614,7 +631,13 @@ function tick(){
   const s=Math.max(0,Math.floor((flashEnd()-new Date())/1000)),p=n=>String(n).padStart(2,'0');
   el.textContent=`${p(Math.floor(s/3600))}:${p(Math.floor(s%3600/60))}:${p(s%60)}`;
 }
+function eyes(r){(r||document).querySelectorAll('input[type=password]').forEach(i=>{if(i.dataset.eye)return;i.dataset.eye=1;const w=document.createElement('span');w.className='pwx';i.parentNode.insertBefore(w,i);w.appendChild(i);const b=document.createElement('button');b.type='button';b.className='eye';b.setAttribute('aria-label','Show or hide password');b.textContent='👁';b.onclick=()=>{const h=i.type==='password';i.type=h?'text':'password';b.textContent=h?'🙈':'👁'};w.appendChild(b)})}
+new MutationObserver(()=>eyes()).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',()=>eyes());
+let DEFP=null;const isApp=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFP=e});window.addEventListener('appinstalled',()=>{DEFP=null;try{renderStore()}catch(e){}});
+let CATX=0;
 function renderStore(){
+  {const c0=document.querySelector('.cats');if(c0)CATX=c0.scrollLeft}
   let main='';
   if(S.view==='home'){
     const bn=DB.banners.filter(b=>b.active),b=bn[S.banner%Math.max(bn.length,1)];
@@ -625,7 +648,7 @@ function renderStore(){
       <span class="chip" data-a="gofilter" style="background:var(--acc);color:#fff;border-color:var(--acc)">⚙ Filter</span>
       <span class="chip ${S.cat===''?'on':''}" data-a="setcat" data-id="">All</span>
       ${DB.categories.map(c=>`<span class="chip ${S.cat===c.id?'on':''}" data-a="setcat" data-id="${c.id}">${c.icon} ${esc(c.name)}</span>`).join('')}</div>
-      ${b&&!S.cat&&!S.q?`<div class="hero" id="hero" style="background:linear-gradient(135deg,${b.color},#141414)"><div><h2>${esc(b.title)}</h2><p>${esc(b.sub)}</p><button class="btn ghost" data-a="setcat" data-id="${b.cat}">Shop now</button></div><div class="big">${b.icon}</div></div>`:''}
+      ${b&&!S.cat&&!S.q?`<div class="hero" id="hero" style="background:${b.img?`linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.42)),url('${b.img}') center/cover`:`linear-gradient(135deg,${b.color},#141414)`}"><div>${b.title?`<h2>${esc(b.title)}</h2>`:''}${b.sub?`<p>${esc(b.sub)}</p>`:''}${(b.btn!==undefined?b.btn:(b.cat?'Shop now':''))?`<button class="btn ghost" data-a="setcat" data-id="${b.cat||''}">${esc(b.btn!==undefined?b.btn:'Shop now')}</button>`:''}</div>${b.icon&&!b.img?`<div class="big">${b.icon}</div>`:''}</div>`:''}
       ${flash.length&&!S.cat&&!S.q?`<div class="sec"><h3><span>⚡ Flash Deals</span><span class="timer" id="timer">--:--:--</span></h3><div class="grid">${flash.slice(0,6).map(card).join('')}</div></div>`:''}
       ${feat.length&&!S.cat&&!S.q?`<div class="sec"><h3>⭐ Featured</h3><div class="grid">${feat.slice(0,6).map(card).join('')}</div></div>`:''}
       ${!S.cat&&!S.q&&recs().length?`<div class="sec"><h3>✨ Recommended for you</h3><div class="grid">${recs().map(card).join('')}</div></div>`:''}
@@ -660,7 +683,7 @@ function renderStore(){
   <div class="foot"><div class="wrap"><div class="row sp"><div><b style="color:#fff">${esc(s.name)}</b><br>${esc(s.tagline)}<br>${esc(s.address)}</div>
   <div>📞 ${esc(s.phone)}<br>✉️ ${esc(s.email)}<br><a href="https://wa.me/${esc(s.whatsapp)}" target="_blank" style="color:#86efac">WhatsApp us</a></div>
   <div><a href="/info/privacy" style="color:#cbd5e1">Privacy</a> · <a href="/info/terms" style="color:#cbd5e1">Terms</a><br><a href="/info/returns" style="color:#cbd5e1">Returns</a> · <a href="/info/delivery" style="color:#cbd5e1">Delivery</a><br><a href="#admin" style="color:#94a3b8">Admin login</a></div></div></div></div>`;
-  if(S.view==='home'){renderGrid();$('[data-i=sort]').value=S.sort;tick()}
+  if(S.view==='home'){renderGrid();$('[data-i=sort]').value=S.sort;tick();const c=$('.cats');if(c){c.scrollLeft=CATX;const on=c.querySelector('.chip.on');if(on){const a=on.getBoundingClientRect(),b=c.getBoundingClientRect();c.scrollTo({left:c.scrollLeft+(a.left+a.width/2)-(b.left+b.width/2),behavior:'smooth'})}}}
   applySeo();initGA();
   if(S.view==='track')setTimeout(trkMaps,30);else trkStop();
 }
@@ -676,16 +699,16 @@ function viewProduct(id){
   <div class="stars" style="margin:4px 0">${r.n?stars(r.avg)+` (${r.n})`:'No reviews yet'}</div>
   <div class="price" style="font-size:24px">${fmt(fprice(p))}${p.discount?`<span class="old">${fmt(p.price)}</span> <span class="tag bad">-${p.discount}%</span>`:''}</div>
   <div class="mut" style="margin:8px 0">🚚 Lagos: delivery within 24 hours · Other states: ${hrsText(prodHrs(p))} · 🏬 Free store pickup available</div>
-  ${p.cbEarn&&cbRate()>0||p.cbPay?`<div style="background:#f0fdf4;border:1px dashed var(--green);border-radius:8px;padding:8px;margin:8px 0;font-size:13px">${p.cbEarn&&cbRate()>0?`🎁 Earn <b>${fmt(r2(fprice(p)*cbRate()/100))}</b> cashback after delivery.`:''} ${p.cbPay?'You can pay for this with your cashback.':''}</div>`:''}
+  ${p.cbEarn&&cbAmt()>0?`<div style="background:#f0fdf4;border:1px dashed var(--green);border-radius:8px;padding:8px;margin:8px 0;font-size:13px">🎁 Earn <b>${fmt(cbAmt())}</b> cashback on each one after delivery.</div>`:''}
   ${instOk(p)?(()=>{const pr=fprice(p),dp=Math.round(pr*minDep()/100),m=monthsN();return `<div style="background:#fff7ed;border:1px dashed var(--acc);border-radius:8px;padding:8px;margin:6px 0;font-size:13px">💳 <b>Pay in installments:</b> from ${fmt(dp)} (${minDep()}%) now, then ${m} × ${fmt(Math.round((pr-dp)/m))} monthly <span class="mut">(delivery and VAT added at checkout)</span></div>`})():''}
-  <p style="margin:8px 0"><span class="tag ok">In stock</span> <span class="tag">Warranty: ${esc(p.warranty||'N/A')}</span></p>
+  <p style="margin:8px 0"><span class="tag ok">In stock${Number(p.stock)>0?' · '+p.stock+' left':''}</span> <span class="tag">Warranty: ${esc(p.warranty||'N/A')}</span></p>
   <div class="row"><div class="qty"><button data-a="qminus">−</button><span id="pq">1</span><button data-a="qplus" data-id="${p.id}">+</button></div>
   <button class="btn" data-a="addq" data-id="${p.id}">Add to cart</button>
   <button class="btn dark" data-a="buynow" data-id="${p.id}">Buy now</button></div>
   <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-a="wish" data-id="${p.id}">♡ Wishlist</button>
   <a class="btn ghost sm" target="_blank" href="https://wa.me/${esc(DB.settings.whatsapp)}?text=${encodeURIComponent('Hi, I am interested in: '+p.name)}">💬 Ask on WhatsApp</a>
   <a class="btn ghost sm" target="_blank" href="https://wa.me/?text=${encodeURIComponent(p.name+' - '+fmt(fprice(p))+' on '+DB.settings.name+': '+pLink(p))}">📤 Share</a></div></div></div>
-  <h4 style="margin:14px 0 6px">Description</h4><p>${esc(p.desc)}</p>
+  <h4 style="margin:14px 0 6px">Description</h4><p id="pdesc" class="${String(p.desc||'').length>140?'dclamp':''}" style="white-space:pre-line">${esc(p.desc)}</p>${String(p.desc||'').length>140?'<button class="dmore" data-a="dmore">See more</button>':''}
   ${specs.length?`<h4 style="margin:14px 0 6px">Specifications</h4><table>${specs.map(s=>`<tr><td><b>${esc(s[0])}</b></td><td>${esc(s[1])}</td></tr>`).join('')}</table>`:''}
   <h4 style="margin:14px 0 6px">Reviews</h4>${revs.length?revs.map(x=>`<div style="margin-bottom:8px"><span class="stars">${stars(x.rating)}</span> <b>${esc(x.name)}</b> <span class="mut">${dstr(x.date)}</span><div>${esc(x.text)}</div></div>`).join(''):'<div class="mut">Be the first to review.</div>'}
   <form data-f="review" data-id="${p.id}" style="margin-top:8px"><div class="two"><input name="name" placeholder="Your name" required value="${esc(DB.session.user?DB.users.find(u=>u.id===DB.session.user).name:'')}"><select name="rating"><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select></div>
@@ -736,7 +759,7 @@ function placeOrder(f){
   const pay=f.payment.value||'card';let plan=null;
   if(pay==='installment'){total=Math.round(total);plan=buildPlan(ls.map(({l,p})=>({p,sub:fprice(p)*l.qty})),total);if(!plan)return toast('Installments are not available for these items')}
   const id=CLOUD?'ORD-'+Date.now().toString(36).toUpperCase():'ORD-'+(1000+DB.orders.length+1);
-  const o={id,flow:2,userId:DB.session.user,name:f.name.value,phone:f.phone.value,email:(DB.users.find(u=>u.id===DB.session.user)||{}).email||'',
+  const o={id,trackNo:genTrk(),flow:2,userId:DB.session.user,name:f.name.value,phone:f.phone.value,email:(DB.users.find(u=>u.id===DB.session.user)||{}).email||'',
     fulfil:'',pickup:false,pickCode:'',address:'',state:'',city:'',landmark:'',phone2:'',notes:'',detailsPending:false,promiseHrs:0,delFee:null,delPaid:false,
     items:ls.map(({l,p})=>({id:p.id,name:p.name,price:fprice(p),qty:l.qty})),subtotal:sub,shipping:0,shipAdj:true,discount:cd.d,coupon:cd.c?cd.c.code:'',vat,total,cbUsed:cbv.cb,cbItem:cbv.cb?cbv.item.id:'',payment:pay,quotePending:false,payStatus:'Pending',status:'Pending',date:new Date().toISOString()};
   if(plan){o.plan=plan;o.paidTotal=0}
@@ -823,7 +846,7 @@ function balanceView(){
 /* admin side */
 /* ============ CASHBACK ============ */
 const r2=n=>Math.round((Number(n)||0)*100)/100;
-const cbRate=()=>{const v=DB.settings.cbRate;return v==null||v===''?0.5:(Number(v)||0)};
+const cbAmt=()=>{const v=DB.settings.cbAmt;return v==null||v===''?150:Math.max(0,Number(v)||0)};
 const wallet=uid=>(DB.wallets&&DB.wallets[uid])||{balance:0,earned:0,spent:0,ledger:[]};
 const cbHeld=uid=>DB.orders.filter(o=>o.userId===uid&&Number(o.cbUsed)>0&&!o.cbDebited&&o.status!=='Cancelled').reduce((a,o)=>a+Number(o.cbUsed),0);
 const cbAvail=uid=>Math.max(0,Math.floor(Number(wallet(uid).balance||0)-cbHeld(uid)));
@@ -835,8 +858,8 @@ function cbCalc(ls,cap){
   return{cb,avail,elig:cb>0,item:best.p};
 }
 function cbEarnFor(items,used){
-  let base=0;(items||[]).forEach(it=>{const p=DB.products.find(x=>x.id===it.id);if(p&&p.cbEarn)base+=Math.min(Number(it.price)||0,fprice(p))*(Number(it.qty)||0)});
-  return r2(Math.max(0,base-(Number(used)||0))*cbRate()/100);
+  let n=0;(items||[]).forEach(it=>{const p=DB.products.find(x=>x.id===it.id);if(p&&p.cbEarn)n+=Math.max(0,Number(it.qty)||0)});
+  return r2(n*cbAmt());
 }
 function cbNow(cap){const ue=document.querySelector('form[data-f=order] [name=usecb]');return ue&&ue.checked?cbCalc(cartLines(),cap).cb:0}
 function cbBox(){
@@ -880,7 +903,8 @@ function profileView(){
   <div class="balcard"><div class="mut" style="color:#d1fae5">My balance</div><div class="bigbal">${fmt(av)}</div><div style="font-size:12px;opacity:.85">Earned ${fmt(w.earned||0)} · Used ${fmt(w.spent||0)}${held?' · On hold '+fmt(held):''}</div><div class="row" style="margin-top:10px"><button class="btn sm" style="background:#fff;color:#166534" data-a="cashback">View history</button></div></div>
   <p class="mut" style="margin:8px 0">Use your balance at checkout. Tap <b>Use my balance</b> and it comes off your order total.</p>
   <h3 style="margin-top:14px">My details</h3>
-  <form data-f="profile"><div class="two"><div><label>Full name</label><input name="name" required value="${esc(u.name||'')}"></div><div><label>Phone</label><input name="phone" type="tel" value="${esc(u.phone||'')}"></div></div><label>Email</label><input value="${esc(u.email||'')}" disabled><button class="btn" style="margin-top:10px">Save details</button></form>
+  <form data-f="profile"><div class="two"><div><label>Full name</label><input name="name" required value="${esc(u.name||'')}"></div><div><label>Phone</label><input name="phone" type="tel" value="${esc(u.phone||'')}"></div></div><label>Email</label><input value="${esc(u.email||'(you sign in with your phone number)')}" disabled>${u.email?(u.emailVerified?'<div style="margin:6px 0"><span class="tag ok">✓ Email confirmed</span></div>':'<div style="margin:6px 0"><span class="tag warn">Email not confirmed</span> <button type="button" class="btn sm" data-a="vstart">Confirm my email</button></div>'):''}
+  ${aboutFields(u)}<button class="btn" style="margin-top:10px">Save details</button></form>
   <h3 style="margin-top:14px">Saved addresses</h3>${ad.length?ad.map((a,i)=>`<div class="addrbox row sp"><div>${esc(a.label||a.address)}</div><button class="btn ghost sm" data-a="deladdr" data-id="${i}">Remove</button></div>`).join(''):'<div class="mut">None yet. You can save one when you choose delivery.</div>'}
   <div class="row" style="margin-top:14px"><button class="btn" data-a="myorders">My orders</button><button class="btn ghost" data-a="track">Track delivery</button><button class="btn dark" data-a="logout">Logout</button></div></div>`;
 }
@@ -888,14 +912,14 @@ function cashbackView(){
   const u=DB.session.user;if(!u)return `<div class="sec"><h3>🎁 My cashback</h3><div class="empty">Please login to see your cashback</div><div class="row end"><button class="btn" data-a="account">Login</button></div></div>`;
   const w=wallet(u),held=cbHeld(u),pend=DB.orders.filter(o=>o.userId===u&&o.status!=='Cancelled'&&!o.cbCredited).reduce((a,o)=>a+cbEarnFor(o.items,o.cbUsed),0);
   return `<div class="sec"><h3>🎁 My cashback</h3><div class="kpis"><div class="kpi"><b>${fmt(Math.max(0,(w.balance||0)-held))}</b><span>Available</span></div><div class="kpi"><b>${fmt(w.earned||0)}</b><span>Total earned</span></div><div class="kpi"><b>${fmt(w.spent||0)}</b><span>Total used</span></div><div class="kpi"><b>${fmt(pend)}</b><span>Coming after delivery</span></div></div>
-  <p class="mut" style="margin:8px 0">You earn ${cbRate()}% cashback on selected products once your order is delivered. Use it at checkout: tap "Use my balance" and it is taken off your order total.</p>
+  <p class="mut" style="margin:8px 0">You earn ${fmt(cbAmt())} cashback on each selected product once your order is delivered. Use it at checkout: tap "Use my balance" and it is taken off your order total.</p>
   ${(w.ledger||[]).length?(w.ledger).map(x=>`<div class="row sp" style="padding:7px 0;border-top:1px solid var(--line)"><span><b>${({earn:'Cashback earned',spend:'Cashback used',refund:'Cashback restored (order cancelled)',reverse:'Cashback reversed (order cancelled)',late:'Late delivery compensation',latereverse:'Late compensation reversed',adjust:'Adjustment'})[x.type]||'Adjustment'}</b><div class="mut">${tstr(x.t)}${x.order?' · '+esc(x.order):''}${x.note&&x.type==='adjust'?' · '+esc(x.note):''}</div></span><b style="color:${x.amt>=0?'var(--ok)':'var(--bad)'}">${x.amt>=0?'+':'-'}${fmt(Math.abs(x.amt))}</b></div>`).join(''):'<div class="empty">No cashback yet</div>'}</div>`;
 }
 function cashbackTab(){
   const ws=DB.wallets||{},us=DB.users.slice().sort((a,b)=>(ws[b.id]?.balance||0)-(ws[a.id]?.balance||0));
   const tot=Object.values(ws).reduce((a,w)=>a+(Number(w.balance)||0),0);
-  return `<div class="sec"><h3>🎁 Cashback rate</h3><form data-f="cbrate" class="row" style="align-items:flex-end"><div style="flex:1"><label>Cashback % on each eligible sale</label><input name="cbRate" type="number" min="0" max="20" step="0.1" value="${cbRate()}"></div><button class="btn sm">Save</button></form><p class="mut">Credited when the order is marked Delivered and fully paid. Set 0 to stop giving cashback. You owe customers ${fmt(tot)} in total.</p></div>
-  <div class="sec"><h3>Choose products</h3><p class="mut">Earns = customer gets cashback when buying it. Pay = customer can use cashback to pay for it.</p>${tbl(['Product','Price','Earns','Pay'],DB.products.map(p=>`<tr><td>${esc(p.name)}</td><td>${fmt(fprice(p))}</td><td><input type="checkbox" data-i="cbtog" data-k="cbEarn" data-id="${p.id}" ${p.cbEarn?'checked':''}></td><td><input type="checkbox" data-i="cbtog" data-k="cbPay" data-id="${p.id}" ${p.cbPay?'checked':''}></td></tr>`))}</div>
+  return `<div class="sec"><h3>🎁 Cashback amount</h3><form data-f="cbrate" class="row" style="align-items:flex-end"><div style="flex:1"><label>Cashback ₦ per eligible item sold</label><input name="cbAmt" type="number" min="0" step="any" value="${cbAmt()}"></div><button class="btn sm">Save</button></form><p class="mut">Credited when the order is marked Delivered and fully paid. Set 0 to stop giving cashback. You owe customers ${fmt(tot)} in total.</p></div>
+  <div class="sec"><h3>Choose products</h3><p class="mut">Tick the products that give cashback. Customers can use their balance on any order.</p>${tbl(['Product','Price','Earns'],DB.products.map(p=>`<tr><td>${esc(p.name)}</td><td>${fmt(fprice(p))}</td><td><input type="checkbox" data-i="cbtog" data-k="cbEarn" data-id="${p.id}" ${p.cbEarn?'checked':''}></td></tr>`))}</div>
   <div class="sec"><h3>Customer balances</h3>${tbl(['Customer','Balance','Earned','Used',''],us.map(u=>{const w=ws[u.id]||{};return `<tr><td>${esc(u.name)}<div class="mut">${esc(u.phone||'')}</div></td><td><b>${fmt(w.balance||0)}</b></td><td>${fmt(w.earned||0)}</td><td>${fmt(w.spent||0)}</td><td><button class="btn ghost sm" data-a="cbadj" data-id="${u.id}">Adjust</button></td></tr>`}))}</div>`;
 }
 /* ============ DELIVERY, PICKUP, LATE CASHBACK ============ */
@@ -1210,7 +1234,7 @@ function trkCard(o){
   <div class="mut">${o.items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</div>
   <div class="tl">${steps.map((x,i)=>`<i class="${i<=idx?'on':''}"></i>`).join('')}</div>
   <div class="row sp mut" style="font-size:11px">${steps.map(x=>`<span>${x}</span>`).join('')}</div>
-  ${o.courier||o.trackNo||o.eta?`<div style="margin:10px 0;padding:10px;background:var(--bg);border-radius:8px">${o.courier?`<div>Courier: <b>${esc(o.courier)}</b></div>`:''}${o.trackNo?`<div>Tracking no: <b>${esc(o.trackNo)}</b></div>`:''}${o.eta?`<div>Expected delivery: <b>${dstr(o.eta)}</b></div>`:''}</div>`:''}
+  ${!o.pickup&&(o.trackNo||o.courier||o.eta)?`<div style="margin:10px 0;padding:10px;background:var(--bg);border-radius:8px"><div>Courier: <b>${esc(o.courier||'Rocero Dispatch')}</b></div>${o.trackNo?`<div>Tracking no: <b>${esc(o.trackNo)}</b></div>`:''}${o.eta?`<div>Expected delivery: <b>${dstr(o.eta)}</b></div>`:''}</div>`:''}
   ${trkMapBox(o)}
   ${o.pickup?pickBlock(o):dueBy(o)&&o.status!=='Delivered'?`<div class="mut" style="margin:6px 0">🚚 Delivery due by <b>${tstr(dueBy(o))}</b></div>`:o.promiseHrs&&o.status!=='Delivered'?`<div class="mut" style="margin:6px 0">🚚 Delivery ${hrsText(o.promiseHrs)} after payment</div>`:FLOW2(o)&&o.fulfil==='delivery'&&delDue(o)?`<div style="margin:6px 0"><span class="tag warn">Pay your delivery fee ${fmt(o.delFee)}</span> <button class="btn sm green" data-a="paydel" data-id="${o.id}">Pay</button></div>`:''}
   ${o.pickup?'':FLOW2(o)&&!o.fulfil?`<div style="margin:8px 0"><span class="tag warn">${payRecv(o)?'One last step':'Pay first, then choose pickup or delivery'}</span> ${payRecv(o)?`<button class="btn sm green" data-a="fulfil" data-id="${o.id}">Choose pickup or delivery</button>`:''}</div>`:o.detailsPending?`<div style="margin:8px 0"><span class="tag warn">Add your delivery address so we can ship</span> <button class="btn sm" data-a="adddetails" data-id="${o.id}">Add address</button></div>`:`<div class="mut" style="margin:6px 0">Delivering to: ${esc(o.address)}, ${esc(o.city)}, ${esc(o.state)}</div>`}
@@ -1234,15 +1258,16 @@ async function admTrk(id,fn){
 }
 function quoteWa(o){const m=`Hello ${o.name}, your ${DB.settings.name} order ${o.id}: delivery to ${o.state} is ${fmt(o.shipping)}. Total to pay: ${fmt(o.total)}. Open ${location.origin} > My orders > Pay now.`;return 'https://wa.me/'+String(o.phone).replace(/\D/g,'').replace(/^0/,'234')+'?text='+encodeURIComponent(m)}
 function trkWa(o,e){
-  const m=`Hello ${o.name}, update on your ${DB.settings.name} order ${o.id}: ${e.s}${e.loc?' ('+e.loc+')':''}.${e.note?' '+e.note+'.':''}${o.courier?' Courier: '+o.courier+(o.trackNo?', tracking no '+o.trackNo:'')+'.':''}${o.eta?' Expected delivery: '+dstr(o.eta)+'.':''} Track it here: ${location.origin}/#track`;
+  const m=`Hello ${o.name}, update on your ${DB.settings.name} order ${o.id}: ${e.s}${e.loc?' ('+e.loc+')':''}.${e.note?' '+e.note+'.':''}${o.pickup?'':' Courier: '+(o.courier||'Rocero Dispatch')+(o.trackNo?', tracking no '+o.trackNo:'')+'.'}${o.eta?' Expected delivery: '+dstr(o.eta)+'.':''} Track it here: ${location.origin}/#track`;
   return 'https://wa.me/'+String(o.phone).replace(/\D/g,'').replace(/^0/,'234')+'?text='+encodeURIComponent(m);
 }
+function etaTxt(km){const m=Math.max(1,Math.round(km/22*60));return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min'}
+function genTrk(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=new Uint8Array(10);(crypto&&crypto.getRandomValues?crypto.getRandomValues(b):b.forEach((_,i)=>b[i]=Math.random()*256));return 'RC'+[...b].map(x=>a[x%a.length]).join('')}
 function trkAdmin(o){
   if(o.status==='Cancelled')return '';
   return `<div style="margin:10px 0;padding:10px;background:var(--bg);border-radius:8px"><b>🚚 Delivery tracking</b>
-  <form data-f="trkmeta" data-id="${o.id}" class="row" style="margin:8px 0;align-items:flex-end;flex-wrap:wrap"><div style="flex:1;min-width:120px"><label>Courier</label><input name="courier" value="${esc(o.courier||'')}" placeholder="e.g. GIG Logistics"></div><div style="flex:1;min-width:120px"><label>Tracking no</label><input name="trackNo" value="${esc(o.trackNo||'')}"></div><div style="flex:1;min-width:120px"><label>Expected delivery</label><input name="eta" type="date" value="${o.eta?String(o.eta).slice(0,10):''}"></div><button class="btn sm">Save</button></form>
-  <form data-f="trkpost" data-id="${o.id}" style="margin-top:8px"><label>Post an update for the customer</label><div class="two"><select name="stage">${TRK_STAGES.map(x=>`<option>${x}</option>`).join('')}</select><input name="loc" placeholder="Location (optional)"></div><input name="note" placeholder="Note (optional)" style="margin-top:6px"><div class="row end" style="margin-top:6px"><button class="btn sm green">Post update</button></div></form>
-  ${riderAdmin(o)}
+  <div class="mut" style="margin:6px 0;line-height:1.7">Courier: <b>Rocero Dispatch</b><br>Tracking no: <b>${esc(o.trackNo||'')}</b><br>Expected delivery: <b>${dueBy(o)?tstr(dueBy(o)):'set after the delivery fee is paid'}</b></div>
+  <form data-f="trkpost" data-id="${o.id}" style="margin-top:8px"><label>Post an update for the customer</label><select name="stage">${TRK_STAGES.map(x=>`<option>${x}</option>`).join('')}</select><div class="row end" style="margin-top:6px"><button class="btn sm green">Post update</button></div></form>
   ${trkEvents(o).map((e,i)=>`<div class="row sp" style="padding:5px 0;border-top:1px solid var(--line);gap:8px"><span class="mut"><b>${esc(e.s)}</b>${e.loc?' · '+esc(e.loc):''} · ${tstr(e.t)}${e.note?' · '+esc(e.note):''}</span><a class="btn sm ${i===0?'green':'ghost'}" style="flex:none" target="_blank" href="${trkWa(o,e)}">📲 Notify</a></div>`).join('')}</div>`;
 }
 function trkAuto(o,s){
@@ -1292,8 +1317,8 @@ function payOrder(id){
 }
 function authModal(mode){
   modal(`<h3>${mode==='login'?'Login':'Create account'}</h3><form data-f="${mode}">
-  ${mode==='register'?'<label>Full name</label><input name="name" required><label>Phone</label><input name="phone" required>':''}
-  <label>Email</label><input name="email" type="email" required><label>Password</label><input name="pass" type="password" required minlength="6">
+  ${mode==='register'?'<label>Full name</label><input name="name" required><div class="mut" style="margin-top:10px">Sign up with</div><div class="chips" style="padding:4px 0"><span class="chip on" data-a="rgmode" data-id="email">✉️ Email</span><span class="chip" data-a="rgmode" data-id="phone">📱 Phone number</span></div><input type="hidden" name="via" value="email"><div id="rg-email"><label>Email</label><input name="email" type="email" autocapitalize="none" required></div><div id="rg-phone" hidden><label>Phone number</label><input name="phone" type="tel" inputmode="tel" placeholder="080…"></div>':'<label>Email or phone number</label><input name="email" type="text" autocapitalize="none" autocomplete="username" required>'}
+  <label>Password</label><input name="pass" type="password" required minlength="6">
   <button class="btn full" style="margin-top:12px">${mode==='login'?'Login':'Register'}</button></form>
   <p class="mut" style="margin-top:10px;text-align:center">${mode==='login'?'No account? <a href="#" data-a="reg" style="color:var(--acc)">Register</a>':'Have an account? <a href="#" data-a="log" style="color:var(--acc)">Login</a>'}</p>`);
 }
@@ -1310,10 +1335,11 @@ function admBadge(id){if(id==='dispatch'){const n=vPicks().filter(x=>!(x.v.disp&
 const CRUD={
   categories:{title:'category',def:{name:'',icon:'📦'},fields:[{k:'name',l:'Name'},{k:'icon',l:'Icon (emoji)'}]},
   coupons:{title:'coupon',def:{code:'',type:'percent',value:10,min:0,expires:'',active:true,used:0},fields:[{k:'code',l:'Code'},{k:'type',l:'Type',t:'select',o:['percent','fixed']},{k:'value',l:'Value (% or ₦)',t:'number'},{k:'min',l:'Minimum spend ₦',t:'number'},{k:'expires',l:'Expires',t:'date'},{k:'active',l:'Active',t:'checkbox'}]},
-  banners:{title:'banner',def:{title:'',sub:'',icon:'🔌',color:'#ff6a00',cat:'',active:true},fields:[{k:'title',l:'Title'},{k:'sub',l:'Subtitle'},{k:'icon',l:'Icon (emoji)'},{k:'color',l:'Colour',t:'color'},{k:'cat',l:'Links to category',t:'cats'},{k:'active',l:'Active',t:'checkbox'}]},
+  banners:{title:'banner',def:{title:'',sub:'',icon:'',img:'',btn:'',color:'#ff6a00',cat:'',active:true},fields:[{k:'title',l:'Title'},{k:'sub',l:'Subtitle'},{k:'img',l:'Background picture (optional)',t:'bimg'},{k:'icon',l:'Icon (emoji, optional)'},{k:'btn',l:'Button text (empty = no button)'},{k:'color',l:'Colour',t:'color'},{k:'cat',l:'Links to category',t:'cats'},{k:'active',l:'Active',t:'checkbox'}]},
   shipping:{title:'shipping zone',def:{name:'',states:'',fee:0,eta:''},fields:[{k:'name',l:'Zone name'},{k:'states',l:'States (comma separated, or * for all others)'},{k:'fee',l:'Fee ₦',t:'number'},{k:'eta',l:'Delivery time'}]}
 };
 function fieldHtml(f,v){
+  if(f.t==='bimg')return `<label>${f.l}</label><input type="hidden" name="${f.k}" value="${esc(v||'')}"><div class="row" style="align-items:center"><img id="bimgp" src="${v||''}" alt="" style="height:54px;border-radius:8px;${v?'':'display:none'}"><label class="btn ghost sm">📷 Choose picture<input type="file" accept="image/*" hidden data-bpic="1"></label><button type="button" class="btn ghost sm" data-a="bimgx">Remove</button></div>`;
   if(f.t==='checkbox')return `<label class="chk"><input type="checkbox" name="${f.k}" ${v?'checked':''}>${f.l}</label>`;
   if(f.t==='select')return `<label>${f.l}</label><select name="${f.k}">${f.o.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select>`;
   if(f.t==='cats')return `<label>${f.l}</label><select name="${f.k}"><option value="">None</option>${DB.categories.map(c=>`<option value="${c.id}" ${c.id===v?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`;
@@ -1378,7 +1404,7 @@ function productForm(id){
   <label>Name</label><input name="name" required value="${esc(p.name)}">
   <div class="two"><div><label>Category</label><select name="cat" data-i="pcat">${DB.categories.map(c=>`<option value="${c.id}" ${c.id===p.cat?'selected':''}>${esc(c.name)}</option>`).join('')}<option value="__new">➕ New category…</option></select></div><div><label>Brand</label><input name="brand" value="${esc(p.brand)}"></div></div>
   <div class="two"><div><label>Price ₦</label><input name="price" type="number" required step="any" value="${p.price}"></div><div><label>Discount %</label><input name="discount" type="number" min="0" max="90" value="${p.discount}"></div></div>
-  <div class="two"><div><label>Stock</label><input name="stock" type="number" min="0" value="${p.stock}"></div><div><label>SKU</label><input name="sku" value="${esc(p.sku)}"></div></div>
+  <div class="two"><div><label>In stock: how many are left?</label><input name="stock" type="number" min="0" value="${p.stock}"></div><div><label>SKU</label><input name="sku" value="${esc(p.sku)}"></div></div>
   <label>Warranty</label><input name="warranty" value="${esc(p.warranty)}">
   <label class="chk"><input type="checkbox" name="instOn" ${p.instOn?'checked':''}>Allow installments for this product</label>
   <p class="mut" style="margin:0 0 6px">Installments: deposit starts at ${minDep()}% (customer can pay more) and the rest is split into ${monthsN()} automatic monthly payments. Change this in Settings.</p>
@@ -1412,7 +1438,10 @@ function categories(){
 }
 
 /* ===== The Vault ===== */
-function ensureVault(){let n=0;DB.products.forEach(p=>{if(!DB.vault.some(v=>v.productId===p.id)){DB.vault.push({id:'v_'+p.id,productId:p.id,pic:'',rpic:'',rprice:'',addr:'',phone:'',wa:'',note:'',done:{}});n++}});if(n)save();return n}
+function vaultClean(){if(DB.settings.vaultClean2)return;const n=DB.vault.length;DB.vault=DB.vault.filter(v=>v.kind==='rocero'||v.deleted||v.pic||v.rpic||v.rprice||v.addr||v.phone||v.wa||v.note);DB.settings.vaultClean2=true;save()}
+function vaultPick(q){q=(q||'').toLowerCase();const have=new Set(DB.vault.filter(v=>v.kind!=='rocero'&&!v.deleted).map(v=>v.productId));return DB.products.filter(p=>!have.has(p.id)&&(!q||(p.name+' '+(p.brand||'')+' '+(p.sku||'')).toLowerCase().includes(q)))}
+function vaultPickList(q){const l=vaultPick(q).slice(0,40);return l.length?l.map(p=>`<button class="opt" data-a="vaddp" data-id="${p.id}"><span class="oi"><img class="vimg" src="${img(p)}" alt="" style="width:36px;height:36px"></span><span><b>${esc(p.name)}</b><small>${fmt(fprice(p))}</small></span></button>`).join(''):'<div class="empty">No more products to add</div>'}
+function ensureVault_off(){let n=0;DB.products.forEach(p=>{if(!DB.vault.some(v=>v.productId===p.id)){DB.vault.push({id:'v_'+p.id,productId:p.id,pic:'',rpic:'',rprice:'',addr:'',phone:'',wa:'',note:'',done:{}});n++}});if(n)save();return n}
 const vOf=pid=>DB.vault.find(v=>v.productId===pid&&v.kind!=='rocero');
 function vTodos(){
   const since=DB.settings.vaultSince?new Date(DB.settings.vaultSince).getTime():Infinity,out=[];
@@ -1421,17 +1450,16 @@ function vTodos(){
   return out.sort((a,b)=>new Date(b.o.date)-new Date(a.o.date));
 }
 function vaultTab(){
-  ensureVault();
   const q=(A.vq||'').toLowerCase(),t=A.vt==='rocero'?'rocero':'vendors',arch=A.va==='archive',n=vTodos().length;
   const vend=DB.vault.filter(v=>v.kind!=='rocero'&&!v.deleted&&DB.products.some(p=>p.id===v.productId)),roc=DB.vault.filter(v=>v.kind==='rocero');
   const list=t==='vendors'?vend:roc,nA=list.filter(v=>!v.archived).length,nR=list.filter(v=>v.archived).length;
-  const head=`<div class="row sp" style="margin-bottom:10px;flex-wrap:nowrap"><input id="vq" placeholder="Search the vault..." value="${esc(A.vq||'')}" style="max-width:300px;flex:1;min-width:0"><span style="flex:none"></span><button class="btn ${n?'':'ghost'} vtodo" style="flex:none" data-a="vtodo">🔔 To-do${n?` <b class="cnt">${n}</b>`:''}</button></div>
+  const head=`<div class="row sp" style="margin-bottom:10px;flex-wrap:nowrap"><input id="vq" placeholder="Search the vault..." value="${esc(A.vq||'')}" style="max-width:300px;flex:1;min-width:0"><button class="btn sm" style="flex:none" data-a="vpick">+ Add item</button><button class="btn ${n?'':'ghost'} vtodo" style="flex:none" data-a="vtodo">🔔 To-do${n?` <b class="cnt">${n}</b>`:''}</button></div>
   <div class="chips"><span class="chip ${t==='vendors'?'on':''}" data-a="vsub" data-id="vendors">🏭 Vendors Vault</span><span class="chip ${t==='rocero'?'on':''}" data-a="vsub" data-id="rocero">🔐 Rocero's Vault</span></div>
   <div class="chips"><span class="chip ${arch?'':'on'}" data-a="vtab" data-id="active">Active <b class="cnt" style="background:#6b7280">${nA}</b></span><span class="chip ${arch?'on':''}" data-a="vtab" data-id="archive">🗄 Archive <b class="cnt" style="background:#6b7280">${nR}</b></span></div>`;
   const dots=v=>`<td class="vdots"><button class="dots" data-a="vmenu" data-id="${v.id}" aria-label="Options">⋮</button></td>`;
   if(t==='vendors'){
     const rows=vend.filter(v=>!!v.archived===arch).map(v=>[DB.products.find(p=>p.id===v.productId),v]).filter(([p])=>!q||(p.name+' '+(p.brand||'')+' '+(p.sku||'')).toLowerCase().includes(q));
-    return head+`<div class="mut" style="margin-bottom:6px">Every product you post is linked here automatically. Type in any cell, it saves by itself. Use ⋮ on a row for more.</div><div class="vwrap"><table class="vt"><tr><th class="vc1">Product</th><th>Public price</th><th>Picture</th><th class="vl">Rocero</th><th>Price</th><th>Address</th><th>Phone number</th><th>WhatsApp number</th><th></th></tr>`+
+    return head+`<div class="mut" style="margin-bottom:6px">Only products you add with + Add item are here. Type in any cell, it saves by itself. Use ⋮ on a row for more.</div><div class="vwrap"><table class="vt"><tr><th class="vc1">Product</th><th>Public price</th><th>Picture</th><th class="vl">Rocero</th><th>Price</th><th>Address</th><th>Phone number</th><th>WhatsApp number</th><th></th></tr>`+
     (rows.length?rows.map(([p,v])=>{const wa=String(v.wa||'').replace(/\D/g,'').replace(/^0/,'234'),ph=String(v.phone||'').replace(/\s/g,'');
       return `<tr id="vr-${v.id}"><td class="vc1"><b>${esc(p.name)}</b><div class="mut">${esc(p.brand||'')} ${esc(p.sku||'')}</div><a class="lnk" data-a="pedit" data-id="${p.id}">🔗 Open product</a></td>
       <td><b>${fmt(fprice(p))}</b>${p.discount?`<div class="mut"><s>${fmt(p.price)}</s></div>`:''}</td>
@@ -1440,7 +1468,7 @@ function vaultTab(){
       <td><input type="number" min="0" step="any" data-vf="rprice" data-id="${v.id}" value="${esc(v.rprice)}" placeholder="₦"></td>
       <td><textarea rows="2" data-vf="addr" data-id="${v.id}" placeholder="Vendor address">${esc(v.addr)}</textarea></td>
       <td><input type="tel" data-vf="phone" data-id="${v.id}" value="${esc(v.phone)}" placeholder="080...">${ph?`<a class="lnk" href="tel:${esc(ph)}">📞 Call</a>`:''}</td>
-      <td><input type="tel" data-vf="wa" data-id="${v.id}" value="${esc(v.wa)}" placeholder="080...">${wa?`<a class="lnk" target="_blank" rel="noopener" href="https://wa.me/${wa}">💬 Chat</a>`:''}</td>${dots(v)}</tr>`}).join(''):`<tr><td colspan="9" class="empty">${arch?'Nothing archived':'No products yet'}</td></tr>`)+`</table></div>`;
+      <td><input type="tel" data-vf="wa" data-id="${v.id}" value="${esc(v.wa)}" placeholder="080...">${wa?`<a class="lnk" target="_blank" rel="noopener" href="https://wa.me/${wa}">💬 Chat</a>`:''}</td>${dots(v)}</tr>`}).join(''):`<tr><td colspan="9" class="empty">${arch?'Nothing archived':'Nothing here yet. Tap + Add item to put a product in the vault.'}</td></tr>`)+`</table></div>`;
   }
   const rows=roc.filter(v=>!!v.archived===arch&&(!q||String(v.name||'').toLowerCase().includes(q)));
   return head+`<div class="mut" style="margin-bottom:6px">Items you sent here with ⋮ → Add item to Rocero. These are copies, so changes in the Vendors Vault do not touch them.</div><div class="vwrap rv"><table class="vt"><tr><th class="vc1">Product</th><th>Picture</th><th>Price</th><th>Address</th><th></th></tr>`+
@@ -1549,7 +1577,7 @@ function dRiderHtml(sel,tgt){
   const rs=DB.riders.map(r=>({r,k:riderDist(r,tgt)})).sort((a,b)=>(a.k==null)-(b.k==null)||(a.k||0)-(b.k||0));
   const hd=sel?`<div class="note ok" style="margin:0 0 8px"><b>${esc(sel.it.name)} ×${sel.it.qty}</b> · ${sel.o.id}<div>📍 ${esc(sel.v.addr||'')}${sel.v.geo==='pending'?' <span class="tag warn">Drag the pin to the right place</span>':''}</div><div class="row" style="margin-top:6px"><button class="btn ghost sm" data-a="dpick">Change item</button><button class="btn ghost sm" data-a="dplace" data-id="vendor">📍 Fix pin</button></div></div>`:`<div class="note warn" style="margin:0 0 8px">Tap <b>📦 Initiate pick up</b> and choose an item to see how far each rider is from the vendor.</div>`;
   return `<div class="dsh-h"><b>🛵 Riders</b><button class="dx" data-a="dclose">×</button></div>${hd}`+
-  (rs.length?rs.map(({r,k})=>{const stale=r.t&&Date.now()-r.t>10*60000;return `<div class="rrow"><div class="row sp"><div><b>${esc(r.name)}</b><div class="mut">${esc(r.phone||'No phone')}</div></div><div style="text-align:right">${k!=null?`<div class="rkm">${kmTxt(k)}</div><div class="mut">away</div>`:`<div class="mut">${r.lat!=null&&r.lat!==''?'Pick an item':'No location yet'}</div>`}</div></div>
+  (rs.length?rs.map(({r,k})=>{const stale=r.t&&Date.now()-r.t>10*60000;return `<div class="rrow"><div class="row sp"><div><b>${esc(r.name)}</b><div class="mut">${esc(r.phone||'No phone')}</div></div><div style="text-align:right">${k!=null?`<div class="rkm">${kmTxt(k)}</div><div class="mut">away · about ${etaTxt(k)} (estimate)</div>`:`<div class="mut">${r.lat!=null&&r.lat!==''?'Pick an item':'No location yet'}</div>`}</div></div>
    <div class="mut">${r.t?(r.src==='manual'?'📌 Set by you ':'📡 Live ')+agoTxt(r.t)+(stale?' · may be outdated':''):''}</div>
    <div class="row" style="margin-top:6px;gap:6px;flex-wrap:wrap">${sel?`<button class="btn sm" data-a="dassign" data-id="${r.id}">Assign pick up</button>`:''}<button class="btn ghost sm" data-a="dplace" data-id="rider:${r.id}">📍 Set location</button><button class="btn ghost sm" data-a="dedit" data-id="${r.id}">✎ Edit</button><button class="btn ghost sm" data-a="dtrack" data-id="${r.id}">📡 Live setup</button><button class="btn red sm" data-a="ddel" data-id="${r.id}">🗑</button></div></div>`}).join(''):'<div class="empty">No riders yet. Add your first rider below.</div>')+
   `<form data-f="drider" class="rrow"><b>+ Add rider</b><div class="two"><div><label>Name</label><input name="name" required placeholder="e.g. Tunde"></div><div><label>Phone</label><input name="phone" type="tel" placeholder="080..."></div></div><button class="btn" style="margin-top:8px">Add rider</button></form>`+
@@ -1586,7 +1614,7 @@ function orders(){
   const q=(A.oq||'').trim().toLowerCase(),l=[...DB.orders].reverse().filter(o=>ofl(o,A.ostatus)&&(!q||(o.id+' '+o.name+' '+(o.buyerName||'')+' '+o.phone+' '+o.email+' '+(o.state||'')+' '+(o.pickCode||'')).toLowerCase().includes(q)));
   return `<div class="row sp" style="margin-bottom:10px"><input id="oq" placeholder="Search order, name, phone…" value="${esc(A.oq||'')}" style="max-width:320px"><button class="btn ghost sm" data-a="csvord">Export CSV</button></div>
   <div class="chips">${OFILT.map(([k,n])=>{const c=k==='action'||k==='unpaid'?DB.orders.filter(o=>ofl(o,k)).length:0;return `<span class="chip ${(A.ostatus||'')===k?'on':''}" data-a="ofilter" data-id="${k}">${n}${c?` <b class="cnt">${c}</b>`:''}</span>`}).join('')}</div>`+
-  (l.length?`<div class="ol">${l.map(o=>`<div class="oc" data-a="oview" data-id="${o.id}"><div class="row sp"><b>${o.id}</b><span class="mut">${dstr(o.date)}</span></div>
+  (l.length?`<div class="ol">${l.map(o=>`<div class="oc" data-a="oview" data-id="${o.id}"><div class="row sp"><b>${o.id}</b><span class="row" style="gap:6px;flex-wrap:nowrap"><span class="mut">${dstr(o.date)}</span><button class="dots" data-a="omenu" data-id="${o.id}" aria-label="Options">⋮</button></span></div>
   <div class="onm">${esc(o.buyerName||o.name)}<span class="mut"> · ${esc(o.state||'')}</span></div>
   <div class="mut oit">${o.items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</div>
   <div class="row sp"><b>${fmt(o.total)}</b><span>${stateTag(o.payStatus)} ${stateTag(o.status)}${o.fulfil==='pickup'?' <span class="tag blue">Pickup</span>':o.fulfil==='delivery'?' <span class="tag blue">Delivery</span>':''}</span></div>
@@ -1618,8 +1646,9 @@ function fulBox(o){
 function orderModal(id,keep){
   const o=DB.orders.find(x=>x.id===id);if(!o)return;
   const bx=document.querySelector('#modal .box'),same=bx&&bx.querySelector('[data-om="'+id+'"]'),st=same?bx.scrollTop:0;
+  if(!o.trackNo&&!o.pickup)ordPatch(o,{trackNo:genTrk()}).catch(()=>{});
   const f2=FLOW2(o),ph=cph(o),tg=oTags(o);
-  modal(`<div data-om="${o.id}"></div><h3>${o.id} ${stateTag(o.status)}</h3>
+  modal(`<div data-om="${o.id}"></div><div class="row sp" style="flex-wrap:nowrap"><h3 style="margin:0">${o.id} ${stateTag(o.status)}</h3><button class="dots" data-a="omenu" data-id="${o.id}" aria-label="Options">⋮</button></div>
   ${tg.length?`<div class="row" style="gap:4px;margin-bottom:6px">${tg.map(x=>`<span class="tag ${x[0]}">${esc(x[1])}</span>`).join('')}</div>`:''}
   <div class="mc"><div class="row sp"><div><b>${esc(o.buyerName||o.name)}</b><div class="mut">${dstr(o.date)} · ${esc(o.buyerPhone||o.phone)} · ${esc(o.email||'')}</div></div><div class="row"><a class="btn ghost sm" href="tel:${esc(o.buyerPhone||o.phone)}">📞 Call</a><a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/${ph}">WhatsApp</a></div></div></div>
   ${f2?'':`<div class="mc"><b>Delivery address</b>${o.detailsPending?' <span class="tag warn">Customer has not added it yet</span>':''}<div>${esc(o.address)}${o.landmark?', near '+esc(o.landmark):''}</div><div>${esc(o.city)}, ${esc(o.state)}</div><div class="mut">Phone: ${esc(o.phone)}${o.phone2?' / '+esc(o.phone2):''}</div>${o.altAddress?`<div class="mut">Alternative address: ${esc(o.altAddress)}</div>`:''}${o.notes?`<div class="mut">Note: ${esc(o.notes)}</div>`:''}<div class="row" style="margin-top:6px"><button class="btn ghost sm" data-a="copyaddr" data-id="${o.id}">Copy address</button><a class="btn ghost sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.address+', '+o.city+', '+o.state+', Nigeria')}">Open in Maps</a></div></div>
@@ -1630,7 +1659,8 @@ function orderModal(id,keep){
   ${Number(o.cbUsed)>0?`<div class="mut">🎁 Balance ${o.cbDebited?'deducted from the customer wallet':'will be deducted when payment is confirmed'}</div>`:''}${o.cbCredited?`<div class="mut">🎁 Cashback credited: ${fmt(o.cbEarned)}</div>`:''}</div>
   <div class="mc"><div class="row sp"><b>💰 Payment</b><span>${stateTag(o.payStatus)}</span></div>
   <div class="mut">${esc(o.payment)}${o.payVia?' · confirmed by '+(o.payVia==='server'?'Paystack (automatic)':o.payVia==='admin'?'admin sync':esc(o.payVia)):''}${o.payRef?' · Ref '+esc(o.payRef):''}${o.paidAt?' · '+dstr(o.paidAt):''}</div>
-  ${o.payNote?`<div class="note warn">${esc(o.payNote)}</div>`:''}${o.plan?instAdmin(o):''}
+  <div class="mut" style="margin-top:6px">Two separate Paystack payments: <b>Products</b> ${o.payStatus==='Paid'?'paid':esc(o.payStatus.toLowerCase())}${o.payRef?' (ref '+esc(o.payRef)+')':''} · <b>Delivery</b> ${f2?(o.fulfil==='pickup'?'none (pickup)':delSet(o)?fmt(o.delFee)+(o.delPaid?' paid'+(o.delRef&&o.delRef!=='free'?' (ref '+esc(o.delRef)+')':''):' not paid yet'):'price not set'):'included in total'}</div>
+  ${o.payNote?`<div class="note warn">${esc(o.payNote)}<div class="row" style="margin-top:6px"><button class="btn sm ghost" data-a="clrnote" data-id="${o.id}">✓ I checked it, clear warning</button></div></div>`:''}${o.plan?instAdmin(o):''}
   <div class="row" style="margin-top:8px">${o.payStatus!=='Paid'&&o.status!=='Cancelled'&&CLOUD?`<button class="btn sm" data-a="verifypay" data-id="${o.id}">↻ Verify with Paystack</button>`:''}</div>
   ${o.plan?'':`<label>Change payment status</label><select data-i="opay" data-id="${o.id}">${['Pending','Paid','Failed','Refunded'].map(s=>`<option ${s===o.payStatus?'selected':''}>${s}</option>`).join('')}</select>`}</div>
   ${fulBox(o)}
@@ -1654,7 +1684,7 @@ function invoice(id){
 }
 function customers(){
   return `<div class="row end" style="margin:0 0 10px"><button class="btn ghost sm" data-a="csvcus">Export CSV</button></div>`+
-  tbl(['Name','Contact','Joined','Orders','Spent','Status',''],DB.users.map(u=>{const os=DB.orders.filter(o=>o.userId===u.id&&o.status!=='Cancelled');return `<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.email)}<div class="mut">${esc(u.phone)}</div></td><td>${dstr(u.created)}</td><td>${os.length}</td><td>${fmt(os.reduce((a,o)=>a+o.total,0))}</td><td>${u.blocked?'<span class="tag bad">Blocked</span>':'<span class="tag ok">Active</span>'}</td><td><button class="btn ghost sm" data-a="ublock" data-id="${u.id}">${u.blocked?'Unblock':'Block'}</button></td></tr>`}));
+  tbl(['Name','Contact','About','Joined','Orders','Spent','Status',''],DB.users.map(u=>{const os=DB.orders.filter(o=>o.userId===u.id&&o.status!=='Cancelled');return `<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.email)}${u.email?(u.emailVerified?' <span class="tag ok">✓</span>':' <span class="tag warn">unconfirmed</span>'):''}<div class="mut">${esc(u.phone)}</div></td><td class="mut">${esc([u.work,u.education,u.state,u.dob?dstr(u.dob):''].filter(Boolean).join(' · '))}</td><td>${dstr(u.created)}</td><td>${os.length}</td><td>${fmt(os.reduce((a,o)=>a+o.total,0))}</td><td>${u.blocked?'<span class="tag bad">Blocked</span>':'<span class="tag ok">Active</span>'}</td><td><button class="btn ghost sm" data-a="ublock" data-id="${u.id}">${u.blocked?'Unblock':'Block'}</button></td></tr>`}));
 }
 function inventory(){
   return tbl(['Product','SKU','Stock','Level','Adjust'],[...DB.products].sort((a,b)=>a.stock-b.stock).map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.sku)}</td><td><b>${p.stock}</b></td><td>${p.stock<=0?'<span class="tag bad">Out</span>':p.stock<=DB.settings.lowStock?'<span class="tag warn">Low</span>':'<span class="tag ok">OK</span>'}</td>
@@ -1666,7 +1696,7 @@ function coupons(){
 }
 function banners(){
   return `<div class="row end" style="margin:0 0 10px"><button class="btn" data-a="crudopen" data-col="banners" data-id="">+ Add banner</button></div>`+
-  tbl(['Preview','Title','Links to','Status',''],DB.banners.map(b=>`<tr><td><div style="background:${b.color};color:#fff;padding:6px 10px;border-radius:8px;white-space:nowrap">${b.icon} ${esc(b.title)}</div></td><td>${esc(b.sub)}</td><td>${b.cat?esc(cat(b.cat).name):'-'}</td><td>${b.active?'<span class="tag ok">Live</span>':'<span class="tag">Off</span>'}</td><td><button class="btn ghost sm" data-a="crudopen" data-col="banners" data-id="${b.id}">Edit</button> <button class="btn red sm" data-a="del" data-col="banners" data-id="${b.id}">Del</button></td></tr>`));
+  tbl(['Preview','Title','Links to','Status',''],DB.banners.map(b=>`<tr><td><div style="background:${b.color};color:#fff;padding:6px 10px;border-radius:8px;white-space:nowrap">${b.img?'🖼':esc(b.icon||'')} ${esc(b.title||'(no title)')}</div></td><td>${esc(b.sub)}</td><td>${b.cat?esc(cat(b.cat).name):'-'}</td><td>${b.active?'<span class="tag ok">Live</span>':'<span class="tag">Off</span>'}</td><td><button class="btn ghost sm" data-a="crudopen" data-col="banners" data-id="${b.id}">Edit</button> <button class="btn red sm" data-a="del" data-col="banners" data-id="${b.id}">Del</button></td></tr>`));
 }
 function reviews(){
   return tbl(['Product','Reviewer','Rating','Review','Status',''],[...DB.reviews].reverse().map(r=>`<tr><td>${esc((DB.products.find(p=>p.id===r.pid)||{name:'(deleted)'}).name)}</td><td>${esc(r.name)}</td><td class="stars">${stars(r.rating)}</td><td>${esc(r.text)}</td><td>${r.approved?'<span class="tag ok">Live</span>':'<span class="tag warn">Hidden</span>'}</td><td><button class="btn ghost sm" data-a="rtoggle" data-id="${r.id}">${r.approved?'Hide':'Approve'}</button> <button class="btn red sm" data-a="del" data-col="reviews" data-id="${r.id}">Del</button></td></tr>`));
@@ -1831,6 +1861,12 @@ const ACT={
   clearf:()=>{S.brand='';S.max='';S.stock=false;S.rate='';renderStore()},
   gofilter:()=>{const e=$('#allp');if(e)e.scrollIntoView({behavior:'smooth'})},
   home:()=>{S.view='home';if(el_q())S.q=el_q().value;saveQ(S.q);renderStore();window.scrollTo(0,0)},
+  bimgx:()=>{const i=document.querySelector('form[data-f=crud] [name=img]');if(i)i.value='';const p=$('#bimgp');if(p)p.style.display='none'},
+  install:async()=>{
+    if(DEFP){DEFP.prompt();try{await DEFP.userChoice}catch(e){}DEFP=null;return}
+    const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),safari=/safari/i.test(navigator.userAgent)&&!/crios|fxios|edgios/i.test(navigator.userAgent);
+    modal(`<h3>📲 Install ${esc(DB.settings.name)}</h3>${ios?(safari?'<ol style="margin:10px 0 0 18px;line-height:1.9"><li>Tap the <b>Share</b> button (square with an arrow) at the bottom of Safari</li><li>Scroll down and tap <b>Add to Home Screen</b></li><li>Tap <b>Add</b></li></ol>':'<p style="margin:10px 0">On iPhone, installing works only from <b>Safari</b>. Open <b>rocero.com.ng</b> in Safari, then tap Share, then Add to Home Screen.</p>'):'<ol style="margin:10px 0 0 18px;line-height:1.9"><li>Tap the browser menu <b>⋮</b> (top right)</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b></li><li>Tap <b>Install</b></li></ol>'}<div class="row end" style="margin-top:12px"><button class="btn" data-a="close">OK</button></div>`)},
+  dmore:(id,el)=>{const d=$('#pdesc');if(!d)return;const c=d.classList.toggle('dclamp');el.textContent=c?'See more':'See less'},
   setcat:id=>{closeModal();S.view='home';S.cat=id;S.q='';if(S.sort==='rel')S.sort='new';renderStore();window.scrollTo(0,0)},
   view:id=>viewProduct(id),
   add:id=>addToCart(id,1),
@@ -1889,6 +1925,10 @@ const ACT={
   pimgcover:id=>{const x=PIMGS.splice(Number(id),1)[0];PIMGS.unshift(x);drawPrev()},
   popcats:()=>{const want=[['Fashion','👗'],['Shoes','👟'],['Bags','👜'],['Home & Kitchen','🏠'],['Furniture','🛋️'],['Beauty & Personal Care','💄'],['Baby & Kids','🧸'],['Groceries','🛒'],['Sports & Fitness','🏀'],['Automotive','🚗'],['Books & Stationery','📚'],['Toys & Games','🎮'],['Garden & Outdoor','🌿'],['Jewelry & Watches','⌚'],['Building Materials','🧱'],['Pets','🐾'],['Art & Decor','🖼️'],['Tools & Hardware','🔧']];let n=0;want.forEach(([nm,ic])=>{if(!DB.categories.some(c=>c.name.toLowerCase()===nm.toLowerCase())){DB.categories.push({id:'c'+uid(),name:nm,icon:ic});n++}});save();refreshAdmin();toast(n?n+' categories added':'You already have them all')},
   account:()=>{if(DB.session.user){closeModal();S.view='profile';renderStore();window.scrollTo(0,0);return;const u=DB.users.find(x=>x.id===DB.session.user);modal(`<h3>Hi, ${esc(u.name)}</h3><p class="mut">${esc(u.email)}</p><div class="row" style="margin-top:12px"><button class="btn" data-a="myorders">My orders</button><button class="btn ghost" data-a="track">Track delivery</button><button class="btn ghost" data-a="cashback">🎁 Cashback ${fmt(Math.max(0,cbAvail(u.id)))}</button><button class="btn ghost" data-a="balance">My balance</button><button class="btn ghost" data-a="logout">Logout</button></div>`)}else authModal('login')},
+  rgmode:(id)=>{const f=document.querySelector('form[data-f=register]');if(!f)return;f.via.value=id;$('#rg-email').hidden=id!=='email';$('#rg-phone').hidden=id!=='phone';f.email.required=id==='email';f.phone.required=id==='phone';f.querySelectorAll('[data-a=rgmode]').forEach(c=>c.classList.toggle('on',c.dataset.id===id))},
+  aboutskip:()=>afterAbout(),
+  vresend:async()=>{const r=await vcall({action:'send'});toast(r.ok?'New code sent':(r.error||'Could not send'))},
+  vstart:()=>verifyModal(true),
   reg:()=>authModal('register'),log:()=>authModal('login'),
   logout:()=>{if(CLOUD){au.signOut();closeModal();S.view='home';return}DB.session.user=null;save();closeModal();S.view='home';renderStore()},
   cancelmine:id=>{const o=DB.orders.find(x=>x.id===id);if(o&&o.status==='Pending'&&confirm('Cancel this order?')){if(CLOUD){o.status='Cancelled';SNAP.orders=SNAP.orders||{};SNAP.orders[o.id]=JSON.stringify(o);track(fs.collection('orders').doc(id).update({status:'Cancelled'}),()=>{o.status='Pending';SNAP.orders[o.id]=JSON.stringify(o)})}else{setOrderStatus(o,'Cancelled');save()}renderStore()}},
@@ -1920,13 +1960,22 @@ const ACT={
   vsub:id=>{A.vt=id;refreshAdmin()},
   vtab:id=>{A.va=id;refreshAdmin()},
   vmenu:id=>{const v=DB.vault.find(x=>x.id===id);if(!v)return;const r=v.kind==='rocero',p=r?null:DB.products.find(x=>x.id===v.productId),nm=r?v.name:(p&&p.name);
-    modal(`<h3>${esc(nm||'Item')}</h3><div class="opts">${r?'':`<button class="opt" data-a="vadd2r" data-id="${id}"><span class="oi">🔐</span><span><b>Add item to Rocero</b><small>Copies the product name, the Rocero picture, the Rocero price and the address into Rocero's Vault.</small></span></button>`}${v.archived?`<button class="opt" data-a="vrestore" data-id="${id}"><span class="oi">♻️</span><span><b>Restore</b><small>Move it back to Active.</small></span></button>`:`<button class="opt" data-a="varch" data-id="${id}"><span class="oi">🗄</span><span><b>Archive</b><small>Move to Archive. ${r?'':"Rocero's Vault is not affected."}</small></span></button>`}<button class="opt" data-a="vdel" data-id="${id}"><span class="oi">🗑</span><span><b>Delete item</b><small>Removes this whole row. ${r?'':"Copies in Rocero's Vault stay."}</small></span></button></div>`)},
+    modal(`<h3>${esc(nm||'Item')}</h3><div class="opts">${r?`<button class="opt" data-a="vmove" data-id="${id}"><span class="oi">🏭</span><span><b>Move to Vendors Vault</b><small>Sends it back to its product row in Vendors Vault and removes it from here.</small></span></button>`:`<button class="opt" data-a="vadd2r" data-id="${id}"><span class="oi">🔐</span><span><b>Add item to Rocero</b><small>Copies the product name, the Rocero picture, the Rocero price and the address into Rocero's Vault.</small></span></button>`}${v.archived?`<button class="opt" data-a="vrestore" data-id="${id}"><span class="oi">♻️</span><span><b>Restore</b><small>Move it back to Active.</small></span></button>`:`<button class="opt" data-a="varch" data-id="${id}"><span class="oi">🗄</span><span><b>Archive</b><small>Move to Archive. ${r?'':"Rocero's Vault is not affected."}</small></span></button>`}<button class="opt" data-a="vdel" data-id="${id}"><span class="oi">🗑</span><span><b>Delete item</b><small>Removes this whole row. ${r?'':"Copies in Rocero's Vault stay."}</small></span></button></div>`)},
+  vmove:id=>{const r=DB.vault.find(x=>x.id===id);if(!r)return;
+    const p=DB.products.find(x=>'v_'+x.id===r.from)||DB.products.find(x=>x.name===r.name);
+    if(!p)return toast('That product is no longer in your store, so it cannot go to Vendors Vault');
+    let v=DB.vault.find(x=>x.productId===p.id&&x.kind!=='rocero');
+    if(v){v.deleted=false;v.archived=false;if(r.pic)v.rpic=r.pic;if(r.price!==''&&r.price!=null)v.rprice=r.price;if(r.addr)v.addr=r.addr}
+    else DB.vault.push({id:'v_'+p.id,productId:p.id,pic:'',rpic:r.pic||'',rprice:r.price||'',addr:r.addr||'',phone:'',wa:'',note:'',done:{}});
+    DB.vault=DB.vault.filter(x=>x.id!==id);A.vt='vendors';A.va='active';save();closeModal();refreshAdmin();toast('Moved to Vendors Vault')},
   vadd2r:id=>{const v=DB.vault.find(x=>x.id===id),p=v&&DB.products.find(x=>x.id===v.productId);if(!v||!p)return;
     if(DB.vault.some(x=>x.kind==='rocero'&&x.from===id)&&!confirm('This item is already in Rocero\'s Vault. Add another copy?'))return;
     DB.vault.push({id:'r_'+uid(),kind:'rocero',from:id,name:p.name,pic:v.rpic||v.pic||'',price:v.rprice||'',addr:v.addr||'',note:'',created:new Date().toISOString()});save();closeModal();refreshAdmin();toast('Added to Rocero\'s Vault')},
   varch:id=>{const v=DB.vault.find(x=>x.id===id);if(!v)return;v.archived=true;save();closeModal();refreshAdmin();toast('Archived')},
   vrestore:id=>{const v=DB.vault.find(x=>x.id===id);if(!v)return;v.archived=false;save();closeModal();refreshAdmin();toast('Restored')},
   vdel:id=>{const v=DB.vault.find(x=>x.id===id);if(!v||!confirm('Delete this whole row?'))return;if(v.kind==='rocero')DB.vault=DB.vault.filter(x=>x.id!==id);else{v.deleted=true;v.archived=false}save();closeModal();refreshAdmin();toast('Deleted')},
+  vpick:()=>{modal(`<h3>Add a product to the Vault</h3><input id="vpq" placeholder="Search products…" autocomplete="off"><div class="opts" id="vpl" style="margin-top:8px">${vaultPickList('')}</div>`)},
+  vaddp:id=>{const p=DB.products.find(x=>x.id===id);if(!p)return;const old=DB.vault.find(v=>v.productId===id&&v.kind!=='rocero');if(old){old.deleted=false;old.archived=false}else DB.vault.push({id:'v_'+id,productId:id,pic:'',rpic:'',rprice:'',addr:'',phone:'',wa:'',note:'',done:{}});save();closeModal();A.vt='vendors';A.va='active';refreshAdmin();toast('Added to the Vault')},
   vtodo:()=>vTodoModal(),
   vgo:id=>{closeModal();A.vt='vendors';A.va='active';A.vq='';ACT.tab('vault');setTimeout(()=>{const r=document.getElementById('vr-'+id);if(r){r.scrollIntoView({behavior:'smooth',block:'center'});r.classList.add('vhl');setTimeout(()=>r.classList.remove('vhl'),4000)}},120)},
   vdone:(id,el)=>{const[oid,pid]=id.split(':'),v=vOf(pid);if(!v)return;v.done=v.done||{};v.done[id]=new Date().toISOString();save();vTodoModal();refreshAdmin()},
@@ -1939,6 +1988,20 @@ const ACT={
   del:(id,el)=>{const col=el.dataset.col;
     if(col==='categories'&&DB.products.some(p=>p.cat===id))return toast('Move or delete its products first');
     if(!confirm('Delete permanently?'))return;DB[col]=DB[col].filter(x=>x.id!==id);if(col==='products')DB.vault=DB.vault.filter(v=>v.productId!==id);save();refreshAdmin()},
+  clrnote:async id=>{const o=DB.orders.find(x=>x.id===id);if(!o)return;await ordPatch(o,{payNote:'',payCleared:true});refreshAdmin();orderModal(id,true);toast('Warning cleared')},
+  omenu:id=>{modal(`<h3>${esc(id)}</h3><div class="opts"><button class="opt" data-a="odel" data-id="${id}"><span class="oi">🗑</span><span><b>Delete order</b><small>Removes it here and from the customer's account.</small></span></button></div>`)},
+  odel:async id=>{const o=DB.orders.find(x=>x.id===id);if(!o)return;
+    let m='Delete order '+id+' permanently? It will also disappear from the customer\'s account.';
+    if(o.payStatus==='Paid'&&o.payStatus!=='Refunded')m+='\n\nThis order is PAID. Deleting does NOT refund the customer.';
+    if(!confirm(m))return;
+    try{
+      if(o.status!=='Cancelled'&&o.payStatus!=='Paid')o.items.forEach(i=>{const p=DB.products.find(x=>x.id===i.id);if(p){p.stock+=i.qty;p.sold=Math.max(0,(p.sold||0)-i.qty)}});
+      if(o.cbDebited&&!o.cbRestored&&Number(o.cbUsed)>0)await walletAdj(o.userId,Number(o.cbUsed),'refund',o.id,'Cashback restored, order '+o.id+' deleted');
+      if(o.cbCredited&&!o.cbReversed&&Number(o.cbEarned)>0)await walletAdj(o.userId,-Number(o.cbEarned),'reverse',o.id,'Cashback reversed, order '+o.id+' deleted');
+      if(CLOUD)await track(fs.collection('orders').doc(id).delete());
+      DB.orders=DB.orders.filter(x=>x.id!==id);if(SNAP.orders)delete SNAP.orders[id];
+      save();closeModal();refreshAdmin();toast('Order deleted');
+    }catch(e){cloudErr(e)}},
   ofilter:id=>{A.ostatus=id;refreshAdmin()},
   oview:id=>orderModal(id),
   dgo:id=>{A.ostatus=id;A.oq='';ACT.tab('orders')},
@@ -1965,7 +2028,7 @@ const ACT={
   markpaid:async id=>{const o=DB.orders.find(x=>x.id===id);o.payStatus='Paid';if(!o.paidAt)o.paidAt=new Date().toISOString();try{await cbDebit(o);await afterDelivered(o)}catch(e){cbErrShow(e)}save();refreshAdmin()},
   csvprod:()=>csv('products.csv',[['SKU','Name','Category','Brand','Price','Discount%','Stock','Sold'],...DB.products.map(p=>[p.sku,p.name,cat(p.cat).name,p.brand,p.price,p.discount,p.stock,p.sold])]),
   csvord:()=>csv('orders.csv',[['Order','Date','Customer','Phone','State','Total','Payment','PayStatus','Status'],...DB.orders.map(o=>[o.id,o.date,o.name,o.phone,o.state,o.total,o.payment,o.payStatus,o.status])]),
-  csvcus:()=>csv('customers.csv',[['Name','Email','Phone','Joined'],...DB.users.map(u=>[u.name,u.email,u.phone,u.created])]),
+  csvcus:()=>csv('customers.csv',[['Name','Email','Email confirmed','Phone','Work','Education','Date of birth','State','Joined'],...DB.users.map(u=>[u.name,u.email,u.emailVerified?'yes':'no',u.phone,u.work,u.education,u.dob,u.state,u.created])]),
   backup:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(DB)],{type:'application/json'}));a.download='rocero-backup.json';a.click()},
   clrdemo:()=>{if(confirm('Delete all orders and customers?')){DB.orders=[];DB.users=[];DB.reviews=[];DB.products.forEach(p=>p.sold=0);save();refreshAdmin()}},
   reset:()=>{if(confirm('Reset ALL data to defaults?')){localStorage.removeItem(KEY);DB=seed();DB.session.admin=true;save();refreshAdmin()}}
@@ -1980,6 +2043,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{
   const t=e.target;
   if(t.id==='q'){qLog(t.value);S.q=t.value;setTimeout(sugRender,0);S.view='home';if(S.q&&S.sort==='new')S.sort='rel';else if(!S.q&&S.sort==='rel')S.sort='new';if($('#grid')){renderGrid();const so=$('[data-i=sort]');if(so)so.value=S.sort;const h=$('#allp h3 span');if(h)h.textContent=S.q?'Results for “'+S.q+'”':(S.cat?cat(S.cat).name:'All products')}else{renderStore();const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
+  if(t.id==='vpq'){const l=$('#vpl');if(l)l.innerHTML=vaultPickList(t.value);return}
   if(t.id==='vq'){A.vq=t.value;const p=t.selectionStart;$('#adm').innerHTML=adminTab();const n=$('#vq');n.focus();n.setSelectionRange(p,p)}
   if(t.id==='oq'){A.oq=t.value;const p=t.selectionStart;$('#adm').innerHTML=adminTab();const n=$('#oq');n.focus();n.setSelectionRange(p,p)}
   if(t.id==='aq'){A.q=t.value;const p=t.selectionStart;$('#adm').innerHTML=adminTab();const n=$('#aq');n.focus();n.setSelectionRange(p,p)}
@@ -1987,6 +2051,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',async e=>{
   const t=e.target;
+  if(t.dataset.bpic){const f=t.files&&t.files[0],i=document.querySelector('form[data-f=crud] [name=img]');if(!f||!i)return;toast('Adding picture…',1500);const d=await fastImg(f,900);if(!d)return toast('Could not read that picture');i.value=d;const p=$('#bimgp');if(p){p.src=d;p.style.display=''}return}
   if(t.dataset.vf){const v=DB.vault.find(x=>x.id===t.dataset.id);if(v){v[t.dataset.vf]=t.value.trim();if(t.dataset.vf==='addr'){delete v.lat;delete v.lng;delete v.geo}save();toast('Saved',900);if(['phone','wa'].includes(t.dataset.vf))setTimeout(()=>{if(!busyIn('#adm'))refreshAdmin()},300)}return}
   if(t.dataset.vpic){const f=t.files&&t.files[0],v=DB.vault.find(x=>x.id===t.dataset.id);if(!f||!v)return;toast('Adding picture…',1500);const d=await fastImg(f,640);if(!d)return toast('Could not read that picture');v[t.dataset.vpic]=d;save();refreshAdmin();toast('Picture saved');return}
   const i=t.dataset.i;if(!i)return;
@@ -2010,16 +2075,22 @@ document.addEventListener('change',async e=>{
     resizeImage(t.files[0],440,d=>{delete fm.dataset.busy;fm.image.value=d;$('#pprev').innerHTML=`<img src="${d}" style="height:70px;border-radius:8px"> <span class="tag ok">Image ready. Now tap Save product</span>`},()=>{delete fm.dataset.busy;$('#pprev').innerHTML='';toast('Could not read that photo. Try another one.')})}
   if(i==='restore'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.products)throw 0;DB=d;DB.session={user:null,admin:true};save();refreshAdmin();toast('Restored')}catch(x){toast('Invalid backup file')}};r.readAsText(t.files[0])}
 });
-document.addEventListener('submit',e=>{
+document.addEventListener('submit',async e=>{
   const f=e.target,k=f.dataset.f;if(!k)return;e.preventDefault();
-  if(k==='login'&&CLOUD)return au.signInWithEmailAndPassword(f.email.value,f.pass.value).then(()=>closeModal()).catch(x=>toast(authMsg(x)));
-  if(k==='login'){const u=DB.users.find(x=>x.email.toLowerCase()===f.email.value.toLowerCase()&&x.pass===f.pass.value);
-    if(!u)return toast('Wrong email or password');if(u.blocked)return toast('Account blocked. Contact support.');
+  if(k==='login'&&CLOUD)return au.signInWithEmailAndPassword(loginEmail(f.email.value),f.pass.value).then(()=>closeModal()).catch(x=>toast(authMsg(x)));
+  if(k==='login'){const id=String(f.email.value).trim().toLowerCase(),ph=normPh(id);const u=DB.users.find(x=>((x.email||'').toLowerCase()===id||(ph&&normPh(x.phone)===ph))&&x.pass===f.pass.value);
+    if(!u)return toast('Wrong email, phone or password');if(u.blocked)return toast('Account blocked. Contact support.');
     DB.session.user=u.id;save();closeModal();renderStore();toast('Welcome back, '+u.name.split(' ')[0])}
-  if(k==='register'&&CLOUD)return au.createUserWithEmailAndPassword(f.email.value,f.pass.value).then(async c=>{const u={id:c.user.uid,name:f.name.value,email:f.email.value,phone:f.phone.value,created:new Date().toISOString(),blocked:false};await fs.doc('users/'+u.id).set(u);await onAuth(c.user);route();toast('Account created')}).catch(x=>toast(authMsg(x)));
-  if(k==='register'){if(DB.users.some(x=>x.email.toLowerCase()===f.email.value.toLowerCase()))return toast('Email already registered');
-    const u={id:'u'+uid(),name:f.name.value,email:f.email.value,phone:f.phone.value,pass:f.pass.value,created:new Date().toISOString(),blocked:false};
-    DB.users.push(u);DB.session.user=u.id;save();closeModal();renderStore();toast('Account created')}
+  if(k==='register'){const via=f.via.value==='phone'?'phone':'email';let em='',ph='';
+    if(via==='phone'){const p=normPh(f.phone.value);if(!p)return toast('Enter a valid Nigerian phone number');ph='0'+p.slice(3);em=p+PHDOM}
+    else{em=f.email.value.trim();if(!em.includes('@'))return toast('Enter your email')}
+    f._em=em;f._ph=ph;f._via=via}
+  if(k==='register'&&CLOUD)return au.createUserWithEmailAndPassword(f._em,f.pass.value).then(async c=>{const u={id:c.user.uid,name:f.name.value,email:f._via==='email'?f._em:'',phone:f._ph,via:f._via,emailVerified:false,created:new Date().toISOString(),blocked:false};await fs.doc('users/'+u.id).set(u);await onAuth(c.user);route();toast('Account created');setTimeout(()=>{if(DB.session.user===u.id)aboutModal()},800)}).catch(x=>toast(authMsg(x)));
+  if(k==='register'){if(DB.users.some(x=>(f._via==='email'&&(x.email||'').toLowerCase()===f._em.toLowerCase())||(f._via==='phone'&&normPh(x.phone)===normPh(f._ph))))return toast('Already registered');
+    const u={id:'u'+uid(),name:f.name.value,email:f._via==='email'?f._em:'',phone:f._ph,via:f._via,pass:f.pass.value,created:new Date().toISOString(),blocked:false};
+    DB.users.push(u);DB.session.user=u.id;save();renderStore();toast('Account created');aboutModal()}
+  if(k==='about'){const u=DB.users.find(x=>x.id===DB.session.user);if(u){aboutSave(u,f);save()}toast('Thank you');return afterAbout()}
+  if(k==='vcode'){const code=f.code.value.replace(/\D/g,'');if(code.length!==6)return toast('Enter the 6-digit code');const b=f.querySelector('button');b.disabled=true;const r=await vcall({action:'check',code});b.disabled=false;if(!r.ok)return toast(r.error||'Could not confirm');const u=DB.users.find(x=>x.id===DB.session.user);if(u)u.emailVerified=true;closeModal();renderStore();toast('Email confirmed');return}
   if(k==='order')placeOrder(f);
   if(k==='review'){if(CLOUD&&!DB.session.user)return toast('Please login to leave a review');DB.reviews.push({id:'r'+uid(),pid:f.dataset.id,name:f.name.value,rating:Number(f.rating.value),text:f.text.value,date:new Date().toISOString(),approved:DB.settings.autoApprove});save();toast(DB.settings.autoApprove?'Review posted':'Review submitted for approval');viewProduct(f.dataset.id)}
   if(k==='fuldel'){
@@ -2033,8 +2104,8 @@ document.addEventListener('submit',e=>{
       if(S.view==='orders')renderStore()});return}
   if(k==='details'){const o=DB.orders.find(x=>x.id===f.dataset.id);if(!o)return;const dd={address:f.address.value,landmark:f.landmark.value,city:f.city.value,phone2:f.phone2.value,notes:f.notes.value,detailsPending:false};Object.assign(o,dd);if(CLOUD){SNAP.orders=SNAP.orders||{};SNAP.orders[o.id]=JSON.stringify(o);track(fs.collection('orders').doc(o.id).update(dd),()=>{o.detailsPending=true;SNAP.orders[o.id]=JSON.stringify(o)})}else save();closeModal();updateBadges();modal(`<h3>✅ All set</h3><p>Order <b>${o.id}</b> is received. We will call <b>${esc(o.phone)}</b> about delivery.</p><div class="row end"><button class="btn" data-a="myorders">View my orders</button></div>`)}
   if(k==='pickfind'){A.pq=f.code.value;refreshAdmin();return}
-  if(k==='cbrate'){DB.settings.cbRate=Math.max(0,Math.min(20,Number(f.cbRate.value)||0));save();refreshAdmin();return toast('Cashback rate saved')}
-  if(k==='trkmeta'){const v={courier:f.courier.value.trim(),trackNo:f.trackNo.value.trim(),eta:f.eta.value};return admTrk(f.dataset.id,o=>Object.assign(o,v)).then(()=>toast('Saved'))}
+  if(k==='cbrate'){DB.settings.cbAmt=Math.max(0,Number(f.cbAmt.value)||0);save();refreshAdmin();return toast('Cashback amount saved')}
+  if(k==='trkmeta-off'){const v={courier:f.courier.value.trim(),trackNo:f.trackNo.value.trim(),eta:f.eta.value};return admTrk(f.dataset.id,o=>Object.assign(o,v)).then(()=>toast('Saved'))}
   if(k==='trkpost'){const st=f.stage.value,v={t:Date.now(),s:st,loc:f.loc.value.trim(),note:f.note.value.trim()};return admTrk(f.dataset.id,o=>{o.track=o.track||[];o.track.push(v);if(['Dispatched','In transit','Arrived at local hub','Out for delivery','Delivery attempted'].includes(st)&&STATUSES.indexOf(o.status)<2)o.status='Shipped';if(st==='Delivered'){o.status='Delivered';o.deliveredAt=o.deliveredAt||new Date().toISOString()}}).then(()=>toast('Posted. Tap 📲 Notify to alert the customer'))}
   if(k==='delquote'){const o=DB.orders.find(x=>x.id===f.dataset.id),fee=Math.max(0,Math.round(Number(f.fee.value)||0));if(!o)return;
     const p={delFee:fee,delQuotedAt:new Date().toISOString(),promiseHrs:/lagos/i.test(o.state)?24:72};
@@ -2044,13 +2115,12 @@ document.addEventListener('submit',e=>{
   if(k==='quote'){const o=DB.orders.find(x=>x.id===f.dataset.id),fee=Number(f.fee.value)||0;o.shipping=fee;o.shipAdj=true;o.total=o.subtotal-o.discount+o.vat+fee-(Number(o.cbUsed)||0);o.quotePending=false;if(o.plan){o.total=Math.round(o.total);const pl=buildPlan((o.items||[]).map(it=>({p:DB.products.find(x=>x.id===it.id),sub:it.price*it.qty})),o.total,Date.now(),o.plan.pct);if(pl){o.plan=pl;o.paidTotal=0}}save();refreshAdmin();orderModal(o.id);toast('Delivery price saved. Customer can now pay.')}
   if(k==='admlogin'&&CLOUD)return au.signInWithEmailAndPassword(f.email.value,f.pass.value).then(async c=>{await onAuth(c.user);if(!DB.session.admin){await au.signOut();toast('This account is not an admin')}else route()}).catch(x=>toast(authMsg(x)));
   if(k==='admlogin'){if(f.email.value===DB.settings.adminEmail&&f.pass.value===DB.settings.adminPass){DB.session.admin=true;save();renderAdmin()}else toast('Wrong admin credentials')}
-  if(k==='profile'){const u=DB.users.find(x=>x.id===DB.session.user);if(!u)return;u.name=f.name.value.trim()||u.name;u.phone=f.phone.value.trim();save();renderStore();toast('Details saved');return}
+  if(k==='profile'){const u=DB.users.find(x=>x.id===DB.session.user);if(!u)return;u.name=f.name.value.trim()||u.name;u.phone=f.phone.value.trim();aboutSave(u,f);save();renderStore();toast('Details saved');return}
   if(k==='drider'){const n=f.name.value.trim();if(!n)return;DB.riders.push({id:'rd'+uid()+uid(),name:n,phone:f.phone.value.trim(),key:uid()+uid(),active:true,created:new Date().toISOString()});save();dRefresh(true);toast('Rider added');return}
   if(k==='product'){
     if(f.dataset.busy)return toast('Image still loading. Wait a moment, then tap Save.');
     const id=f.dataset.id,d={name:f.name.value,cat:f.cat.value,brand:f.brand.value,price:Number(f.price.value),discount:Number(f.discount.value)||0,stock:Number(f.stock.value)||0,sku:f.sku.value,warranty:f.warranty.value,desc:f.desc.value,specs:f.specs.value,instOn:f.instOn.checked,cbEarn:f.cbEarn.checked,tags:f.tags.value,seoTitle:f.seoTitle.value.trim(),seoDesc:f.seoDesc.value.trim(),image:PIMGS[0]||'',images:PIMGS.slice(),videos:(f.videos.value||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3),active:f.active.checked,flash:f.flash.checked,featured:f.featured.checked};
     if(id)Object.assign(DB.products.find(p=>p.id===id),d);else DB.products.push({id:'p'+uid(),created:new Date().toISOString(),sold:0,...d});
-    ensureVault();
     save();closeModal();refreshAdmin();toast('Product saved');
   }
   if(k==='crud'){
