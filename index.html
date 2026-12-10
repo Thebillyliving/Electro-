@@ -579,7 +579,7 @@ function card(p){
   <div class="stars">${r.n?stars(r.avg)+` <span class="mut">(${r.n})</span>`:'<span class="mut">No reviews</span>'}</div>
   <div class="price">${fmt(fprice(p))}${p.discount?`<span class="old">${fmt(p.price)}</span>`:''}</div>
   ${instOk(p)?'<div class="mut" style="color:var(--green)">💳 Installments available</div>':''}${p.cbEarn&&cbAmt()>0?`<div class="mut" style="color:var(--green)">🎁 ${fmt(cbAmt())} cashback</div>`:''}
-  <div class="mut">In stock${Number(p.stock)>0?' · '+p.stock+' left':''}</div>
+  <div class="mut" style="${Number(p.stock)>0&&Number(p.stock)<=5?'color:#dc2626;font-weight:700':''}">In stock${Number(p.stock)>0?' · '+p.stock+' left':''}</div>
   <button class="btn sm" data-a="add" data-id="${p.id}" ${out?'disabled':''}>Add to cart</button></div></div>`;
 }
 /* ---- smart search ---- */
@@ -635,6 +635,13 @@ function eyes(r){(r||document).querySelectorAll('input[type=password]').forEach(
 new MutationObserver(()=>eyes()).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',()=>eyes());
 let DEFP=null;const isApp=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFP=e});window.addEventListener('appinstalled',()=>{DEFP=null;try{renderStore()}catch(e){}});
+const OTHER_CITIES=/\b(warri|effurun|sapele|asaba|benin( city)?|port ?harcourt|abuja|kano|kaduna|ibadan|abeokuta|enugu|onitsha|aba|owerri|uyo|calabar|jos|ilorin|akure|osogbo|abakaliki|awka|nnewi|lokoja|minna|maiduguri|sokoto|makurdi|yola|bauchi|gombe)\b/i;
+const DEL_LINE='📍 Located in Lagos. 🚚 We deliver to every state in Nigeria: '+['Abia','Adamawa','Akwa Ibom','Anambra','Bauchi','Bayelsa','Benue','Borno','Cross River','Delta','Ebonyi','Edo','Ekiti','Enugu','FCT Abuja','Gombe','Imo','Jigawa','Kaduna','Kano','Katsina','Kebbi','Kogi','Kwara','Lagos','Nasarawa','Niger','Ogun','Ondo','Osun','Oyo','Plateau','Rivers','Sokoto','Taraba','Yobe','Zamfara'].join(', ')+'.';
+function cleanDesc(t){t=String(t||'');if(/deliver to every state/i.test(t))return t;
+  t=t.replace(/(📍|🏠|🏬|🏢)[^🌐💬📞☎️📲🚚✅🔥⭐]*/g,m=>(OTHER_CITIES.test(m)||/address|located|visit our|shop\s*\d|street|\bst\b|road|plaza|market|avenue|close|junction/i.test(m))&&!/available now at rocero/i.test(m)?'':m);
+  t=t.split(/(?<=[.!?])\s+/).filter(x=>!OTHER_CITIES.test(x)).join(' ');
+  t=t.replace(/\s{2,}/g,' ').trim();
+  if(!/deliver to every state/i.test(t))t=(t?t+'\n\n':'')+DEL_LINE;return t}
 let CATX=0;
 function renderStore(){
   {const c0=document.querySelector('.cats');if(c0)CATX=c0.scrollLeft}
@@ -701,14 +708,14 @@ function viewProduct(id){
   <div class="mut" style="margin:8px 0">🚚 Lagos: delivery within 24 hours · Other states: ${hrsText(prodHrs(p))} · 🏬 Free store pickup available</div>
   ${p.cbEarn&&cbAmt()>0?`<div style="background:#f0fdf4;border:1px dashed var(--green);border-radius:8px;padding:8px;margin:8px 0;font-size:13px">🎁 Earn <b>${fmt(cbAmt())}</b> cashback on each one after delivery.</div>`:''}
   ${instOk(p)?(()=>{const pr=fprice(p),dp=Math.round(pr*minDep()/100),m=monthsN();return `<div style="background:#fff7ed;border:1px dashed var(--acc);border-radius:8px;padding:8px;margin:6px 0;font-size:13px">💳 <b>Pay in installments:</b> from ${fmt(dp)} (${minDep()}%) now, then ${m} × ${fmt(Math.round((pr-dp)/m))} monthly <span class="mut">(delivery and VAT added at checkout)</span></div>`})():''}
-  <p style="margin:8px 0"><span class="tag ok">In stock${Number(p.stock)>0?' · '+p.stock+' left':''}</span> <span class="tag">Warranty: ${esc(p.warranty||'N/A')}</span></p>
+  <p style="margin:8px 0"><span class="tag ${Number(p.stock)>0&&Number(p.stock)<=5?'bad':'ok'}">In stock${Number(p.stock)>0?' · '+p.stock+' left':''}</span> <span class="tag">Warranty: ${esc(p.warranty||'N/A')}</span></p>
   <div class="row"><div class="qty"><button data-a="qminus">−</button><span id="pq">1</span><button data-a="qplus" data-id="${p.id}">+</button></div>
   <button class="btn" data-a="addq" data-id="${p.id}">Add to cart</button>
   <button class="btn dark" data-a="buynow" data-id="${p.id}">Buy now</button></div>
   <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-a="wish" data-id="${p.id}">♡ Wishlist</button>
   <a class="btn ghost sm" target="_blank" href="https://wa.me/${esc(DB.settings.whatsapp)}?text=${encodeURIComponent('Hi, I am interested in: '+p.name)}">💬 Ask on WhatsApp</a>
   <a class="btn ghost sm" target="_blank" href="https://wa.me/?text=${encodeURIComponent(p.name+' - '+fmt(fprice(p))+' on '+DB.settings.name+': '+pLink(p))}">📤 Share</a></div></div></div>
-  <h4 style="margin:14px 0 6px">Description</h4><p id="pdesc" class="${String(p.desc||'').length>140?'dclamp':''}" style="white-space:pre-line">${esc(p.desc)}</p>${String(p.desc||'').length>140?'<button class="dmore" data-a="dmore">See more</button>':''}
+  <h4 style="margin:14px 0 6px">Description</h4><p id="pdesc" class="${String(cleanDesc(p.desc)).length>140?'dclamp':''}" style="white-space:pre-line">${esc(cleanDesc(p.desc))}</p>${String(cleanDesc(p.desc)).length>140?'<button class="dmore" data-a="dmore">See more</button>':''}
   ${specs.length?`<h4 style="margin:14px 0 6px">Specifications</h4><table>${specs.map(s=>`<tr><td><b>${esc(s[0])}</b></td><td>${esc(s[1])}</td></tr>`).join('')}</table>`:''}
   <h4 style="margin:14px 0 6px">Reviews</h4>${revs.length?revs.map(x=>`<div style="margin-bottom:8px"><span class="stars">${stars(x.rating)}</span> <b>${esc(x.name)}</b> <span class="mut">${dstr(x.date)}</span><div>${esc(x.text)}</div></div>`).join(''):'<div class="mut">Be the first to review.</div>'}
   <form data-f="review" data-id="${p.id}" style="margin-top:8px"><div class="two"><input name="name" placeholder="Your name" required value="${esc(DB.session.user?DB.users.find(u=>u.id===DB.session.user).name:'')}"><select name="rating"><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select></div>
@@ -906,7 +913,8 @@ function profileView(){
   <form data-f="profile"><div class="two"><div><label>Full name</label><input name="name" required value="${esc(u.name||'')}"></div><div><label>Phone</label><input name="phone" type="tel" value="${esc(u.phone||'')}"></div></div><label>Email</label><input value="${esc(u.email||'(you sign in with your phone number)')}" disabled>${u.email?(u.emailVerified?'<div style="margin:6px 0"><span class="tag ok">✓ Email confirmed</span></div>':'<div style="margin:6px 0"><span class="tag warn">Email not confirmed</span> <button type="button" class="btn sm" data-a="vstart">Confirm my email</button></div>'):''}
   ${aboutFields(u)}<button class="btn" style="margin-top:10px">Save details</button></form>
   <h3 style="margin-top:14px">Saved addresses</h3>${ad.length?ad.map((a,i)=>`<div class="addrbox row sp"><div>${esc(a.label||a.address)}</div><button class="btn ghost sm" data-a="deladdr" data-id="${i}">Remove</button></div>`).join(''):'<div class="mut">None yet. You can save one when you choose delivery.</div>'}
-  <div class="row" style="margin-top:14px"><button class="btn" data-a="myorders">My orders</button><button class="btn ghost" data-a="track">Track delivery</button><button class="btn dark" data-a="logout">Logout</button></div></div>`;
+  <div class="row" style="margin-top:14px"><button class="btn" data-a="myorders">My orders</button><button class="btn ghost" data-a="track">Track delivery</button><button class="btn dark" data-a="logout">Logout</button></div>
+  <h3 style="margin-top:22px">Settings</h3><div class="addrbox row sp"><div><b>Delete my account</b><div class="mut">Permanently removes your account and cashback balance.</div></div><button class="btn ghost sm" style="color:#dc2626" data-a="delacct">Delete</button></div></div>`;
 }
 function cashbackView(){
   const u=DB.session.user;if(!u)return `<div class="sec"><h3>🎁 My cashback</h3><div class="empty">Please login to see your cashback</div><div class="row end"><button class="btn" data-a="account">Login</button></div></div>`;
@@ -1394,9 +1402,9 @@ function dashboard(){
 }
 function products(){
   const q=A.q.toLowerCase(),arch=A.pt==='archive',all=DB.products.filter(p=>!q||(p.name+p.brand+p.sku).toLowerCase().includes(q)),nA=DB.products.filter(p=>!p.archived).length,nR=DB.products.filter(p=>p.archived).length,l=all.filter(p=>!!p.archived===arch);
-  return `<div class="row sp" style="margin-bottom:10px"><input id="aq" placeholder="Search products..." value="${esc(A.q)}" style="max-width:300px"><div class="row"><button class="btn ghost sm" data-a="csvprod">Export CSV</button><button class="btn" data-a="pedit" data-id="">+ Add product</button></div></div>
+  return `<div class="row sp" style="margin-bottom:10px"><input id="aq" placeholder="Search products..." value="${esc(A.q)}" style="max-width:300px"><div class="row"><button class="btn ghost sm" data-a="cleandesc">Clean descriptions</button><button class="btn ghost sm" data-a="csvprod">Export CSV</button><button class="btn" data-a="pedit" data-id="">+ Add product</button></div></div>
   <div class="chips"><span class="chip ${arch?'':'on'}" data-a="ptab" data-id="active">Active <b class="cnt" style="background:#6b7280">${nA}</b></span><span class="chip ${arch?'on':''}" data-a="ptab" data-id="archive">🗄 Archive <b class="cnt" style="background:#6b7280">${nR}</b></span></div>`+
-  `<div class="sec">${l.length?l.map(p=>`<div class="pcard"><img class="thumb" loading="lazy" src="${img(p)}"><div style="flex:1;min-width:0"><b>${esc(p.name)}</b><div class="mut">${esc(cat(p.cat).name)} · ${esc(p.sku)}</div><div>${fmt(fprice(p))}${p.discount?` <span class="mut"><s>${fmt(p.price)}</s> -${p.discount}%</span>`:''} · Stock ${p.stock}</div><div style="margin:4px 0">${arch?'<span class="tag">Archived</span>':p.active?'<span class="tag ok">Active</span>':'<span class="tag">Hidden</span>'}${p.flash?' <span class="tag bad">Flash</span>':''}${p.featured?' <span class="tag blue">Featured</span>':''}</div><div class="row">${arch?`<button class="btn green sm" data-a="punarch" data-id="${p.id}">Activate</button><button class="btn red sm" data-a="del" data-col="products" data-id="${p.id}">Delete</button>`:`<button class="btn sm" data-a="pedit" data-id="${p.id}">Edit</button><button class="btn ghost sm" data-a="ptoggle" data-id="${p.id}">${p.active?'Hide':'Show'}</button><button class="btn ghost sm" data-a="parch" data-id="${p.id}">🗄 Archive</button>`}</div></div></div>`).join(''):`<div class="empty">${arch?'Nothing archived. Use the Archive button on a product to put it away without deleting it.':'No products yet'}</div>`}</div>`;
+  `<div class="sec">${l.length?l.map(p=>`<div class="pcard"><img class="thumb" loading="lazy" src="${img(p)}"><div style="flex:1;min-width:0"><b>${esc(p.name)}</b><div class="mut">${esc(cat(p.cat).name)} · ${esc(p.sku)}</div><div>${fmt(fprice(p))}${p.discount?` <span class="mut"><s>${fmt(p.price)}</s> -${p.discount}%</span>`:''} · Stock <b style="${p.stock<=5?'color:#dc2626':''}">${p.stock}</b></div><div style="margin:4px 0">${arch?'<span class="tag">Archived</span>':p.active?'<span class="tag ok">Active</span>':'<span class="tag">Hidden</span>'}${p.flash?' <span class="tag bad">Flash</span>':''}${p.featured?' <span class="tag blue">Featured</span>':''}</div><div class="row">${arch?`<button class="btn green sm" data-a="punarch" data-id="${p.id}">Activate</button><button class="btn red sm" data-a="del" data-col="products" data-id="${p.id}">Delete</button>`:`<button class="btn sm" data-a="pedit" data-id="${p.id}">Edit</button><button class="btn ghost sm" data-a="ptoggle" data-id="${p.id}">${p.active?'Hide':'Show'}</button><button class="btn ghost sm" data-a="parch" data-id="${p.id}">🗄 Archive</button>`}</div></div></div>`).join(''):`<div class="empty">${arch?'Nothing archived. Use the Archive button on a product to put it away without deleting it.':'No products yet'}</div>`}</div>`;
 }
 function productForm(id){
   const p=id?DB.products.find(x=>x.id===id):{name:'',cat:DB.categories[0]?.id,brand:'',price:0,discount:0,stock:0,sku:'RC-'+(1000+DB.products.length),desc:'',specs:'',warranty:'12 months',image:'',active:true,flash:false,featured:false};
@@ -1687,7 +1695,7 @@ function customers(){
   tbl(['Name','Contact','About','Joined','Orders','Spent','Status',''],DB.users.map(u=>{const os=DB.orders.filter(o=>o.userId===u.id&&o.status!=='Cancelled');return `<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.email)}${u.email?(u.emailVerified?' <span class="tag ok">✓</span>':' <span class="tag warn">unconfirmed</span>'):''}<div class="mut">${esc(u.phone)}</div></td><td class="mut">${esc([u.work,u.education,u.state,u.dob?dstr(u.dob):''].filter(Boolean).join(' · '))}</td><td>${dstr(u.created)}</td><td>${os.length}</td><td>${fmt(os.reduce((a,o)=>a+o.total,0))}</td><td>${u.blocked?'<span class="tag bad">Blocked</span>':'<span class="tag ok">Active</span>'}</td><td><button class="btn ghost sm" data-a="ublock" data-id="${u.id}">${u.blocked?'Unblock':'Block'}</button></td></tr>`}));
 }
 function inventory(){
-  return tbl(['Product','SKU','Stock','Level','Adjust'],[...DB.products].sort((a,b)=>a.stock-b.stock).map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.sku)}</td><td><b>${p.stock}</b></td><td>${p.stock<=0?'<span class="tag bad">Out</span>':p.stock<=DB.settings.lowStock?'<span class="tag warn">Low</span>':'<span class="tag ok">OK</span>'}</td>
+  return tbl(['Product','SKU','Stock','Level','Adjust'],[...DB.products].sort((a,b)=>a.stock-b.stock).map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.sku)}</td><td><b style="${p.stock<=5?'color:#dc2626':''}">${p.stock}</b></td><td>${p.stock<=0?'<span class="tag bad">Out</span>':p.stock<=DB.settings.lowStock?'<span class="tag warn">Low</span>':'<span class="tag ok">OK</span>'}</td>
   <td><div class="row"><button class="btn ghost sm" data-a="stk" data-id="${p.id}" data-n="-1">−1</button><button class="btn ghost sm" data-a="stk" data-id="${p.id}" data-n="1">+1</button><button class="btn ghost sm" data-a="stk" data-id="${p.id}" data-n="10">+10</button></div></td></tr>`));
 }
 function coupons(){
@@ -1866,6 +1874,14 @@ const ACT={
     if(DEFP){DEFP.prompt();try{await DEFP.userChoice}catch(e){}DEFP=null;return}
     const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),safari=/safari/i.test(navigator.userAgent)&&!/crios|fxios|edgios/i.test(navigator.userAgent);
     modal(`<h3>📲 Install ${esc(DB.settings.name)}</h3>${ios?(safari?'<ol style="margin:10px 0 0 18px;line-height:1.9"><li>Tap the <b>Share</b> button (square with an arrow) at the bottom of Safari</li><li>Scroll down and tap <b>Add to Home Screen</b></li><li>Tap <b>Add</b></li></ol>':'<p style="margin:10px 0">On iPhone, installing works only from <b>Safari</b>. Open <b>rocero.com.ng</b> in Safari, then tap Share, then Add to Home Screen.</p>'):'<ol style="margin:10px 0 0 18px;line-height:1.9"><li>Tap the browser menu <b>⋮</b> (top right)</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b></li><li>Tap <b>Install</b></li></ol>'}<div class="row end" style="margin-top:12px"><button class="btn" data-a="close">OK</button></div>`)},
+  cleandesc:()=>{const ch=DB.products.filter(p=>cleanDesc(p.desc)!==String(p.desc||''));if(!ch.length)return toast('All descriptions are already clean');
+    if(!confirm('Remove other-city addresses (Warri etc.) and add the Lagos + deliver-to-every-state line to '+ch.length+' product descriptions?'))return;
+    ch.forEach(p=>{p.desc=cleanDesc(p.desc)});save();refreshAdmin();toast(ch.length+' descriptions cleaned')},
+  delacct:()=>{const uid=DB.session.user;if(!uid)return;
+    const busy=DB.orders.some(o=>o.userId===uid&&o.status!=='Cancelled'&&o.status!=='Delivered'&&o.status!=='Completed');
+    if(busy)return modal(`<h3>Can't delete yet</h3><p class="mut" style="margin:8px 0">You still have an order in progress. Delete your account after it is delivered or cancelled.</p><div class="row end"><button class="btn" data-a="close">OK</button></div>`);
+    const u=DB.users.find(x=>x.id===uid)||{};
+    modal(`<h3>Delete your account?</h3><p class="mut" style="margin:8px 0;line-height:1.6">This permanently deletes your account, saved addresses and any cashback balance (${fmt(Math.max(0,(wallet(uid).balance||0)))}). Your past reviews stay on the products. This cannot be undone.</p><form data-f="delacct"><label>Enter your password to confirm</label><input name="pass" type="password" required autocomplete="current-password"><div class="row end" style="margin-top:12px"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn" style="background:#dc2626">Delete my account</button></div></form>`)},
   dmore:(id,el)=>{const d=$('#pdesc');if(!d)return;const c=d.classList.toggle('dclamp');el.textContent=c?'See more':'See less'},
   setcat:id=>{closeModal();S.view='home';S.cat=id;S.q='';if(S.sort==='rel')S.sort='new';renderStore();window.scrollTo(0,0)},
   view:id=>viewProduct(id),
@@ -2089,6 +2105,14 @@ document.addEventListener('submit',async e=>{
   if(k==='register'){if(DB.users.some(x=>(f._via==='email'&&(x.email||'').toLowerCase()===f._em.toLowerCase())||(f._via==='phone'&&normPh(x.phone)===normPh(f._ph))))return toast('Already registered');
     const u={id:'u'+uid(),name:f.name.value,email:f._via==='email'?f._em:'',phone:f._ph,via:f._via,pass:f.pass.value,created:new Date().toISOString(),blocked:false};
     DB.users.push(u);DB.session.user=u.id;save();renderStore();toast('Account created');aboutModal()}
+  if(k==='delacct'){const uid=DB.session.user;if(!uid)return;const b=f.querySelector('button:not([type=button])');b.disabled=true;
+    try{
+      if(CLOUD){const cu=au.currentUser;await cu.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(cu.email,f.pass.value));
+        await fs.doc('users/'+uid).delete();await cu.delete();}
+      else{const u=DB.users.find(x=>x.id===uid);if(!u||u.pass!==f.pass.value){b.disabled=false;return toast('Wrong password')}DB.users=DB.users.filter(x=>x.id!==uid);DB.session.user=null;save()}
+      closeModal();S.view='home';renderStore();toast('Your account was deleted');
+    }catch(e){b.disabled=false;toast(/password|credential/i.test(String(e.code||e.message))?'Wrong password':authMsg(e))}
+    return}
   if(k==='about'){const u=DB.users.find(x=>x.id===DB.session.user);if(u){aboutSave(u,f);save()}toast('Thank you');return afterAbout()}
   if(k==='vcode'){const code=f.code.value.replace(/\D/g,'');if(code.length!==6)return toast('Enter the 6-digit code');const b=f.querySelector('button');b.disabled=true;const r=await vcall({action:'check',code});b.disabled=false;if(!r.ok)return toast(r.error||'Could not confirm');const u=DB.users.find(x=>x.id===DB.session.user);if(u)u.emailVerified=true;closeModal();renderStore();toast('Email confirmed');return}
   if(k==='order')placeOrder(f);
