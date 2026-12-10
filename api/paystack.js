@@ -29,7 +29,7 @@ async function token() {
     body: JSON.stringify({ email: process.env.ROBOT_EMAIL, password: process.env.ROBOT_PASSWORD, returnSecureToken: true })
   });
   const j = await r.json();
-  if (!r.ok || !j.idToken) throw new Error('robot login failed');
+  if (!r.ok || !j.idToken) throw new Error('robot login failed' + (j && j.error && j.error.message ? ': ' + j.error.message : ''));
   TOK = { v: j.idToken, exp: Date.now() + 45 * 60 * 1000 };
   return TOK.v;
 }
@@ -50,6 +50,13 @@ async function patch(path, fields, t) {
   const r = await fetch(`${FS}/${path}?${mask}`, { method: 'PATCH', headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   if (!r.ok) throw new Error('write ' + path + ' ' + r.status);
 }
+async function createOnly(path, fields, t) {
+  const body = { fields: Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, enc(v)])) };
+  const r = await fetch(`${FS}/${path}?currentDocument.exists=false`, { method: 'PATCH', headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (r.status === 409 || r.status === 400 && /already exists|ALREADY_EXISTS|FAILED_PRECONDITION/.test(await r.clone().text())) return false;
+  if (!r.ok) throw new Error('write ' + path + ' ' + r.status);
+  return true;
+}
 const fprice = p => (Number(p.price) || 0) * (1 - (Number(p.discount) || 0) / 100);
 const money = n => '₦' + Math.round(n).toLocaleString('en-NG');
 
@@ -63,7 +70,44 @@ async function debitWallet(o, t) {
   await patch('wallets/' + o.userId, { balance: Math.max(0, r2((Number(w.balance) || 0) - cb)), earned: Number(w.earned) || 0, spent: r2((Number(w.spent) || 0) + cb), ledger: [{ t: Date.now(), type: 'spend', amt: -cb, order: o.id, note: 'Used on order ' + o.id }, ...led].slice(0, 60) }, t);
 }
 
+// Installment savings: a customer pays a product bit by bit. Each payment is added to savings/<id>.paid
+async function confirmSaving(ref) {
+  const m = /^(SV[A-Z0-9]+)-(\d{10,})$/.exec(ref || '');
+  if (!m) return { ok: false, status: 'ignored' };
+  const savId = m[1];
+  const pv = await fetch('https://api.paystack.co/transaction/verify/' + encodeURIComponent(ref), { headers: { Authorization: 'Bearer ' + process.env.PAYSTACK_SECRET } });
+  const pj = await pv.json().catch(() => ({}));
+  if (!pv.ok || !pj.status || !pj.data) return { ok: false, status: 'unverified' };
+  const d = pj.data;
+  if (d.status !== 'success') return { ok: false, status: 'not_successful' };
+  if (d.currency && d.currency !== 'NGN') return { ok: false, status: 'wrong_currency' };
+  if (d.metadata && d.metadata.savId && d.metadata.savId !== savId) return { ok: false, status: 'mismatch' };
+  const t = await token();
+  const pl = await getDoc('savings/' + savId, t);
+  if (!pl) return { ok: false, status: 'plan_not_found' };
+  const paid = Math.round(Number(d.amount)) / 100;
+  if (!(paid > 0)) return { ok: false, status: 'bad_amount' };
+  const first = await createOnly('savpay/' + ref.replace(/[^A-Za-z0-9_-]/g, '_'), { savId, userId: pl.userId, amt: paid, t: Date.now() }, t);
+  if (!first) return { ok: true, status: 'already' };
+  const r2 = n => Math.round(n * 100) / 100;
+  const cur = (await getDoc('savings/' + savId, t)) || pl;
+  const newPaid = r2((Number(cur.paid) || 0) + paid);
+  const ledger = (Array.isArray(cur.ledger) ? cur.ledger : []).concat([{ ref, amt: paid, t: Date.now(), ch: String(d.channel || '') }]).slice(-60);
+  await patch('savings/' + savId, { paid: newPaid, ledger, lastAt: new Date().toISOString() }, t);
+  let sub = 0, names = [];
+  try {
+    const prods = await listCol('products', t);
+    for (const it of (Array.isArray(cur.items) ? cur.items : [])) { const p = prods.find(x => x.id === it.id); if (p) { sub += fprice(p) * (Number(it.qty) || 1); names.push(p.name); } }
+  } catch (e) { /* percentage is optional */ }
+  const pct = sub > 0 ? Math.min(100, Math.floor(newPaid / sub * 100)) : 0;
+  const text = 'Payment received: ' + money(paid) + ' toward ' + (names[0] || 'your item') + (names.length > 1 ? ' and ' + (names.length - 1) + ' more' : '') + '. ' + (sub > 0 ? (pct >= 100 ? 'You have paid it all. Go to your cart and checkout.' : 'You are at ' + pct + '%.') : '');
+  const nt = Date.now();
+  await patch('notes/' + savId + '-' + nt, { userId: pl.userId, text, t: nt, read: false, kind: 'saving', savId }, t);
+  return { ok: true, status: 'paid', pct };
+}
+
 async function confirm(ref) {
+  if (/^SV[A-Z0-9]+-\d{10,}$/.test(ref || '')) return confirmSaving(ref);
   const m = /^(ORD-[A-Z0-9]+)(?:-(I\d+|BAL|DEL))?-(\d{10,})$/.exec(ref || '');
   if (!m) return { ok: false, status: 'ignored' };
   const orderId = m[1], kind = m[2] || '';
@@ -92,7 +136,7 @@ async function confirm(ref) {
   }
   const plan = o.plan && Array.isArray(o.plan.schedule) ? o.plan : null;
   if (!!plan !== !!kind) return { ok: false, status: 'wrong_type' };
-  const why = [], cb = Number(o.cbUsed) || 0;
+  const why = [], cb = Number(o.cbUsed) || 0, savPlans = [];
 
   if (!plan) {
     if (o.payStatus === 'Paid') return { ok: true, status: 'already' };
@@ -129,6 +173,22 @@ async function confirm(ref) {
       if (cb > (Number(o.subtotal) || 0) - (Number(o.discount) || 0) + (Number(o.vat) || 0) + 1) why.push('cashback is more than the order');
       if (!o.cbDebited) { const w = await getDoc('wallets/' + o.userId, t); if (!w || (Number(w.balance) || 0) < cb - 0.01) why.push('cashback balance too low'); }
     }
+    const savUsed = Number(o.savUsed) || 0, savIds = Array.isArray(o.savIds) ? o.savIds : [];
+    if (savUsed < 0) why.push('invalid installment credit');
+    if (savUsed > 0 || savIds.length) {
+      if (plan) why.push('installment credit cannot be combined with an installment order');
+      if (savUsed > (Number(o.subtotal) || 0) - (Number(o.discount) || 0) + (Number(o.vat) || 0) + 1) why.push('installment credit is more than the order');
+      let have = 0;
+      for (const id of savIds) {
+        const sp = await getDoc('savings/' + id, t);
+        if (!sp || sp.userId !== o.userId) { why.push('installment plan not valid'); continue; }
+        if (sp.status !== 'active' && !(sp.status === 'used' && sp.orderId === orderId)) why.push('installment plan already used');
+        for (const it of (Array.isArray(sp.items) ? sp.items : [])) if (!items.some(x => x.id === it.id && (Number(x.qty) || 0) >= (Number(it.qty) || 1))) why.push('installment plan items are not all in this order');
+        have += Number(sp.paid) || 0;
+        savPlans.push(id);
+      }
+      if (savUsed > have + 0.01) why.push('installment credit is more than saved');
+    }
     if (Math.abs(own - (Number(o.subtotal) || 0)) > 1) why.push('item prices do not add up');
     if ((Number(o.subtotal) || 0) < cat * 0.95 - 1) why.push('items priced below the catalogue');
     const disc = Number(o.discount) || 0;
@@ -139,7 +199,7 @@ async function confirm(ref) {
     }
     const vatPct = settings && settings.vat != null ? Number(settings.vat) : 7.5;
     if ((Number(o.vat) || 0) < ((Number(o.subtotal) || 0) - disc) * vatPct / 100 - 1) why.push('VAT too low');
-    if ((Number(o.total) || 0) < (Number(o.subtotal) || 0) - disc + (Number(o.vat) || 0) + (Number(o.shipping) || 0) - cb - 1) why.push('total does not add up');
+    if ((Number(o.total) || 0) < (Number(o.subtotal) || 0) - disc + (Number(o.vat) || 0) + (Number(o.shipping) || 0) - cb - (Number(o.savUsed) || 0) - 1) why.push('total does not add up');
     if (plan) {
       const sum = plan.schedule.reduce((a, x) => a + Number(x.amount), 0);
       if (Math.abs(sum - Math.round(Number(o.total) || 0)) > 1) why.push('installments do not add up to the total');
@@ -159,6 +219,7 @@ async function confirm(ref) {
     return { ok: true, status: 'review', why };
   }
   const now = new Date().toISOString();
+  for (const id of savPlans) await patch('savings/' + id, { status: 'used', orderId, usedAt: now }, t);
   if (!plan) {
     const f = { payStatus: 'Paid', payRef: ref, paidAt: now, payChannel: String(d.channel || ''), payVia: 'server' };
     if (o.status === 'Pending') { f.status = 'Processing'; f.track = (Array.isArray(o.track) ? o.track : []).concat([{ t: Date.now(), s: 'Payment received', loc: '', note: '' }]); }
@@ -192,7 +253,7 @@ module.exports = async (req, res) => {
     } else ref = (req.query || {}).reference;
     if (!post && (req.query || {}).diag) {
       const d = { PAYSTACK_SECRET: !!process.env.PAYSTACK_SECRET, ROBOT_EMAIL: !!process.env.ROBOT_EMAIL, ROBOT_PASSWORD: !!process.env.ROBOT_PASSWORD };
-      try { const t = await token(); d.robotLogin = true; try { const a = await getDoc('admins/' + JSON.parse(Buffer.from(t.split('.')[1], 'base64').toString()).user_id, t); d.robotIsOwner = !!(a && a.role === 'owner'); } catch (e) { d.robotIsOwner = false; } } catch (e) { d.robotLogin = false; }
+      try { const t = await token(); d.robotLogin = true; try { const a = await getDoc('admins/' + JSON.parse(Buffer.from(t.split('.')[1], 'base64').toString()).user_id, t); d.robotIsOwner = !!(a && a.role === 'owner'); } catch (e) { d.robotIsOwner = false; } } catch (e) { d.robotLogin = false; d.robotError = String(e.message || e).replace('robot login failed: ', '').slice(0, 80); }
       if (d.PAYSTACK_SECRET) { try { const r = await fetch('https://api.paystack.co/balance', { headers: { Authorization: 'Bearer ' + process.env.PAYSTACK_SECRET } }); d.paystackKey = r.ok ? 'ok' : 'rejected (' + r.status + ')'; } catch (e) { d.paystackKey = 'unreachable'; } }
       return send(200, d);
     }
