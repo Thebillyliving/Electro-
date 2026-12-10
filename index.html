@@ -41,6 +41,9 @@ label.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:13p
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
 @media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card .nm{font-size:13px}}
 .pwx{position:relative;display:block}.pwx input{padding-right:44px!important;width:100%}.pwx .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:18px;cursor:pointer;padding:6px;line-height:1}
+.sbw{width:100%}.sb{position:relative;height:20px;background:#e5e7eb;border-radius:10px;overflow:hidden}.sb .f{position:absolute;left:0;top:0;bottom:0;background:var(--green);transition:width .3s}.sb .p{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,#86efac,#86efac 6px,#bbf7d0 6px,#bbf7d0 12px);transition:all .3s}.sb .m{position:absolute;top:0;bottom:0;width:2px;background:#fff;opacity:.9}.sb em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-style:normal;color:#111}
+.sbt{position:relative;height:14px;font-size:10px;color:var(--mut,#6b7280);margin-top:2px}.sbt span{position:absolute;transform:translateX(-50%)}.sbt span:last-child{transform:translateX(-100%)}
+.sbrow{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px}.sbrow .sbw{flex:1;min-width:0}.sbl2{font-weight:700;color:var(--green);white-space:nowrap}.sbr2{font-weight:700;white-space:nowrap}
 .dclamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.dmore{border:0;background:none;color:var(--acc);font-weight:700;padding:4px 0;cursor:pointer}
 .card{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;position:relative;display:flex;flex-direction:column}
 .card img{width:100%;aspect-ratio:1;object-fit:cover;cursor:pointer;background:#eee}
@@ -53,14 +56,14 @@ label.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:13p
 .tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;background:#e5e7eb}
 .tag.ok{background:#dcfce7;color:#166534}.tag.bad{background:#fee2e2;color:#991b1b}.tag.warn{background:#fef3c7;color:#92400e}.tag.blue{background:#dcfce7;color:#166534}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.filters>*{width:auto;flex:1;min-width:120px}
-#modal .ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:flex;align-items:center;justify-content:center;padding:10px}
+#modal .ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:70;display:flex;align-items:center;justify-content:center;padding:10px}
 #modal .box{background:#fff;border-radius:14px;padding:18px;width:100%;max-width:640px;max-height:92vh;overflow:auto;position:relative}
 #modal .box.wide{max-width:860px}
 .x{position:absolute;top:8px;right:12px;background:none;border:0;font-size:24px;cursor:pointer}
 #modal h3{margin-bottom:10px;padding-right:24px}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:100%;max-width:400px;background:#fff;z-index:60;display:flex;flex-direction:column;box-shadow:-4px 0 24px rgba(0,0,0,.2)}
 .drawer .hd{padding:14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;font-weight:700}
-.drawer .bd{flex:1;overflow:auto;padding:12px}.drawer .ft{padding:14px;border-top:1px solid var(--line)}
+.drawer .bd{flex:1;overflow:auto;padding:12px;overscroll-behavior:contain}#modal .box{overscroll-behavior:contain}.drawer .ft{padding:14px;border-top:1px solid var(--line)}
 .line{display:flex;gap:10px;margin-bottom:12px}.line img{width:62px;height:62px;border-radius:8px;object-fit:cover}
 .qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px}
 .qty button{background:none;border:0;padding:3px 10px;cursor:pointer;font-size:16px}.qty span{min-width:24px;text-align:center}
@@ -266,7 +269,7 @@ const PAYSTACK_KEY='pk_live_4e3f3c7275604676b75064574ba46896bac20e9f';      /* p
 const CLOUD=!!FIREBASE_CONFIG;
 function blank(){const d=seed();['products','categories','orders','users','coupons','banners','reviews','shipping'].forEach(k=>d[k]=[]);d.settings.adminEmail='';d.settings.adminPass='';try{Object.assign(d,JSON.parse(localStorage.getItem(KEY+'_local'))||{})}catch(e){}d.session={user:null,admin:false};return d}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.products)return d}catch(e){}return seed()}
-let DB=CLOUD?blank():load();DB.wallets=DB.wallets||{};DB.vault=DB.vault||[];DB.riders=DB.riders||[];
+let DB=CLOUD?blank():load();DB.wallets=DB.wallets||{};DB.vault=DB.vault||[];DB.riders=DB.riders||[];DB.savings=DB.savings||[];DB.notes=DB.notes||[];
 function save(){
   try{if(CLOUD)localStorage.setItem(KEY+'_local',JSON.stringify({cart:DB.cart,wish:DB.wish}));else localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('Storage full. Use smaller images.')}
   if(CLOUD)cloudPush();
@@ -456,7 +459,7 @@ function cloudPush(){
   if(DB.session.admin&&SNAP.settings!==j){const old=SNAP.settings;SNAP.settings=j;track(fs.doc('settings/main').set(pubSettings()),()=>{SNAP.settings=old})}
 }
 async function onAuth(u){
-  liveStop();DB.session={user:null,admin:false};DB.orders=[];SNAP.orders={};DB.wallets={};DB.vault=[];SNAP.vault={};DB.riders=[];SNAP.riders={};
+  liveStop();DB.session={user:null,admin:false};DB.orders=[];SNAP.orders={};DB.wallets={};DB.savings=[];DB.notes=[];DB.vault=[];SNAP.vault={};DB.riders=[];SNAP.riders={};
   if(!DB.session.admin)DB.users=[];SNAP.users={};
   if(u){
     let prof=null,adm=false;
@@ -466,6 +469,7 @@ async function onAuth(u){
     DB.session.admin=adm;DB.session.user=prof?u.uid:null;
     if(prof){DB.users=[prof];SNAP.users=snapOf(DB.users)}
     try{await pullOrders()}catch(e){cloudErr(e)}
+    try{await pullSav()}catch(e){}
     liveStart();if(DB.session.admin){setTimeout(()=>paySync(),1500);vaultClean();if(!DB.settings.bnClean){DB.banners=DB.banners.filter(b=>!['b1','b2','b3'].includes(b.id));DB.settings.bnClean=true;save()}if(!DB.settings.vaultSince){DB.settings.vaultSince=new Date().toISOString();save()}if(!DB.settings.lateCb200){DB.settings.lateCb=200;DB.settings.lateCb200=true;save()}}
   }
 }
@@ -496,9 +500,11 @@ async function payWithPaystack(o){
     onClose:function(){toast('Payment not completed. You can pay later from My orders.')}}).openIframe();
 }
 function toast(m,ms){const t=$('#toast'),d=document.createElement('div');d.textContent=m;t.appendChild(d);setTimeout(()=>d.remove(),ms||2600)}
-function modal(html,wide){$('#modal').innerHTML=`<div class="ov" data-a="ovclose"><div class="box ${wide?'wide':''}"><button class="x" data-a="close">×</button>${html}</div></div>`}
-function closeModal(){$('#modal').innerHTML=''}
-function closeDrawer(){$('#drawer').innerHTML=''}
+function modal(html,wide){$('#modal').innerHTML=`<div class="ov" data-a="ovclose"><div class="box ${wide?'wide':''}"><button class="x" data-a="close">×</button>${html}</div></div>`;lockScroll()}
+let LOCKY=null;
+function lockScroll(){const any=($('#modal')&&$('#modal').innerHTML)||($('#drawer')&&$('#drawer').innerHTML);if(any&&LOCKY===null){LOCKY=window.scrollY;document.body.style.cssText+=';position:fixed;top:-'+LOCKY+'px;left:0;right:0;width:100%'}else if(!any&&LOCKY!==null){document.body.style.position='';document.body.style.top='';document.body.style.left='';document.body.style.right='';document.body.style.width='';window.scrollTo(0,LOCKY);LOCKY=null}}
+function closeModal(){$('#modal').innerHTML='';lockScroll()}
+function closeDrawer(){$('#drawer').innerHTML='';lockScroll()}
 
 /* ============ HELPERS ============ */
 const slug=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);
@@ -565,7 +571,8 @@ function header(){
   <div class="logo" data-a="home"><img src="${LOGO_O}" alt="${esc(DB.settings.name)}"></div>
   <div class="search"><input id="q" placeholder="Search products..." value="${esc(S.q)}"><button class="btn" data-a="home">Search</button><div id="sug"></div></div>
   <button class="ico" data-a="account">👤 ${u?esc(u.name.split(' ')[0]):'Login'}</button>
-  <button class="ico" data-a="home">🏠 Home</button>
+  <button class="ico" data-a="hhome">🏠 Home</button>
+  <button class="ico" data-a="bell" aria-label="Notifications">🔔${(()=>{const n=(DB.notes||[]).filter(x=>!x.read).length;return n?`<span class="badge">${n}</span>`:''})()}</button>
   <button class="ico" data-a="myorders">📦 Orders</button>
   <button class="ico" data-a="wishlist">♡ Wishlist${DB.wish.length?`<span class="badge">${DB.wish.length}</span>`:''}</button>
   <button class="ico" data-a="cart">🛒 Cart${cartCount()?`<span class="badge">${cartCount()}</span>`:''}</button>
@@ -578,7 +585,7 @@ function card(p){
   <img src="${img(p)}" alt="" loading="lazy" decoding="async" data-a="view" data-id="${p.id}"><div class="b"><div class="nm" data-a="view" data-id="${p.id}">${esc(p.name)}</div>
   <div class="stars">${r.n?stars(r.avg)+` <span class="mut">(${r.n})</span>`:'<span class="mut">No reviews</span>'}</div>
   <div class="price">${fmt(fprice(p))}${p.discount?`<span class="old">${fmt(p.price)}</span>`:''}</div>
-  ${instOk(p)?'<div class="mut" style="color:var(--green)">💳 Installments available</div>':''}${p.cbEarn&&cbAmt()>0?`<div class="mut" style="color:var(--green)">🎁 ${fmt(cbAmt())} cashback</div>`:''}
+  ${instOk(p)?'<div class="mut" style="color:var(--green)">💳 Installments available</div>':''}${p.cbEarn&&pCb(p)>0?`<div class="mut" style="color:var(--green)">🎁 ${fmt(pCb(p))} cashback</div>`:''}
   <div class="mut" style="${Number(p.stock)>0&&Number(p.stock)<=5?'color:#dc2626;font-weight:700':''}">In stock${Number(p.stock)>0?' · '+p.stock+' left':''}</div>
   <button class="btn sm" data-a="add" data-id="${p.id}" ${out?'disabled':''}>Add to cart</button></div></div>`;
 }
@@ -605,7 +612,10 @@ function didYouMean(q){const toks=ndiv(q).split(' ').filter(x=>x.length>=3);if(!
 const RK='electro_recent';
 function recent(){try{return JSON.parse(localStorage.getItem(RK)||'[]')}catch(e){return[]}}
 function noteViewed(id){logEv({t:'v',pid:id});if(S.q)saveQ(S.q);try{const r=[id,...recent().filter(x=>x!==id)].slice(0,12);localStorage.setItem(RK,JSON.stringify(r))}catch(e){}}
-function recs(){const act=DB.products.filter(p=>p.active),seeds=[...recent(),...DB.wish,...DB.cart.map(x=>x.id)].map(id=>DB.products.find(p=>p.id===id)).filter(Boolean).concat(recentQ().slice(0,2).flatMap(q=>searchRank(act,q).slice(0,2)));if(!seeds.length)return[];
+const catsOrd=()=>[...DB.categories].sort((a,b)=>(a.pos==null?1e6:a.pos)-(b.pos==null?1e6:b.pos));
+let RECSNAP=null;
+function recs(){if(RECSNAP)return RECSNAP.map(id=>DB.products.find(p=>p.id===id)).filter(p=>p&&p.active);const r=recs0();if(DB.products.length)RECSNAP=r.map(p=>p.id);return r}
+function recs0(){const act=DB.products.filter(p=>p.active),seeds=[...recent(),...DB.wish,...DB.cart.map(x=>x.id)].map(id=>DB.products.find(p=>p.id===id)).filter(Boolean).concat(recentQ().slice(0,2).flatMap(q=>searchRank(act,q).slice(0,2)));if(!seeds.length)return[];
   const sc=new Map(seeds.map((p,i)=>[p,1/(1+i/3)])),cs={},bs={};seeds.forEach((p,i)=>{const w=1/(1+i/3);cs[p.cat]=(cs[p.cat]||0)+w;bs[p.brand]=(bs[p.brand]||0)+w});
   const seen=new Set(seeds.map(p=>p.id));
   return act.filter(p=>!seen.has(p.id)).map(p=>[p,(cs[p.cat]||0)*3+(bs[p.brand]||0)*1.5+Math.min((p.sold||0),50)/50]).filter(x=>x[1]>=1.5).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0])}
@@ -652,19 +662,14 @@ function renderStore(){
     const feat=DB.products.filter(p=>p.active&&p.featured);
     const brands=[...new Set(DB.products.filter(p=>p.active).map(p=>p.brand))].sort();
     main=`<div class="cats">
-      <span class="chip" data-a="gofilter" style="background:var(--acc);color:#fff;border-color:var(--acc)">⚙ Filter</span>
       <span class="chip ${S.cat===''?'on':''}" data-a="setcat" data-id="">All</span>
-      ${DB.categories.map(c=>`<span class="chip ${S.cat===c.id?'on':''}" data-a="setcat" data-id="${c.id}">${c.icon} ${esc(c.name)}</span>`).join('')}</div>
+      ${catsOrd().map(c=>`<span class="chip ${S.cat===c.id?'on':''}" data-a="setcat" data-id="${c.id}">${c.icon} ${esc(c.name)}</span>`).join('')}</div>
       ${b&&!S.cat&&!S.q?`<div class="hero" id="hero" style="background:${b.img?`linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.42)),url('${b.img}') center/cover`:`linear-gradient(135deg,${b.color},#141414)`}"><div>${b.title?`<h2>${esc(b.title)}</h2>`:''}${b.sub?`<p>${esc(b.sub)}</p>`:''}${(b.btn!==undefined?b.btn:(b.cat?'Shop now':''))?`<button class="btn ghost" data-a="setcat" data-id="${b.cat||''}">${esc(b.btn!==undefined?b.btn:'Shop now')}</button>`:''}</div>${b.icon&&!b.img?`<div class="big">${b.icon}</div>`:''}</div>`:''}
       ${flash.length&&!S.cat&&!S.q?`<div class="sec"><h3><span>⚡ Flash Deals</span><span class="timer" id="timer">--:--:--</span></h3><div class="grid">${flash.slice(0,6).map(card).join('')}</div></div>`:''}
       ${feat.length&&!S.cat&&!S.q?`<div class="sec"><h3>⭐ Featured</h3><div class="grid">${feat.slice(0,6).map(card).join('')}</div></div>`:''}
       ${!S.cat&&!S.q&&recs().length?`<div class="sec"><h3>✨ Recommended for you</h3><div class="grid">${recs().map(card).join('')}</div></div>`:''}
       <div class="sec" id="allp"><h3><span>${S.q?'Results for “'+esc(S.q)+'”':S.cat?esc(cat(S.cat).name):'All products'}</span><span class="mut" id="count"></span></h3>
-      <div class="filters"><select data-i="sort"><option value="rel">Best match</option><option value="new">Newest</option><option value="pop">Best selling</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select>
-      <select data-i="brand"><option value="">All brands</option>${brands.map(x=>`<option ${S.brand===x?'selected':''}>${esc(x)}</option>`).join('')}</select>
-      <input data-i="max" type="number" placeholder="Max price ₦" value="${esc(S.max)}">
-      <select data-i="rate"><option value="">Any rating</option><option value="4" ${S.rate==='4'?'selected':''}>4★ and up</option><option value="3" ${S.rate==='3'?'selected':''}>3★ and up</option></select>
-</div>
+      ${S.q?`<div class="filters"><select data-i="sort"><option value="rel" ${S.sort==='rel'?'selected':''}>Best match</option><option value="low" ${S.sort==='low'?'selected':''}>Lowest price</option><option value="high" ${S.sort==='high'?'selected':''}>Highest price</option></select></div>`:''}
       <div class="grid" id="grid"></div></div><div id="sim"></div>`;
   }else if(S.view==='wishlist'){
     const l=DB.products.filter(p=>DB.wish.includes(p.id));
@@ -690,7 +695,7 @@ function renderStore(){
   <div class="foot"><div class="wrap"><div class="row sp"><div><b style="color:#fff">${esc(s.name)}</b><br>${esc(s.tagline)}<br>${esc(s.address)}</div>
   <div>📞 ${esc(s.phone)}<br>✉️ ${esc(s.email)}<br><a href="https://wa.me/${esc(s.whatsapp)}" target="_blank" style="color:#86efac">WhatsApp us</a></div>
   <div><a href="/info/privacy" style="color:#cbd5e1">Privacy</a> · <a href="/info/terms" style="color:#cbd5e1">Terms</a><br><a href="/info/returns" style="color:#cbd5e1">Returns</a> · <a href="/info/delivery" style="color:#cbd5e1">Delivery</a><br><a href="#admin" style="color:#94a3b8">Admin login</a></div></div></div></div>`;
-  if(S.view==='home'){renderGrid();$('[data-i=sort]').value=S.sort;tick();const c=$('.cats');if(c){c.scrollLeft=CATX;const on=c.querySelector('.chip.on');if(on){const a=on.getBoundingClientRect(),b=c.getBoundingClientRect();c.scrollTo({left:c.scrollLeft+(a.left+a.width/2)-(b.left+b.width/2),behavior:'smooth'})}}}
+  if(S.view==='home'){renderGrid();const so=$('[data-i=sort]');if(so)so.value=S.sort;tick();const c=$('.cats');if(c){c.scrollLeft=CATX;const on=c.querySelector('.chip.on');if(on){const a=on.getBoundingClientRect(),b=c.getBoundingClientRect();c.scrollTo({left:c.scrollLeft+(a.left+a.width/2)-(b.left+b.width/2),behavior:'smooth'})}}}
   applySeo();initGA();
   if(S.view==='track')setTimeout(trkMaps,30);else trkStop();
 }
@@ -706,7 +711,7 @@ function viewProduct(id){
   <div class="stars" style="margin:4px 0">${r.n?stars(r.avg)+` (${r.n})`:'No reviews yet'}</div>
   <div class="price" style="font-size:24px">${fmt(fprice(p))}${p.discount?`<span class="old">${fmt(p.price)}</span> <span class="tag bad">-${p.discount}%</span>`:''}</div>
   <div class="mut" style="margin:8px 0">🚚 Lagos: delivery within 24 hours · Other states: ${hrsText(prodHrs(p))} · 🏬 Free store pickup available</div>
-  ${p.cbEarn&&cbAmt()>0?`<div style="background:#f0fdf4;border:1px dashed var(--green);border-radius:8px;padding:8px;margin:8px 0;font-size:13px">🎁 Earn <b>${fmt(cbAmt())}</b> cashback on each one after delivery.</div>`:''}
+  ${p.cbEarn&&pCb(p)>0?`<div style="background:#f0fdf4;border:1px dashed var(--green);border-radius:8px;padding:8px;margin:8px 0;font-size:13px">🎁 Earn <b>${fmt(pCb(p))}</b> cashback on each one after delivery.</div>`:''}
   ${instOk(p)?(()=>{const pr=fprice(p),dp=Math.round(pr*minDep()/100),m=monthsN();return `<div style="background:#fff7ed;border:1px dashed var(--acc);border-radius:8px;padding:8px;margin:6px 0;font-size:13px">💳 <b>Pay in installments:</b> from ${fmt(dp)} (${minDep()}%) now, then ${m} × ${fmt(Math.round((pr-dp)/m))} monthly <span class="mut">(delivery and VAT added at checkout)</span></div>`})():''}
   <p style="margin:8px 0"><span class="tag ${Number(p.stock)>0&&Number(p.stock)<=5?'bad':'ok'}">In stock${Number(p.stock)>0?' · '+p.stock+' left':''}</span> <span class="tag">Warranty: ${esc(p.warranty||'N/A')}</span></p>
   <div class="row"><div class="qty"><button data-a="qminus">−</button><span id="pq">1</span><button data-a="qplus" data-id="${p.id}">+</button></div>
@@ -730,16 +735,85 @@ function addToCart(id,q){
 }
 function updateBadges(){if(!location.hash.includes('admin')){const y=window.scrollY;renderStore();window.scrollTo(0,y)}}
 let COUPON='';
+/* ===== INSTALLMENT SAVINGS (pay a product bit by bit) ===== */
+const SAVMIN=1000;
+const savPlans=()=>(DB.savings||[]).filter(x=>x.status==='active'&&x.userId===DB.session.user);
+const planOf=pid=>savPlans().find(pl=>(Number(pl.paid)||0)>0&&(pl.items||[]).some(it=>it.id===pid));
+const savSub=pl=>(pl.items||[]).reduce((a,it)=>{const p=DB.products.find(x=>x.id===it.id);return a+(p?fprice(p)*(Number(it.qty)||1):0)},0);
+const savPct=pl=>{const t=savSub(pl);return t>0?Math.min(100,Math.floor((Number(pl.paid)||0)/t*100)):0};
+function savBar(pct,prev,labels){prev=prev||pct;return `<div class="sbw"><div class="sb"><i class="f" style="width:${pct}%"></i>${prev>pct?`<i class="p" style="left:${pct}%;width:${prev-pct}%"></i>`:''}<b class="m" style="left:25%"></b><b class="m" style="left:50%"></b><b class="m" style="left:75%"></b><em>${prev>pct?prev:pct}%</em></div>${labels?'<div class="sbt"><span style="left:0;transform:none">0</span><span style="left:25%">25%</span><span style="left:50%">50%</span><span style="left:75%">75%</span><span style="left:100%">100%</span></div>':''}</div>`}
+function ensurePlanLines(){savPlans().filter(pl=>(Number(pl.paid)||0)>0).forEach(pl=>(pl.items||[]).forEach(it=>{const l=DB.cart.find(x=>x.id===it.id);if(!l){if(DB.products.some(p=>p.id===it.id))DB.cart.push({id:it.id,qty:it.qty})}else l.qty=it.qty}))}
+function savNow(cap){const ls=cartLines();let amt=0;const ids=[];
+  savPlans().filter(pl=>(Number(pl.paid)||0)>0).forEach(pl=>{if((pl.items||[]).every(it=>ls.some(({l})=>l.id===it.id&&l.qty>=it.qty))){amt+=Number(pl.paid)||0;ids.push(pl.id)}});
+  amt=Math.max(0,Math.floor(Math.min(amt,cap==null?1e12:cap)));return amt>0?{amt,ids}:{amt:0,ids:[]}}
+let CSEL=null,IS=null;
 function openCart(){
-  const ls=cartLines(),sub=cartSub(),cd=couponDiscount(COUPON,sub);
-  $('#drawer').innerHTML=`<div class="drawer"><div class="hd"><span>🛒 Your cart (${cartCount()})</span><button class="x" style="position:static" data-a="closedrawer">×</button></div>
-  <div class="bd">${ls.length?ls.map(({l,p})=>`<div class="line"><img src="${img(p)}"><div style="flex:1"><div>${esc(p.name)}</div><div class="price">${fmt(fprice(p))}</div>
-  <div class="row"><div class="qty"><button data-a="cminus" data-id="${p.id}">−</button><span>${l.qty}</span><button data-a="cplus" data-id="${p.id}">+</button></div><button class="btn ghost sm" data-a="cdel" data-id="${p.id}">Remove</button></div></div></div>`).join(''):'<div class="empty">Your cart is empty</div>'}</div>
-  ${ls.length?`<div class="ft"><div class="row" style="margin-bottom:8px"><input id="cpn" placeholder="Coupon code" value="${esc(COUPON)}" style="flex:1"><button class="btn ghost sm" data-a="applycpn">Apply</button></div>
+  ensurePlanLines();
+  const ls=cartLines(),sub=cartSub(),cd=couponDiscount(COUPON,sub),sel=CSEL;
+  const line=({l,p})=>{const pl=planOf(p.id),ok=sel&&(sel.mode==='plan'?(pl&&pl.id===sel.planId)||!pl:!pl&&instOk(p));
+    let mid;
+    if(pl){const tot=savSub(pl),lt=fprice(p)*l.qty,share=tot?Math.min(lt,Math.round((Number(pl.paid)||0)*lt/tot)):0;mid=`<div class="sbrow"><span class="sbl2">${fmt(share)}</span>${savBar(savPct(pl))}<span class="sbr2">${fmt(lt)}</span></div><div class="mut">Qty ${l.qty} · installment in progress</div>`}
+    else mid=`<div class="price">${fmt(fprice(p))}</div><div class="row"><div class="qty"><button data-a="cminus" data-id="${p.id}">−</button><span>${l.qty}</span><button data-a="cplus" data-id="${p.id}">+</button></div><button class="btn ghost sm" data-a="cdel" data-id="${p.id}">Remove</button></div>`;
+    return `<div class="line">${sel?`<input type="checkbox" data-i="csel" data-id="${p.id}" ${sel.ids.has(p.id)?'checked':''} ${ok?'':'disabled'} style="width:20px;flex:none;align-self:center">`:''}<img src="${img(p)}"><div style="flex:1;min-width:0"><div class="row sp" style="flex-wrap:nowrap;align-items:flex-start"><span>${esc(p.name)}</span><button class="dots" data-a="cmenu" data-id="${p.id}" aria-label="Options">⋮</button></div>${mid}</div></div>`};
+  const nsel=sel?sel.ids.size:0;
+  const foot=ls.length?(sel?`<div class="ft"><div class="mut" style="margin-bottom:8px">${sel.mode==='plan'?'Tick the other products to add to this installment, then pay the rest together.':'Tick the products you want to pay for in installments.'}</div><div class="row"><button class="btn ghost" data-a="selcancel">Cancel</button><button class="btn" style="flex:1" data-a="selgo" ${nsel?'':'disabled'}>${sel.mode==='plan'?'Continue with '+nsel+' selected':'Start installment ('+nsel+')'}</button></div></div>`
+   :`<div class="ft"><div class="row" style="margin-bottom:8px"><input id="cpn" placeholder="Coupon code" value="${esc(COUPON)}" style="flex:1"><button class="btn ghost sm" data-a="applycpn">Apply</button></div>
   ${cd.err?`<div style="color:var(--bad);font-size:12px">${cd.err}</div>`:''}
   <div class="row sp"><span>Subtotal</span><b>${fmt(sub)}</b></div>${cd.d?`<div class="row sp"><span>Discount</span><b>-${fmt(cd.d)}</b></div>`:''}
-  <button class="btn full" style="margin-top:10px" data-a="checkout">Checkout</button></div>`:''}</div>`;
+  <button class="btn full" style="margin-top:10px" data-a="checkout">Checkout</button></div>`):'';
+  $('#drawer').innerHTML=`<div class="drawer"><div class="hd"><span>🛒 Your cart (${cartCount()})</span><button class="x" style="position:static" data-a="closedrawer">×</button></div>
+  <div class="bd">${ls.length?ls.map(line).join(''):'<div class="empty">Your cart is empty</div>'}</div>${foot}</div>`;lockScroll();
 }
+/* installment screen */
+function instStart(items,planId){IS={planId:planId||null,items:items.map(x=>({id:x.id,qty:x.qty})),amt:0};instScreen()}
+function instCalc(){const pl=IS.planId?DB.savings.find(x=>x.id===IS.planId):null,items=IS.items.map(it=>({it,p:DB.products.find(x=>x.id===it.id)})).filter(x=>x.p),sub=items.reduce((a,x)=>a+fprice(x.p)*x.it.qty,0),paid=pl?Number(pl.paid)||0:0,rem=Math.max(0,Math.round(sub-paid)),min=Math.min(SAVMIN,rem);return{pl,items,sub,paid,rem,min}}
+function instScreen(){
+  const c=instCalc(),pct=c.sub>0?Math.min(100,Math.floor(c.paid/c.sub*100)):0;
+  if(!IS.amt){const nx=[25,50,75,100].find(m=>m>pct)||100;IS.amt=Math.min(c.rem,Math.max(c.min,Math.ceil(c.sub*nx/100-c.paid)))}
+  IS.amt=Math.min(c.rem,Math.max(c.min,IS.amt));
+  const chips=[25,50,75,100].filter(m=>m>pct).map(m=>{const a=m===100?c.rem:Math.max(c.min,Math.ceil(c.sub*m/100-c.paid));return a<=c.rem?`<span class="chip" data-a="sset" data-id="${a}">${m===100?'Pay the rest':'to '+m+'%'}</span>`:''}).join('');
+  modal(`<h3>Pay in installments</h3>
+  <div style="margin:6px 0">${c.items.map(x=>`<div class="row sp" style="font-size:13px"><span>${esc(x.p.name)}${x.it.qty>1?' × '+x.it.qty:''}</span><b>${fmt(fprice(x.p)*x.it.qty)}</b></div>`).join('')}</div>
+  <div class="row sp"><span>Total</span><b>${fmt(c.sub)}</b></div><div class="row sp" style="color:var(--green)"><span>Paid so far</span><b>${fmt(c.paid)}</b></div><div class="row sp"><span>Remaining</span><b>${fmt(c.rem)}</b></div>
+  <label style="margin-top:10px">How much do you want to pay now?</label><input id="samt" type="number" inputmode="numeric" min="${c.min}" max="${c.rem}" value="${IS.amt}" data-i="samt">
+  <div class="chips" style="padding:6px 0">${chips}</div>
+  <div id="sprev"></div>
+  <button class="btn full" style="margin-top:10px" id="spay" data-a="spay">Pay</button>
+  <p class="mut" style="margin-top:8px;font-size:12px;line-height:1.5">Each payment goes through Paystack as a part payment toward these items. Minimum ${fmt(c.min)}. When you checkout, what you already paid is taken off your order total.</p>`);
+  instPrev();
+}
+function instPrev(){const c=instCalc(),e=$('#samt');if(!e)return;const a=Math.round(Number(e.value)||0),pct=c.sub>0?Math.min(100,Math.floor(c.paid/c.sub*100)):0,np=c.sub>0?Math.min(100,Math.floor((c.paid+a)/c.sub*100)):0;
+  $('#sprev').innerHTML=savBar(pct,np,true)+`<div class="mut" style="margin-top:4px">${a>=c.min&&a<=c.rem?(np>=100?'This completes the full payment 🎉':'You will be at <b>'+np+'%</b> after this payment'):'Enter an amount from '+fmt(c.min)+' to '+fmt(c.rem)}</div>`;
+  const b=$('#spay');if(b){b.textContent='Pay '+fmt(a)+' with Paystack';b.disabled=!(a>=c.min&&a<=c.rem)}}
+async function savPay(){
+  const c=instCalc(),a=Math.round(Number($('#samt').value)||0),uid=DB.session.user;
+  if(!uid){closeModal();return authModal('login')}
+  if(a<c.min||a>c.rem)return toast('Enter an amount from '+fmt(c.min)+' to '+fmt(c.rem));
+  const b=$('#spay');b.disabled=true;
+  const items=IS.items.map(x=>({id:x.id,qty:x.qty}));let pl=c.pl;
+  try{
+    if(!pl){pl=DB.savings.find(x=>x.status==='active'&&x.userId===uid&&!(Number(x.paid)>0));
+      if(pl){pl.items=items;if(CLOUD)await track(fs.collection('savings').doc(pl.id).update({items}))}
+      else{pl={id:'SV'+Date.now().toString(36).toUpperCase(),userId:uid,items,paid:0,status:'active',created:new Date().toISOString()};DB.savings.push(pl);if(CLOUD)await track(fs.collection('savings').doc(pl.id).set(pl))}
+      IS.planId=pl.id}
+    else if(JSON.stringify(pl.items)!==JSON.stringify(items)){pl.items=items;if(CLOUD)await track(fs.collection('savings').doc(pl.id).update({items}))}
+  }catch(e){b.disabled=false;return cloudErr(e)}
+  if(!CLOUD){pl.paid=(Number(pl.paid)||0)+a;(DB.notes=DB.notes||[]).unshift({id:'n'+uid(),userId:uid,text:'Payment received '+fmt(a)+' toward your installment. You are at '+savPct(pl)+'%.',t:Date.now(),read:false});save();closeModal();CSEL=null;openCart();return toast('Payment received')}
+  try{if(!window.PaystackPop)await loadScript('https://js.paystack.co/v1/inline.js')}catch(e){b.disabled=false;return toast('Could not load Paystack')}
+  const em=(au&&au.currentUser&&au.currentUser.email)||'',id=pl.id;if(!em){b.disabled=false;return toast('Add an email to your account first')}
+  PaystackPop.setup({key:PAYSTACK_KEY,email:em,amount:a*100,currency:'NGN',ref:id+'-'+Date.now(),metadata:{savId:id,kind:'saving',custom_fields:[{display_name:'Payment type',variable_name:'payment_type',value:'Installment part payment'}]},
+    callback:function(r){toast('Payment received. Confirming…');confirmSav(r.reference,id)},
+    onClose:function(){b.disabled=false;toast('Payment not completed.')}}).openIframe();
+}
+async function pullSav(){const uid=DB.session.user,q=DB.session.admin?fs.collection('savings'):uid?fs.collection('savings').where('userId','==',uid):null;if(q)DB.savings=docs(await q.get());
+  if(uid){DB.notes=docs(await fs.collection('notes').where('userId','==',uid).get()).sort((a,b)=>(b.t||0)-(a.t||0))}}
+function confirmSav(ref,id,n){n=n||0;
+  fetch('/api/paystack?reference='+encodeURIComponent(ref),{cache:'no-store'}).then(r=>r.json()).then(async j=>{
+    if(j&&j.ok&&['paid','already'].includes(j.status)){try{await pullSav()}catch(e){}closeModal();CSEL=null;updateBadges();openCart();const pl=DB.savings.find(x=>x.id===id);toast(pl?'Payment confirmed. You are at '+savPct(pl)+'%':'Payment confirmed')}
+    else if(n<4&&!(j&&j.status==='not_configured'))setTimeout(()=>confirmSav(ref,id,n+1),5000);else toast('We are still confirming your payment. It will show in your notifications.')}).catch(()=>{if(n<3)setTimeout(()=>confirmSav(ref,id,n+1),7000)})}
+function bellModal(){const u=DB.session.user;if(!u){return authModal('login')}const l=DB.notes||[];
+  modal(`<h3>🔔 Notifications</h3>${l.length?l.slice(0,40).map(x=>`<div style="padding:9px 0;border-top:1px solid var(--line)"><div>${esc(x.text)}</div><div class="mut" style="font-size:11px">${new Date(x.t||0).toLocaleString('en-NG')}</div></div>`).join(''):'<div class="empty">No notifications yet</div>'}`);
+  const un=l.filter(x=>!x.read);if(un.length){un.forEach(x=>{x.read=true;if(CLOUD)fs.collection('notes').doc(x.id).update({read:true}).catch(()=>{})});if(!CLOUD)save();setTimeout(()=>{if(S.view)renderStore()},0)}}
 function checkout(){
   closeDrawer();
   if(!DB.session.user){toast('Please login or register first');return authModal('login')}
@@ -753,22 +827,22 @@ function checkout(){
   refreshSum();
 }
 function sumHtml(sub,disc){
-  const vat=(sub-disc)*DB.settings.vat/100,pe=document.querySelector('form[data-f=order] [name=payment]'),cb=cbNow(sub-disc+vat-100),tot=sub-disc+vat-cb,pl=pe&&pe.value==='installment'?cartPlan(tot):null,earn=cbEarnFor(cartLines().map(({l,p})=>({id:p.id,price:fprice(p),qty:l.qty})),cb);
+  const vat=(sub-disc)*DB.settings.vat/100,pe=document.querySelector('form[data-f=order] [name=payment]'),cb=cbNow(sub-disc+vat-100),sv=pe&&pe.value!=='card'?{amt:0}:savNow(sub-disc+vat-cb-100),tot=sub-disc+vat-cb-sv.amt,pl=pe&&pe.value==='installment'?cartPlan(tot):null,earn=cbEarnFor(cartLines().map(({l,p})=>({id:p.id,price:fprice(p),qty:l.qty})),cb);
   return `<div class="row sp"><span>Subtotal</span><span>${fmt(sub)}</span></div>${disc?`<div class="row sp"><span>Discount</span><span>-${fmt(disc)}</span></div>`:''}
   <div class="row sp"><span>VAT (${DB.settings.vat}%)</span><span>${fmt(vat)}</span></div>
-  ${cb?`<div class="row sp"><b>Order total</b><b>${fmt(sub-disc+vat)}</b></div><div class="row sp" style="color:var(--green)"><span>🎁 My balance used</span><span>-${fmt(cb)}</span></div>`:''}<div class="row sp" style="font-size:17px;margin-top:6px"><b>${cb?'Amount to pay now':'Total to pay now'}</b><b>${fmt(pl?Math.round(tot):tot)}</b></div>${pl?planPreview(pl):''}${earn>0?`<div class="mut" style="color:var(--green);margin-top:4px">🎁 You will earn ${fmt(earn)} cashback after delivery</div>`:''}
+  ${cb||sv.amt?`<div class="row sp"><b>Order total</b><b>${fmt(sub-disc+vat)}</b></div>`:''}${cb?`<div class="row sp" style="color:var(--green)"><span>🎁 My balance used</span><span>-${fmt(cb)}</span></div>`:''}${sv.amt?`<div class="row sp" style="color:var(--green)"><span>💳 Installments already paid</span><span>-${fmt(sv.amt)}</span></div>`:''}<div class="row sp" style="font-size:17px;margin-top:6px"><b>${cb||sv.amt?'Amount to pay now':'Total to pay now'}</b><b>${fmt(pl?Math.round(tot):tot)}</b></div>${pl?planPreview(pl):''}${earn>0?`<div class="mut" style="color:var(--green);margin-top:4px">🎁 You will earn ${fmt(earn)} cashback after delivery</div>`:''}
   <div class="nextstep"><b>What happens next</b><div>1. You pay for your items.</div><div>2. Then choose <b>store pickup</b> (free) or <b>delivery</b> on your order.</div><div>3. For delivery we send your delivery price within 1 hour and you pay it. Delivery is <b>24 hours in Lagos</b> and <b>72 hours in other states</b> after that.</div></div>
   <p style="margin-top:8px;font-size:12px;color:var(--bad)"><b>${pe&&pe.value==='transfer'?NOCASH_T:NOCASH}</b></p>`;
 }
 function placeOrder(f){
   const ls=cartLines();if(!ls.length)return;
-  const sub=cartSub(),cd=couponDiscount(COUPON,sub),vat=(sub-cd.d)*DB.settings.vat/100,cbv=f.usecb&&f.usecb.checked?cbCalc(ls,sub-cd.d+vat-100):{cb:0};let total=sub-cd.d+vat-cbv.cb;
-  const pay=f.payment.value||'card';let plan=null;
+  const sub=cartSub(),cd=couponDiscount(COUPON,sub),vat=(sub-cd.d)*DB.settings.vat/100,cbv=f.usecb&&f.usecb.checked?cbCalc(ls,sub-cd.d+vat-100):{cb:0};const pay0=f.payment.value||'card',svn=pay0!=='card'?{amt:0,ids:[]}:savNow(sub-cd.d+vat-cbv.cb-100);let total=sub-cd.d+vat-cbv.cb-svn.amt;
+  const pay=pay0;let plan=null;
   if(pay==='installment'){total=Math.round(total);plan=buildPlan(ls.map(({l,p})=>({p,sub:fprice(p)*l.qty})),total);if(!plan)return toast('Installments are not available for these items')}
   const id=CLOUD?'ORD-'+Date.now().toString(36).toUpperCase():'ORD-'+(1000+DB.orders.length+1);
   const o={id,trackNo:genTrk(),flow:2,userId:DB.session.user,name:f.name.value,phone:f.phone.value,email:(DB.users.find(u=>u.id===DB.session.user)||{}).email||'',
     fulfil:'',pickup:false,pickCode:'',address:'',state:'',city:'',landmark:'',phone2:'',notes:'',detailsPending:false,promiseHrs:0,delFee:null,delPaid:false,
-    items:ls.map(({l,p})=>({id:p.id,name:p.name,price:fprice(p),qty:l.qty})),subtotal:sub,shipping:0,shipAdj:true,discount:cd.d,coupon:cd.c?cd.c.code:'',vat,total,cbUsed:cbv.cb,cbItem:cbv.cb?cbv.item.id:'',payment:pay,quotePending:false,payStatus:'Pending',status:'Pending',date:new Date().toISOString()};
+    items:ls.map(({l,p})=>({id:p.id,name:p.name,price:fprice(p),qty:l.qty})),subtotal:sub,shipping:0,shipAdj:true,discount:cd.d,coupon:cd.c?cd.c.code:'',vat,total,cbUsed:cbv.cb,cbItem:cbv.cb?cbv.item.id:'',savUsed:svn.amt,savIds:svn.ids,payment:pay,quotePending:false,payStatus:'Pending',status:'Pending',date:new Date().toISOString()};
   if(plan){o.plan=plan;o.paidTotal=0}
   ls.forEach(({l,p})=>{p.stock=Math.max(0,p.stock-l.qty);p.sold=(p.sold||0)+l.qty});
   if(cd.c)cd.c.used=(cd.c.used||0)+1;
@@ -791,8 +865,8 @@ function buildPlan(items,total,start,pctIn){
 }
 const cartPlan=total=>buildPlan(cartLines().map(({l,p})=>({p,sub:fprice(p)*l.qty})),total);
 const payMethod=o=>{const m=o.payment==='transfer'?'Bank transfer':o.payment==='installment'?'Installments (card)':o.payment==='cod'?'Cash':'Card (Paystack)';return Number(o.cbUsed)>0?'My balance ('+fmt(o.cbUsed)+') + '+m:m};
-const invRows=o=>{const cb=Number(o.cbUsed)||0,net=Number(o.total)||0,gross=net+cb,f2=FLOW2(o);return `<tr><td colspan="2">Subtotal</td><td>${fmt(o.subtotal)}</td></tr>${o.discount?`<tr><td colspan="2">Discount ${esc(o.coupon||'')}</td><td>-${fmt(o.discount)}</td></tr>`:''}${f2?'':`<tr><td colspan="2">Delivery</td><td>${o.quotePending?'Not set':fmt(o.shipping)}</td></tr>`}<tr><td colspan="2">VAT</td><td>${fmt(o.vat)}</td></tr><tr><td colspan="2"><b>Order total</b></td><td><b>${fmt(gross)}</b></td></tr>${cb>0?`<tr><td colspan="2">Less: my balance (cashback) used</td><td>-${fmt(cb)}</td></tr>`:''}<tr><td colspan="2"><b>Amount to pay${cb>0?' (card / transfer)':''}</b></td><td><b>${fmt(net)}</b></td></tr>`};
-const invEq=o=>{const cb=Number(o.cbUsed)||0,net=Number(o.total)||0;return cb>0?`${fmt(net+cb)} − ${fmt(cb)} = ${fmt(net)}`:fmt(net)};
+const invRows=o=>{const cb=Number(o.cbUsed)||0,sv=Number(o.savUsed)||0,net=Number(o.total)||0,gross=net+cb+sv,f2=FLOW2(o);return `<tr><td colspan="2">Subtotal</td><td>${fmt(o.subtotal)}</td></tr>${o.discount?`<tr><td colspan="2">Discount ${esc(o.coupon||'')}</td><td>-${fmt(o.discount)}</td></tr>`:''}${f2?'':`<tr><td colspan="2">Delivery</td><td>${o.quotePending?'Not set':fmt(o.shipping)}</td></tr>`}<tr><td colspan="2">VAT</td><td>${fmt(o.vat)}</td></tr><tr><td colspan="2"><b>Order total</b></td><td><b>${fmt(gross)}</b></td></tr>${cb>0?`<tr><td colspan="2">Less: my balance (cashback) used</td><td>-${fmt(cb)}</td></tr>`:''}${sv>0?`<tr><td colspan="2">Less: installments already paid</td><td>-${fmt(sv)}</td></tr>`:''}<tr><td colspan="2"><b>Amount to pay${cb>0?' (card / transfer)':''}</b></td><td><b>${fmt(net)}</b></td></tr>`};
+const invEq=o=>{const cb=(Number(o.cbUsed)||0)+(Number(o.savUsed)||0),net=Number(o.total)||0;return cb>0?`${fmt(net+cb)} − ${fmt(cb)} = ${fmt(net)}`:fmt(net)};
 const paidAmt=o=>o.plan?o.plan.schedule.filter(x=>x.status==='Paid').reduce((a,x)=>a+x.amount,0):(o.payStatus==='Paid'?Number(o.total)||0:0);
 const balOf=o=>o.plan?o.plan.schedule.filter(x=>x.status!=='Paid').reduce((a,x)=>a+x.amount,0):(o.payStatus==='Pending'?Number(o.total)||0:0);
 const unpaid=o=>o.plan?o.plan.schedule.filter(x=>x.status!=='Paid'):[];
@@ -800,7 +874,7 @@ const instState=x=>x.status==='Paid'?'Paid':(new Date(x.due)<new Date(new Date()
 function plan2(o){if(!o.plan)return;o.paidTotal=paidAmt(o);o.payStatus=balOf(o)<=0?'Paid':o.paidTotal>0?'Partial':'Pending'}
 const instTag=x=>{const s=instState(x);return `<span class="tag ${{Paid:'ok',Overdue:'bad',Due:'warn'}[s]}">${s}</span>`};
 function planPreview(pl){return `<div style="margin-top:8px;padding:8px;border:1px dashed var(--acc);border-radius:8px"><div class="row sp"><b>Pay now (deposit ${pl.pct}%)</b><b>${fmt(pl.deposit)}</b></div>${pl.schedule.slice(1).map(x=>`<div class="row sp mut"><span>${x.label} · ${dstr(x.due)}</span><span>${fmt(x.amount)}</span></div>`).join('')}<div class="mut" style="margin-top:4px">Your order ships after the full amount is paid.</div></div>`}
-function orderTotals(){const sub=cartSub(),cd=couponDiscount(COUPON,sub),vat=(sub-cd.d)*DB.settings.vat/100,cb=cbNow(sub-cd.d+vat-100);return{sub,cd,sh:0,vat,cb,total:sub-cd.d+vat-cb}}
+function orderTotals(){const sub=cartSub(),cd=couponDiscount(COUPON,sub),vat=(sub-cd.d)*DB.settings.vat/100,cb=cbNow(sub-cd.d+vat-100),pe=document.querySelector('form[data-f=order] [name=payment]'),sv=pe&&pe.value!=='card'?{amt:0}:savNow(sub-cd.d+vat-cb-100);return{sub,cd,sh:0,vat,cb,sv,total:sub-cd.d+vat-cb-sv.amt}}
 function refreshSum(){const f=document.querySelector('form[data-f=order]');if(!f)return;const sub=cartSub(),cd=couponDiscount(COUPON,sub);$('#sum').innerHTML=sumHtml(sub,cd.d);
   const b=f.querySelector('button.btn.full'),t=orderTotals(),pl=f.payment.value==='installment'?cartPlan(t.total):null;if(b)b.textContent=pl?'Pay deposit '+fmt(pl.deposit):'Pay '+fmt(t.total)+' now'}
 const keyOf=(id,k)=>id+':'+k;
@@ -853,6 +927,7 @@ function balanceView(){
 /* admin side */
 /* ============ CASHBACK ============ */
 const r2=n=>Math.round((Number(n)||0)*100)/100;
+const pCb=p=>p&&p.cbAmt!==undefined&&p.cbAmt!==''&&p.cbAmt!==null?Math.max(0,Number(p.cbAmt)||0):cbAmt();
 const cbAmt=()=>{const v=DB.settings.cbAmt;return v==null||v===''?150:Math.max(0,Number(v)||0)};
 const wallet=uid=>(DB.wallets&&DB.wallets[uid])||{balance:0,earned:0,spent:0,ledger:[]};
 const cbHeld=uid=>DB.orders.filter(o=>o.userId===uid&&Number(o.cbUsed)>0&&!o.cbDebited&&o.status!=='Cancelled').reduce((a,o)=>a+Number(o.cbUsed),0);
@@ -865,8 +940,8 @@ function cbCalc(ls,cap){
   return{cb,avail,elig:cb>0,item:best.p};
 }
 function cbEarnFor(items,used){
-  let n=0;(items||[]).forEach(it=>{const p=DB.products.find(x=>x.id===it.id);if(p&&p.cbEarn)n+=Math.max(0,Number(it.qty)||0)});
-  return r2(n*cbAmt());
+  let n=0;(items||[]).forEach(it=>{const p=DB.products.find(x=>x.id===it.id);if(p&&p.cbEarn)n+=Math.max(0,Number(it.qty)||0)*pCb(p)});
+  return r2(n);
 }
 function cbNow(cap){const ue=document.querySelector('form[data-f=order] [name=usecb]');return ue&&ue.checked?cbCalc(cartLines(),cap).cb:0}
 function cbBox(){
@@ -927,7 +1002,7 @@ function cashbackTab(){
   const ws=DB.wallets||{},us=DB.users.slice().sort((a,b)=>(ws[b.id]?.balance||0)-(ws[a.id]?.balance||0));
   const tot=Object.values(ws).reduce((a,w)=>a+(Number(w.balance)||0),0);
   return `<div class="sec"><h3>🎁 Cashback amount</h3><form data-f="cbrate" class="row" style="align-items:flex-end"><div style="flex:1"><label>Cashback ₦ per eligible item sold</label><input name="cbAmt" type="number" min="0" step="any" value="${cbAmt()}"></div><button class="btn sm">Save</button></form><p class="mut">Credited when the order is marked Delivered and fully paid. Set 0 to stop giving cashback. You owe customers ${fmt(tot)} in total.</p></div>
-  <div class="sec"><h3>Choose products</h3><p class="mut">Tick the products that give cashback. Customers can use their balance on any order.</p>${tbl(['Product','Price','Earns'],DB.products.map(p=>`<tr><td>${esc(p.name)}</td><td>${fmt(fprice(p))}</td><td><input type="checkbox" data-i="cbtog" data-k="cbEarn" data-id="${p.id}" ${p.cbEarn?'checked':''}></td></tr>`))}</div>
+  <div class="sec"><h3>Choose products</h3><p class="mut">Tick the products that give cashback. Customers can use their balance on any order.</p>${tbl(['Product','Price','Earns','₦ each'],DB.products.map(p=>`<tr><td>${esc(p.name)}</td><td>${fmt(fprice(p))}</td><td><input type="checkbox" data-i="cbtog" data-k="cbEarn" data-id="${p.id}" ${p.cbEarn?'checked':''}></td><td><input type="number" min="0" step="any" style="width:90px" data-i="cbamt" data-id="${p.id}" placeholder="${cbAmt()}" value="${p.cbAmt===undefined||p.cbAmt===null?'':p.cbAmt}"></td></tr>`))}</div>
   <div class="sec"><h3>Customer balances</h3>${tbl(['Customer','Balance','Earned','Used',''],us.map(u=>{const w=ws[u.id]||{};return `<tr><td>${esc(u.name)}<div class="mut">${esc(u.phone||'')}</div></td><td><b>${fmt(w.balance||0)}</b></td><td>${fmt(w.earned||0)}</td><td>${fmt(w.spent||0)}</td><td><button class="btn ghost sm" data-a="cbadj" data-id="${u.id}">Adjust</button></td></tr>`}))}</div>`;
 }
 /* ============ DELIVERY, PICKUP, LATE CASHBACK ============ */
@@ -1297,7 +1372,10 @@ function instAdmin(o){
   ${o.plan.schedule.map(x=>`<div class="row sp" style="padding:6px 0;border-top:1px solid var(--line)"><span>${x.label}<div class="mut">Due ${dstr(x.due)}${x.status==='Paid'?' · paid '+dstr(x.paidAt||x.due)+(x.method?' by '+esc(x.method):''):''}${x.ref?'<br>Ref '+esc(x.ref):''}</div></span><span style="text-align:right">${fmt(x.amount)}<div>${instTag(x)}</div>${x.status==='Paid'?`<button class="btn ghost sm" data-a="instundo" data-id="${o.id}" data-k="${x.n}">Undo</button>`:`<button class="btn sm green" data-a="instpaid" data-id="${o.id}" data-k="${x.n}">Mark paid</button>`}</span></div>`).join('')}
   ${balOf(o)>0?`<div class="mut" style="margin-top:6px">Do not ship until the balance is zero.</div>`:''}</div>`;
 }
-function installments(){
+function installments(){return installments0()+savingsAdmin()}
+function savingsAdmin(){const l=[...(DB.savings||[])].filter(x=>Number(x.paid)>0||x.status==='used').sort((a,b)=>new Date(b.lastAt||b.created)-new Date(a.lastAt||a.created));
+  return `<h3 style="margin:22px 0 6px">💳 Pay-bit-by-bit savings</h3><p class="mut" style="margin:0 0 8px">Customers who started an installment from their cart. Money received is taken off their order at checkout.</p>`+tbl(['Customer','Products','Paid','Progress','Status'],l.map(x=>{const u=DB.users.find(z=>z.id===x.userId)||{},t=savSub(x),pc=savPct(x);return `<tr><td>${esc(u.name||x.userId)}<div class="mut">${esc(u.phone||u.email||'')}</div></td><td>${(x.items||[]).map(it=>{const p=DB.products.find(z=>z.id===it.id);return esc(p?p.name:it.id)+(it.qty>1?' ×'+it.qty:'')}).join(', ')}</td><td><b>${fmt(x.paid)}</b><div class="mut">of ${fmt(t)}</div></td><td style="min-width:120px">${savBar(pc)}</td><td>${x.status==='used'?'<span class="tag ok">Used in '+esc(x.orderId||'order')+'</span>':pc>=100?'<span class="tag ok">Fully paid</span>':'<span class="tag warn">In progress</span>'}</td></tr>`}))}
+function installments0(){
   const l=DB.orders.filter(o=>o.plan&&o.status!=='Cancelled'),act=l.filter(o=>balOf(o)>0),done=l.filter(o=>balOf(o)<=0);
   const odOf=o=>unpaid(o).filter(x=>instState(x)==='Overdue'),od=act.filter(o=>odOf(o).length);
   const out=act.reduce((a,o)=>a+balOf(o),0),odAmt=od.reduce((a,o)=>a+odOf(o).reduce((s,x)=>s+x.amount,0),0),f=A.ifilter||'active';
@@ -1417,6 +1495,7 @@ function productForm(id){
   <label class="chk"><input type="checkbox" name="instOn" ${p.instOn?'checked':''}>Allow installments for this product</label>
   <p class="mut" style="margin:0 0 6px">Installments: deposit starts at ${minDep()}% (customer can pay more) and the rest is split into ${monthsN()} automatic monthly payments. Change this in Settings.</p>
   <label class="chk"><input type="checkbox" name="cbEarn" ${p.cbEarn?'checked':''}>🎁 Customer earns cashback when buying this</label>
+  <label>Cashback ₦ for this product (empty = default ${fmt(cbAmt())})</label><input name="cbAmt" type="number" min="0" step="any" value="${p.cbAmt===undefined||p.cbAmt===null?'':p.cbAmt}">
   <label>Search keywords (other names people use, separated by commas)</label><input name="tags" placeholder="e.g. gen, light, fridge, freezer" value="${esc(p.tags||'')}">
   <label>Google page title (optional, leave empty to auto-generate)</label><input name="seoTitle" maxlength="70" value="${esc(p.seoTitle||'')}">
   <label>Google description (optional, up to 158 letters)</label><textarea name="seoDesc" rows="2" maxlength="158">${esc(p.seoDesc||'')}</textarea>
@@ -1442,7 +1521,7 @@ const vidEmbed=u=>{u=String(u).trim();const y=/(?:youtu\.be\/|youtube\.com\/(?:w
 function gallery(p){const im=p.images||[];return (im.length>1?`<div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">${im.map((d,i)=>`<img src="${d}" data-a="gimg" data-id="${p.id}|${i}" style="height:54px;border-radius:6px;cursor:pointer">`).join('')}</div>`:'')+(p.videos||[]).map(vidEmbed).join('')}
 function categories(){
   return `<div class="row end" style="margin:0 0 10px"><button class="btn ghost" data-a="popcats">+ Add popular store categories</button> <button class="btn" data-a="crudopen" data-col="categories" data-id="">+ Add category</button></div>`+
-  tbl(['Icon','Name','Products',''],DB.categories.map(c=>`<tr><td style="font-size:22px">${c.icon}</td><td>${esc(c.name)}</td><td>${DB.products.filter(p=>p.cat===c.id).length}</td><td><button class="btn ghost sm" data-a="crudopen" data-col="categories" data-id="${c.id}">Edit</button> <button class="btn red sm" data-a="del" data-col="categories" data-id="${c.id}">Del</button></td></tr>`));
+  tbl(['Order','Icon','Name','Products',''],catsOrd().map((c,i,a)=>`<tr><td style="white-space:nowrap"><button class="btn ghost sm" ${i?'':'disabled'} data-a="catmv" data-id="${c.id}" data-d="-1">▲</button> <button class="btn ghost sm" ${i<a.length-1?'':'disabled'} data-a="catmv" data-id="${c.id}" data-d="1">▼</button></td><td style="font-size:22px">${c.icon}</td><td>${esc(c.name)}</td><td>${DB.products.filter(p=>p.cat===c.id).length}</td><td><button class="btn ghost sm" data-a="crudopen" data-col="categories" data-id="${c.id}">Edit</button> <button class="btn red sm" data-a="del" data-col="categories" data-id="${c.id}">Del</button></td></tr>`));
 }
 
 /* ===== The Vault ===== */
@@ -1868,6 +1947,7 @@ const ACT={
   didyou:(id,el,e)=>{e.preventDefault();S.q=id;S.view='home';renderStore();window.scrollTo(0,0)},
   clearf:()=>{S.brand='';S.max='';S.stock=false;S.rate='';renderStore()},
   gofilter:()=>{const e=$('#allp');if(e)e.scrollIntoView({behavior:'smooth'})},
+  hhome:()=>{if(S.view==='home'&&!S.cat&&!S.q&&!$('#modal').innerHTML&&!$('#drawer').innerHTML){location.reload();return}S.view='home';S.cat='';S.q='';renderStore();window.scrollTo(0,0)},
   home:()=>{S.view='home';if(el_q())S.q=el_q().value;saveQ(S.q);renderStore();window.scrollTo(0,0)},
   bimgx:()=>{const i=document.querySelector('form[data-f=crud] [name=img]');if(i)i.value='';const p=$('#bimgp');if(p)p.style.display='none'},
   install:async()=>{
@@ -1882,6 +1962,19 @@ const ACT={
     if(busy)return modal(`<h3>Can't delete yet</h3><p class="mut" style="margin:8px 0">You still have an order in progress. Delete your account after it is delivered or cancelled.</p><div class="row end"><button class="btn" data-a="close">OK</button></div>`);
     const u=DB.users.find(x=>x.id===uid)||{};
     modal(`<h3>Delete your account?</h3><p class="mut" style="margin:8px 0;line-height:1.6">This permanently deletes your account, saved addresses and any cashback balance (${fmt(Math.max(0,(wallet(uid).balance||0)))}). Your past reviews stay on the products. This cannot be undone.</p><form data-f="delacct"><label>Enter your password to confirm</label><input name="pass" type="password" required autocomplete="current-password"><div class="row end" style="margin-top:12px"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn" style="background:#dc2626">Delete my account</button></div></form>`)},
+  cmenu:id=>{const p=DB.products.find(x=>x.id===id);if(!p)return;const pl=planOf(id);
+    modal(`<h3>${esc(p.name)}</h3><div class="opts">${pl?`<button class="opt" data-a="scont" data-id="${pl.id}"><span class="oi">▶️</span><span><b>Continue installment</b><small>${savPct(pl)}% paid. Pay more or finish the rest.</small></span></button>`:instOk(p)?`<button class="opt" data-a="sstart" data-id="${id}"><span class="oi">💳</span><span><b>Start installment</b><small>Pay for this item bit by bit.</small></span></button>`:`<div class="mut" style="padding:6px 0">Installments are not available for this product.</div>`}<button class="opt" data-a="csel0" data-id="${id}"><span class="oi">☑️</span><span><b>Select</b><small>Choose more products together.</small></span></button></div>`)},
+  sstart:id=>{const l=DB.cart.find(x=>x.id===id);if(!l)return;closeModal();instStart([l])},
+  scont:id=>{const pl=DB.savings.find(x=>x.id===id);if(!pl)return;closeModal();instStart(pl.items,pl.id)},
+  csel0:id=>{const pl=planOf(id);closeModal();CSEL=pl?{mode:'plan',planId:pl.id,ids:new Set()}:{mode:'new',planId:null,ids:new Set([id])};openCart()},
+  selcancel:()=>{CSEL=null;openCart()},
+  selgo:()=>{if(!CSEL)return;const ids=[...CSEL.ids].filter(id=>DB.cart.some(l=>l.id===id));
+    if(CSEL.mode==='plan'){const pl=DB.savings.find(x=>x.id===CSEL.planId);if(!pl)return;const items=[...pl.items];ids.forEach(id=>{if(!items.some(x=>x.id===id)){const l=DB.cart.find(x=>x.id===id);if(l)items.push({id,qty:l.qty})}});CSEL=null;closeDrawer();instStart(items,pl.id);IS.amt=instCalc().rem;instScreen()}
+    else{const items=ids.map(id=>DB.cart.find(l=>l.id===id)).filter(l=>l&&instOk(DB.products.find(p=>p.id===l.id)));if(!items.length)return toast('Installments are not available for the selected products');CSEL=null;closeDrawer();instStart(items)}},
+  sset:id=>{IS.amt=Number(id);const e=$('#samt');if(e){e.value=IS.amt;instPrev()}},
+  spay:()=>savPay(),
+  bell:()=>bellModal(),
+  catmv:(id,el)=>{const a=catsOrd(),i=a.findIndex(c=>c.id===id),j=i+Number(el.dataset.d);if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];a.forEach((c,k)=>c.pos=k);save();refreshAdmin()},
   dmore:(id,el)=>{const d=$('#pdesc');if(!d)return;const c=d.classList.toggle('dclamp');el.textContent=c?'See more':'See less'},
   setcat:id=>{closeModal();S.view='home';S.cat=id;S.q='';if(S.sort==='rel')S.sort='new';renderStore();window.scrollTo(0,0)},
   view:id=>viewProduct(id),
@@ -2059,6 +2152,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{
   const t=e.target;
   if(t.id==='q'){qLog(t.value);S.q=t.value;setTimeout(sugRender,0);S.view='home';if(S.q&&S.sort==='new')S.sort='rel';else if(!S.q&&S.sort==='rel')S.sort='new';if($('#grid')){renderGrid();const so=$('[data-i=sort]');if(so)so.value=S.sort;const h=$('#allp h3 span');if(h)h.textContent=S.q?'Results for “'+S.q+'”':(S.cat?cat(S.cat).name:'All products')}else{renderStore();const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
+  if(t.id==='samt'){IS.amt=Math.round(Number(t.value)||0);instPrev();return}
   if(t.id==='vpq'){const l=$('#vpl');if(l)l.innerHTML=vaultPickList(t.value);return}
   if(t.id==='vq'){A.vq=t.value;const p=t.selectionStart;$('#adm').innerHTML=adminTab();const n=$('#vq');n.focus();n.setSelectionRange(p,p)}
   if(t.id==='oq'){A.oq=t.value;const p=t.selectionStart;$('#adm').innerHTML=adminTab();const n=$('#oq');n.focus();n.setSelectionRange(p,p)}
@@ -2080,6 +2174,8 @@ document.addEventListener('change',async e=>{
   if(['chpay','chcb','chdep'].includes(i))refreshSum();
   if(i==='ostat'){const oo=DB.orders.find(o=>o.id===t.dataset.id);if(oo.plan&&balOf(oo)>0&&['Shipped','Delivered'].includes(t.value)&&!confirm('Balance not fully paid ('+fmt(balOf(oo))+' left). Mark as '+t.value+' anyway?')){orderModal(oo.id);return}setOrderStatus(oo,t.value);save();refreshAdmin();orderModal(t.dataset.id);toast('Status updated');Promise.resolve().then(()=>cbReverse(oo)).then(()=>afterDelivered(oo)).then(()=>refreshAdmin())}
   if(i==='opay'){const oo=DB.orders.find(o=>o.id===t.dataset.id);oo.payStatus=t.value;if(t.value==='Paid'&&!oo.paidAt)oo.paidAt=new Date().toISOString();(async()=>{try{await cbDebit(oo);await cbReverse(oo);await afterDelivered(oo)}catch(e){cbErrShow(e)}save();refreshAdmin();orderModal(oo.id);toast('Payment updated')})();return}
+  if(i==='csel'){if(CSEL){if(t.checked)CSEL.ids.add(t.dataset.id);else CSEL.ids.delete(t.dataset.id);openCart()}return}
+  if(i==='cbamt'){const p=DB.products.find(x=>x.id===t.dataset.id);if(p){p.cbAmt=t.value===''?'':Math.max(0,Number(t.value)||0);save();toast('Saved')}return}
   if(i==='cbtog'){const p=DB.products.find(x=>x.id===t.dataset.id);if(p){p[t.dataset.k]=t.checked;save();toast('Saved')}return}
   if(i==='pimgs'&&t.files.length){const fm=t.form,list=[...t.files].slice(0,Math.max(0,6-PIMGS.length));if(!list.length){toast('Maximum 6 photos');return}fm.dataset.busy='1';$('#pprev').insertAdjacentHTML('beforeend','<span class="mut">Preparing '+list.length+' photo(s)...</span>');
     Promise.all(list.map(x=>fastImg(x,640))).then(r=>{PIMGS.push(...r.filter(Boolean));while(PIMGS.join('').length>850000&&PIMGS.length>1){PIMGS.pop();toast('Too many large photos. Last one removed.')}delete fm.dataset.busy;drawPrev()}).catch(()=>{delete fm.dataset.busy;drawPrev();toast('Could not read a photo. Try another one.')});t.value=''}
@@ -2143,7 +2239,7 @@ document.addEventListener('submit',async e=>{
   if(k==='drider'){const n=f.name.value.trim();if(!n)return;DB.riders.push({id:'rd'+uid()+uid(),name:n,phone:f.phone.value.trim(),key:uid()+uid(),active:true,created:new Date().toISOString()});save();dRefresh(true);toast('Rider added');return}
   if(k==='product'){
     if(f.dataset.busy)return toast('Image still loading. Wait a moment, then tap Save.');
-    const id=f.dataset.id,d={name:f.name.value,cat:f.cat.value,brand:f.brand.value,price:Number(f.price.value),discount:Number(f.discount.value)||0,stock:Number(f.stock.value)||0,sku:f.sku.value,warranty:f.warranty.value,desc:f.desc.value,specs:f.specs.value,instOn:f.instOn.checked,cbEarn:f.cbEarn.checked,tags:f.tags.value,seoTitle:f.seoTitle.value.trim(),seoDesc:f.seoDesc.value.trim(),image:PIMGS[0]||'',images:PIMGS.slice(),videos:(f.videos.value||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3),active:f.active.checked,flash:f.flash.checked,featured:f.featured.checked};
+    const id=f.dataset.id,d={name:f.name.value,cat:f.cat.value,brand:f.brand.value,price:Number(f.price.value),discount:Number(f.discount.value)||0,stock:Number(f.stock.value)||0,sku:f.sku.value,warranty:f.warranty.value,desc:f.desc.value,specs:f.specs.value,instOn:f.instOn.checked,cbEarn:f.cbEarn.checked,cbAmt:f.cbAmt.value===''?'':Math.max(0,Number(f.cbAmt.value)||0),tags:f.tags.value,seoTitle:f.seoTitle.value.trim(),seoDesc:f.seoDesc.value.trim(),image:PIMGS[0]||'',images:PIMGS.slice(),videos:(f.videos.value||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3),active:f.active.checked,flash:f.flash.checked,featured:f.featured.checked};
     if(id)Object.assign(DB.products.find(p=>p.id===id),d);else DB.products.push({id:'p'+uid(),created:new Date().toISOString(),sold:0,...d});
     save();closeModal();refreshAdmin();toast('Product saved');
   }
