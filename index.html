@@ -1501,6 +1501,9 @@ function products(){
   <div class="chips"><span class="chip ${arch?'':'on'}" data-a="ptab" data-id="active">Active <b class="cnt" style="background:#6b7280">${nA}</b></span><span class="chip ${arch?'on':''}" data-a="ptab" data-id="archive">🗄 Archive <b class="cnt" style="background:#6b7280">${nR}</b></span></div>`+
   `<div class="sec">${l.length?l.map(p=>`<div class="pcard"><img class="thumb" loading="lazy" src="${img(p)}"><div style="flex:1;min-width:0"><b>${esc(p.name)}</b><div class="mut">${esc(cat(p.cat).name)} · ${esc(p.sku)}</div><div>${fmt(fprice(p))}${p.discount?` <span class="mut"><s>${fmt(p.price)}</s> -${p.discount}%</span>`:''} · Stock <b style="${p.stock<=5?'color:#dc2626':''}">${p.stock}</b></div><div style="margin:4px 0">${arch?'<span class="tag">Archived</span>':p.active?'<span class="tag ok">Active</span>':'<span class="tag">Hidden</span>'}${p.flash?' <span class="tag bad">Flash</span>':''}${p.featured?' <span class="tag blue">Featured</span>':''}</div><div class="row">${arch?`<button class="btn green sm" data-a="punarch" data-id="${p.id}">Activate</button><button class="btn red sm" data-a="del" data-col="products" data-id="${p.id}">Delete</button>`:`<button class="btn sm" data-a="pedit" data-id="${p.id}">Edit</button><button class="btn ghost sm" data-a="ptoggle" data-id="${p.id}">${p.active?'Hide':'Show'}</button><button class="btn ghost sm" data-a="parch" data-id="${p.id}">🗄 Archive</button>`}</div></div></div>`).join(''):`<div class="empty">${arch?'Nothing archived. Use the Archive button on a product to put it away without deleting it.':'No products yet'}</div>`}</div>`;
 }
+const vendActive=()=>DB.vault.filter(v=>v.kind!=='rocero'&&!v.deleted&&!v.archived&&(v.kind==='manual'||DB.products.some(p=>p.id===v.productId)));
+const vlCur=pid=>{const v=pid&&DB.vault.find(x=>x.kind!=='rocero'&&!x.deleted&&x.productId===pid);return v?v.id:''};
+function vlLabel(val,pid){if(val==='__new')return '🆕 A new Vault row will be created for this product';if(!val)return 'Not linked to the Vault';const l=vendActive(),i=l.findIndex(v=>v.id===val),v=l[i];if(!v)return 'Not linked to the Vault';const p=DB.products.find(x=>x.id===v.productId);return '✅ Vault row '+(i+1)+' · '+esc((v.name||(p&&p.name)||'Untitled'))}
 function productForm(id){
   const p=id?DB.products.find(x=>x.id===id):{name:'',cat:DB.categories[0]?.id,brand:'',price:0,discount:0,stock:0,sku:'RC-'+(1000+DB.products.length),desc:'',specs:'',warranty:'12 months',image:'',active:true,flash:false,featured:false};
   modal(`<h3>${id?'Edit':'Add'} product</h3><form data-f="product" data-id="${id||''}">
@@ -1511,6 +1514,7 @@ function productForm(id){
   <label>Warranty</label><input name="warranty" value="${esc(p.warranty)}">
   <label class="chk"><input type="checkbox" name="instOn" ${p.instOn?'checked':''}>Allow installments for this product</label>
   <p class="mut" style="margin:0 0 6px">Installments: deposit starts at ${minDep()}% (customer can pay more) and the rest is split into ${monthsN()} automatic monthly payments. Change this in Settings.</p>
+  <label>🔐 Link to the Vault (so new orders show up in your Vault to-do)</label><div class="addrbox row sp" style="margin:0 0 8px"><div id="vlTxt" style="font-size:13px">${vlLabel(vlCur(id),id)}</div><button type="button" class="btn ghost sm" data-a="vlpick">${vlCur(id)?'Change':'Link'}</button></div><input type="hidden" name="vlink" value="${vlCur(id)}">
   <label class="chk"><input type="checkbox" name="cbEarn" ${p.cbEarn?'checked':''}>🎁 Customer earns cashback when buying this</label>
   <label>Cashback ₦ for this product (empty = default ${fmt(cbAmt())})</label><input name="cbAmt" type="number" min="0" step="any" value="${p.cbAmt===undefined||p.cbAmt===null?'':p.cbAmt}">
   <label>Search keywords (other names people use, separated by commas)</label><input name="tags" placeholder="e.g. gen, light, fridge, freezer" value="${esc(p.tags||'')}">
@@ -1563,7 +1567,7 @@ function vaultTab(){
   const dots=v=>`<td class="vdots"><button class="dots" data-a="vmenu" data-id="${v.id}" aria-label="Options">⋮</button></td>`;
   if(t==='vendors'){
     const rows=vend.filter(v=>!!v.archived===arch).map(v=>[DB.products.find(p=>p.id===v.productId)||null,v]).filter(([p,v])=>!q||((p?p.name+' '+(p.brand||'')+' '+(p.sku||''):(v.name||''))).toLowerCase().includes(q));
-    const plus=`<tr class="vplus"><td colspan="10"><button class="vplusb" data-a="vnew"><b>+</b> Add next row</button><button class="vplusb g" data-a="vpick">From my products</button></td></tr>`;
+    const plus=`<tr class="vplus"><td colspan="10"><button class="vplusb" data-a="vnew"><b>+</b> Add next row</button></td></tr>`;
     return head+`<div class="mut" style="margin-bottom:6px">Tap + at the bottom to start the next row. Type in any cell, it saves by itself. Use ⋮ on a row for more.</div><div class="vwrap"><table class="vt"><tr><th class="vn">No.</th><th class="vc1">Product</th><th>Public price</th><th>Picture</th><th class="vl">Rocero</th><th>Price</th><th>Address</th><th>Phone number</th><th>WhatsApp number</th><th></th></tr>`+
     (rows.length?rows.map(([p,v],ri)=>{const man=!p,wa=String(v.wa||'').replace(/\D/g,'').replace(/^0/,'234'),ph=String(v.phone||'').replace(/\s/g,'');
       return `<tr id="vr-${v.id}"><td class="vn">${ri+1}</td><td class="vc1">${man?`<textarea rows="2" data-vf="name" data-id="${v.id}" placeholder="Product name">${esc(v.name)}</textarea>`:`<b>${esc(p.name)}</b><div class="mut">${esc(p.brand||'')} ${esc(p.sku||'')}</div><a class="lnk" data-a="pedit" data-id="${p.id}">🔗 Open product</a>`}</td>
@@ -2107,6 +2111,13 @@ const ACT={
   vnew:()=>{const r=A.vt==='rocero',id=(r?'r_':'m_')+uid(),now=new Date().toISOString();
     DB.vault.push(r?{id,kind:'rocero',name:'',pic:'',price:'',addr:'',note:'',created:now}:{id,kind:'manual',name:'',pprice:'',pic:'',rpic:'',rprice:'',addr:'',phone:'',wa:'',note:'',done:{},created:now});
     A.va='active';A.vq='';save();refreshAdmin();setTimeout(()=>{const row=document.getElementById('vr-'+id);if(row){row.scrollIntoView({block:'center'});const f=row.querySelector('textarea');if(f)f.focus()}},120)},
+  vlpick:()=>{const f=document.querySelector('form[data-f=product]');if(!f)return;const pid=f.dataset.id,cur=f.vlink.value,l=vendActive().map((v,i)=>[v,i+1]).filter(([v])=>!v.productId||v.productId===pid);
+    polBox('<h3>Link to the Vault</h3><div class="mut" style="margin-bottom:6px">Pick the Vault row for this product. Orders for it will then show in your Vault to-do.</div>'+
+    '<div class="pli" data-a="vlset" data-id="__new"><span>🆕 Create a new Vault row for this product</span><span class="mut">›</span></div>'+
+    l.map(([v,n])=>{const p=DB.products.find(x=>x.id===v.productId);return '<div class="pli" data-a="vlset" data-id="'+v.id+'"><span>'+n+'. '+esc(v.name||(p&&p.name)||'Untitled (empty row)')+(v.id===cur?' ✅':'')+'</span><span class="mut">›</span></div>'}).join('')+
+    (cur?'<div class="pli" data-a="vlset" data-id="" style="color:#dc2626"><span>Remove the link</span><span class="mut">›</span></div>':'')+
+    '<div class="row end" style="margin-top:12px"><button class="btn ghost" data-a="polx">Cancel</button></div>')},
+  vlset:(id)=>{const f=document.querySelector('form[data-f=product]');if(!f)return polClose();f.vlink.value=id;const t=$('#vlTxt');if(t)t.innerHTML=vlLabel(id,f.dataset.id);const b=f.querySelector('[data-a=vlpick]');if(b)b.textContent=id?'Change':'Link';polClose()},
   vtodo:()=>vTodoModal(),
   vgo:id=>{closeModal();A.vt='vendors';A.va='active';A.vq='';ACT.tab('vault');setTimeout(()=>{const r=document.getElementById('vr-'+id);if(r){r.scrollIntoView({behavior:'smooth',block:'center'});r.classList.add('vhl');setTimeout(()=>r.classList.remove('vhl'),4000)}},120)},
   vdone:(id,el)=>{const[oid,pid]=id.split(':'),v=vOf(pid);if(!v)return;v.done=v.done||{};v.done[id]=new Date().toISOString();save();vTodoModal();refreshAdmin()},
@@ -2262,8 +2273,15 @@ document.addEventListener('submit',async e=>{
   if(k==='product'){
     if(f.dataset.busy)return toast('Image still loading. Wait a moment, then tap Save.');
     const id=f.dataset.id,d={name:f.name.value,cat:f.cat.value,brand:f.brand.value,price:Number(f.price.value),discount:Number(f.discount.value)||0,stock:Number(f.stock.value)||0,sku:f.sku.value,warranty:f.warranty.value,desc:f.desc.value,specs:f.specs.value,instOn:f.instOn.checked,cbEarn:f.cbEarn.checked,cbAmt:f.cbAmt.value===''?'':Math.max(0,Number(f.cbAmt.value)||0),tags:f.tags.value,seoTitle:f.seoTitle.value.trim(),seoDesc:f.seoDesc.value.trim(),image:PIMGS[0]||'',images:PIMGS.slice(),videos:(f.videos.value||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3),active:f.active.checked,flash:f.flash.checked,featured:f.featured.checked};
-    if(id)Object.assign(DB.products.find(p=>p.id===id),d);else DB.products.push({id:'p'+uid(),created:new Date().toISOString(),sold:0,...d});
-    save();closeModal();refreshAdmin();toast('Product saved');
+    const pid=id||('p'+uid());
+    if(id)Object.assign(DB.products.find(p=>p.id===id),d);else DB.products.push({id:pid,created:new Date().toISOString(),sold:0,...d});
+    const want=f.vlink?f.vlink.value:null;
+    if(want!==null&&want!==vlCur(id)){
+      DB.vault.filter(v=>v.kind!=='rocero'&&!v.deleted&&v.productId===pid).forEach(v=>{if(!v.name)v.name=d.name;v.kind='manual';v.productId=''});
+      if(want==='__new'){const old=DB.vault.find(v=>v.id==='v_'+pid);if(old){old.deleted=false;old.archived=false;old.kind='';old.productId=pid}else DB.vault.push({id:'v_'+pid,productId:pid,pic:'',rpic:'',rprice:'',addr:'',phone:'',wa:'',note:'',done:{}})}
+      else if(want){const v=DB.vault.find(x=>x.id===want);if(v){v.productId=pid;v.kind='manual'}}
+    }
+    save();closeModal();refreshAdmin();toast('Product saved'+(want?' and linked to the Vault':''));
   }
   if(k==='crud'){
     const col=f.dataset.col,id=f.dataset.id,c=CRUD[col],d={};
