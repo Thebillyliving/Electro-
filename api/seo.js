@@ -201,6 +201,7 @@ module.exports = async (req, res) => {
     if (t === 'img') {
       const r = await fetch(`${BASE}/products/${encodeURIComponent(id)}`); if (!r.ok) { res.statusCode = 404; return res.end(); }
       const p = decDoc(await r.json()), m = /^data:([^;]+);base64,(.*)$/.exec(p.image || '');
+      if (!m && /^https?:\/\//.test(p.image || '')) { res.statusCode = 302; res.setHeader('Location', p.image); res.setHeader('Cache-Control', 'public, s-maxage=3600'); return res.end(); }
       if (!m) { res.statusCode = 404; return res.end(); }
       res.setHeader('Content-Type', m[1]); res.setHeader('Cache-Control', 'public, s-maxage=86400, max-age=86400'); return res.end(Buffer.from(m[2], 'base64'));
     }
