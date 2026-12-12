@@ -1,5 +1,7 @@
 {
   "rewrites": [
+    { "source": "/(orders|track|balance|cashback|admin)", "destination": "/index.html" },
+    { "source": "/policy/:id", "destination": "/api/seo?t=policy&id=:id" },
     { "source": "/p/:id/:slug", "destination": "/api/seo?t=p&id=:id" },
     { "source": "/p/:id", "destination": "/api/seo?t=p&id=:id" },
     { "source": "/c/:id/:slug", "destination": "/api/seo?t=c&id=:id" },
@@ -13,6 +15,7 @@
     { "source": "/:file", "destination": "/api/seo?t=file&id=:file" }
   ],
   "headers": [
+    { "source": "/(orders|track|balance|cashback|admin)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
     { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
   ]
 }

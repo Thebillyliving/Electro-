@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://www.rocero.com.ng/">
 <title>Rocero | Shop genuine products online in Nigeria</title>
 <meta name="description" content="Shop genuine products online in Nigeria: machines, gadgets, home items and more. Warranty, secure payment and nationwide delivery.">
 <meta name="theme-color" content="#ff6a00">
@@ -212,6 +213,11 @@ th{background:#fafaf7}table{border-radius:10px}
 /* ============ CORE ============ */
 const KEY='electro_db_v1';
 const uid=()=>Math.random().toString(36).slice(2,9);
+const PATHH={'/admin':'#admin','/orders':'#orders','/track':'#track','/balance':'#balance','/cashback':'#cashback'},VIEWP={orders:'/orders',track:'/track',balance:'/balance',cashback:'/cashback'};
+const curPath=()=>location.pathname.replace(/\/+$/,'')||'/';
+const HV=()=>location.hash||PATHH[curPath()]||'';
+function urlSync(){if(HV()==='#admin')return;const cur=curPath(),want=VIEWP[S.view]||'/';if((cur==='/'||PATHH[cur])&&cur!==want&&cur!=='/admin'){try{history.pushState(null,'',want)}catch(e){}}}
+{const h=location.hash,k=Object.keys(PATHH).find(x=>PATHH[x]===h);if(k){try{history.replaceState(null,'',k)}catch(e){}}}
 const fmt=n=>'₦'+Math.round(Number(n)||0).toLocaleString('en-NG');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=(s,r=document)=>r.querySelector(s);
@@ -336,7 +342,7 @@ function liveStart(){
   if(DB.session.admin){try{RUNSUB=fs.collection('riders').onSnapshot(sn=>{const ch=sn.docChanges?sn.docChanges():[];let any=false;
     ch.forEach(c=>{const id=c.doc.id;if(c.type==='removed'){DB.riders=DB.riders.filter(x=>x.id!==id);if(SNAP.riders)delete SNAP.riders[id];any=true;return}
       const d={...c.doc.data(),id},i=DB.riders.findIndex(x=>x.id===id),j=JSON.stringify(d);if(i>=0&&JSON.stringify(DB.riders[i])===j)return;if(i>=0)DB.riders[i]=d;else DB.riders.push(d);SNAP.riders=SNAP.riders||{};SNAP.riders[id]=j;any=true});
-    if(any&&typeof dRefresh==='function'&&location.hash==='#admin'&&A.tab==='dispatch')dRefresh()},()=>{})}catch(e){}}
+    if(any&&typeof dRefresh==='function'&&HV()==='#admin'&&A.tab==='dispatch')dRefresh()},()=>{})}catch(e){}}
   let first=true;
   try{UNSUB=q.onSnapshot(sn=>{
     const ch=sn.docChanges?sn.docChanges():[],news=[];let any=false;
@@ -364,12 +370,12 @@ function liveChanged(news,first){
       else if(o.delPaid&&!old.delPaid)notify('🚚 Delivery fee paid · '+o.id)
       else if(o.fulfil&&!old.fulfil)notify((o.fulfil==='pickup'?'🏬 Pickup chosen · ':'🚚 Delivery chosen, set the price · ')+o.id)
     });
-    if(location.hash==='#admin'){
+    if(HV()==='#admin'){
       if(!busyIn('#adm')&&!busyIn('#modal'))refreshAdmin();
       const om=document.querySelector('#modal [data-om]');if(om&&!busyIn('#modal'))orderModal(om.dataset.om,true);
     }
   }else{
-    if(['orders','balance','track','cashback'].includes(S.view)&&!$('#modal').innerHTML&&location.hash!=='#admin'){const y=window.scrollY;renderStore();window.scrollTo(0,y)}
+    if(['orders','balance','track','cashback'].includes(S.view)&&!$('#modal').innerHTML&&HV()!=='#admin'){const y=window.scrollY;renderStore();window.scrollTo(0,y)}
   }
 }
 /* ---- admin auto-confirm: asks Paystack which payments succeeded and marks the orders paid (no waiting for your money to settle) ---- */
@@ -436,7 +442,7 @@ async function paySync(force){
   finally{SYNC.busy=false}
   return n;
 }
-setInterval(()=>{if(document.visibilityState==='visible'&&location.hash==='#admin')paySync()},40000);
+setInterval(()=>{if(document.visibilityState==='visible'&&HV()==='#admin')paySync()},40000);
 let PEND=0,SERR='',pillT=0;
 function pill(){
   if(!DB.session||!DB.session.admin)return;
@@ -509,7 +515,8 @@ function closeDrawer(){$('#drawer').innerHTML='';lockScroll()}
 
 /* ============ HELPERS ============ */
 const slug=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);
-const pLink=p=>location.origin+'/p/'+p.id+'/'+slug(p.name);
+const pSlug=p=>{const b=slug(p.name)||'product',n=DB.products.filter(x=>(slug(x.name)||'product')===b).length;return n>1?b+'-'+String(p.id).slice(-4):b};
+const pLink=p=>location.origin+'/p/'+pSlug(p);
 const cat=id=>DB.categories.find(c=>c.id===id)||{name:'Uncategorised',icon:'📦'};
 const fprice=p=>p.price*(1-(p.discount||0)/100);
 const rate=p=>{const r=DB.reviews.filter(x=>x.pid===p.id&&x.approved);return r.length?{avg:r.reduce((a,b)=>a+b.rating,0)/r.length,n:r.length}:{avg:0,n:0}};
@@ -556,13 +563,13 @@ function stateTag(s){return `<span class="tag ${{Pending:'warn',Processing:'blue
 
 /* ============ STORE ============ */
 const S={view:'home',cat:'',q:'',sort:'new',max:'',brand:'',stock:false,rate:'',banner:0};
-function route(){closeModal();closeDrawer();if(location.hash==='#admin'){renderAdmin();return}
-  {const rm=/^#rider\/(ORD-[A-Z0-9]+)\/([a-z0-9]{8,})$/.exec(location.hash);if(rm){renderRider(rm[1],rm[2]);return}}
-  if(location.hash==='#balance'){S.view='balance'}
-  if(location.hash==='#track'){S.view='track'}
-  if(location.hash==='#orders'){S.view='orders';if(CLOUD&&DB.session.user)pullOrders().then(renderStore).catch(()=>{})}
-  if(location.hash==='#cashback'){S.view='cashback'}
-  const m=/^#(p|c)=(.+)$/.exec(location.hash);
+function route(){closeModal();closeDrawer();{const k=Object.keys(PATHH).find(x=>PATHH[x]===location.hash);if(k&&k==='/admin'){try{history.replaceState(null,'',k)}catch(e){}}}if(HV()==='#admin'){renderAdmin();return}
+  {const rm=/^#rider\/(ORD-[A-Z0-9]+)\/([a-z0-9]{8,})$/.exec(HV());if(rm){renderRider(rm[1],rm[2]);return}}
+  if(HV()==='#balance'){S.view='balance'}
+  if(HV()==='#track'){S.view='track'}
+  if(HV()==='#orders'){S.view='orders';if(CLOUD&&DB.session.user)pullOrders().then(renderStore).catch(()=>{})}
+  if(HV()==='#cashback'){S.view='cashback'}
+  const m=/^#(p|c)=(.+)$/.exec(HV());
   if(m&&m[1]==='c'&&cat(m[2]).name!=='Uncategorised'){S.view='home';S.cat=m[2]}
   renderStore();
   if(m&&m[1]==='p'&&DB.products.some(x=>x.id===m[2]))viewProduct(m[2])}
@@ -695,9 +702,9 @@ function renderStore(){
   $('#app').innerHTML=header()+`<div class="wrap">${main}</div>
   <div class="foot"><div class="wrap"><div class="row sp"><div><b style="color:#fff">${esc(s.name)}</b><br>${esc(s.tagline)}<br>${esc(s.address)}</div>
   <div>📞 ${esc(s.phone)}<br>✉️ ${esc(s.email)}<br><a href="https://wa.me/${esc(s.whatsapp)}" target="_blank" style="color:#86efac">WhatsApp us</a></div>
-  <div><a href="/info/privacy" style="color:#cbd5e1">Privacy</a> · <a href="/info/terms" style="color:#cbd5e1">Terms</a><br><a href="/info/returns" style="color:#cbd5e1">Returns</a> · <a href="/info/delivery" style="color:#cbd5e1">Delivery</a><br><a href="#admin" style="color:#94a3b8">Admin login</a></div></div></div></div>`;
+  <div><a href="/policy/privacy" style="color:#cbd5e1">Privacy</a> · <a href="/policy/terms" style="color:#cbd5e1">Terms</a><br><a href="/policy/refund" style="color:#cbd5e1">Refunds</a> · <a href="/policy/delivery" style="color:#cbd5e1">Delivery</a><br><a href="#" data-a="pollist" style="color:#cbd5e1">All policies</a> · <a href="/admin" style="color:#94a3b8">Admin login</a></div></div></div></div>`;
   if(S.view==='home'){renderGrid();const so=$('[data-i=sort]');if(so)so.value=S.sort;tick();const c=$('.cats');if(c){c.scrollLeft=CATX;const on=c.querySelector('.chip.on');if(on){const a=on.getBoundingClientRect(),b=c.getBoundingClientRect();c.scrollTo({left:c.scrollLeft+(a.left+a.width/2)-(b.left+b.width/2),behavior:'smooth'})}}}
-  applySeo();initGA();
+  urlSync();applySeo();initGA();
   if(S.view==='track')setTimeout(trkMaps,30);else trkStop();
 }
 
@@ -734,7 +741,7 @@ function addToCart(id,q){
   if(l)l.qty=n;else DB.cart.push({id,qty:q});
   save();toast('Added to cart');updateBadges();return true;
 }
-function updateBadges(){if(!location.hash.includes('admin')){const y=window.scrollY;renderStore();window.scrollTo(0,y)}}
+function updateBadges(){if(!HV().includes('admin')){const y=window.scrollY;renderStore();window.scrollTo(0,y)}}
 let COUPON='';
 /* ===== INSTALLMENT SAVINGS (pay a product bit by bit) ===== */
 const SAVMIN=1000;
@@ -1183,7 +1190,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.search')||e.target.
 document.addEventListener('keydown',e=>{if(e.target.id==='q'&&e.key==='Enter'){saveQ(S.q);hideSug();S.view='home';renderStore();window.scrollTo(0,0)}});
 /* ============ INSIGHTS (searches, views, sales by state) ============ */
 let QT=0,QLAST='';
-function logEv(b){if(!CLOUD||DB.session.admin||location.hash==='#admin')return;try{fetch('/api/ev',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),keepalive:true}).catch(()=>{})}catch(e){}}
+function logEv(b){if(!CLOUD||DB.session.admin||HV()==='#admin')return;try{fetch('/api/ev',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),keepalive:true}).catch(()=>{})}catch(e){}}
 function qLog(v){clearTimeout(QT);v=String(v||'').trim().toLowerCase();if(v.length<3)return;QT=setTimeout(()=>{if(v===QLAST)return;QLAST=v;logEv({t:'s',q:v})},1500)}
 async function pullStats(){try{DB.stats=docs(await fs.collection('stats').get())}catch(e){DB.stats=DB.stats||[];console.error(e)}}
 function insightRows(){
@@ -1416,7 +1423,7 @@ function polHtml(t){const L=t.split('\n'),o=[];let ul=false;const e=x=>esc(x).re
 function polBox(h){let d=$('#pol');if(!d){d=document.createElement('div');d.id='pol';document.body.appendChild(d)}d.innerHTML='<div class="ov" data-a="polov"><div class="box"><button class="x" data-a="polx">×</button>'+h+'</div></div>';lockScroll()}
 function polClose(){const d=$('#pol');if(d)d.innerHTML='';lockScroll()}
 function polList(){polBox('<h3>Our policies</h3><div class="mut" style="margin-bottom:6px">Tap a policy to read it.</div>'+POL.map((p,i)=>'<div class="pli" data-a="pol" data-id="'+p.id+'"><span>'+(i+1)+'. '+esc(p.t)+'</span><span class="mut">›</span></div>').join(''))}
-function polOpen(id){const p=POL.find(x=>x.id===id);if(!p)return;const up=(p.b.split('\n')[2]||'').trim();polBox('<h3>'+esc(p.t)+'</h3><div class="mut" style="font-size:12px;margin-bottom:6px">'+esc(up)+'</div>'+polHtml(p.b)+'<div class="row end" style="margin-top:16px"><button class="btn ghost" data-a="pollist">All policies</button><button class="btn" data-a="polx">Close</button></div>')}
+function polOpen(id){const p=POL.find(x=>x.id===id);if(!p)return;const up=(p.b.split('\n')[2]||'').trim();polBox('<h3>'+esc(p.t)+'</h3><div class="mut" style="font-size:12px;margin-bottom:6px">'+esc(up)+'</div>'+polHtml(p.b)+'<div class="mut" style="margin-top:12px;font-size:12px">Page link: <a href="/policy/'+p.id+'" target="_blank" rel="noopener" style="color:var(--acc)">'+location.host+'/policy/'+p.id+'</a></div><div class="row end" style="margin-top:16px"><button class="btn ghost" data-a="pollist">All policies</button><button class="btn" data-a="polx">Close</button></div>')}
 function authModal(mode){
   modal(`<h3>${mode==='login'?'Login':'Create account'}</h3><form data-f="${mode}">
   ${mode==='register'?'<label>Full name</label><input name="name" required><div class="mut" style="margin-top:10px">Sign up with</div><div class="chips" style="padding:4px 0"><span class="chip on" data-a="rgmode" data-id="email">✉️ Email</span><span class="chip" data-a="rgmode" data-id="phone">📱 Phone number</span></div><input type="hidden" name="via" value="email"><div id="rg-email"><label>Email</label><input name="email" type="email" autocapitalize="none" required></div><div id="rg-phone" hidden><label>Phone number</label><input name="phone" type="tel" inputmode="tel" placeholder="080…"></div>':'<label>Email or phone number</label><input name="email" type="text" autocapitalize="none" autocomplete="username" required>'}
@@ -1904,7 +1911,7 @@ function seoTab(){
   <label>About us (Google reads this on your About page)</label><textarea name="aboutText" rows="7" placeholder="Who you are, what you sell, brands you stock, how long you have traded, where you are, delivery coverage, warranty, why customers trust you. Leave a blank line between paragraphs.">${esc(s.aboutText||'')}</textarea>
   <div class="row end"><button class="btn">Save Google settings</button></div></form>
   <div class="sec"><h3>Product pages (${act.length})</h3>${act.length?act.map(p=>{const is=seoIssues(p);return `<div class="pcard"><img class="thumb" loading="lazy" src="${img(p)}"><div style="flex:1;min-width:0"><b>${esc(p.name)}</b>
-  <div class="mut" style="word-break:break-all">/p/${esc(p.id)}/${slug(p.name)}</div>
+  <div class="mut" style="word-break:break-all">/p/${esc(pSlug(p))}</div>
   <div style="margin:4px 0">${is.length?is.map(x=>`<span class="tag warn">${x}</span>`).join(' '):'<span class="tag ok">Page is complete</span>'}</div>
   <div class="row"><button class="btn sm" data-a="seoprev" data-id="${p.id}">Preview</button><button class="btn ghost sm" data-a="copylink" data-id="${p.id}">Copy link</button><a class="btn ghost sm" target="_blank" href="https://wa.me/?text=${encodeURIComponent(p.name+' '+fmt(fprice(p))+': '+pLink(p))}">Share</a><button class="btn ghost sm" data-a="pedit" data-id="${p.id}">Edit</button></div></div></div>`}).join(''):'<div class="empty">No active products yet.</div>'}
   ${DB.products.length>act.length?`<p class="mut" style="margin-top:8px">${DB.products.length-act.length} hidden product(s) have no page.</p>`:''}</div>
@@ -1931,7 +1938,7 @@ async function seoCheck(mode){
   const prods=mode==='all'?act:act.slice(0,1);
   if(!act.length)add(false,'Product page','Add a product first.');
   let bad=0;const q=[...prods];
-  const worker=async()=>{while(q.length){const p=q.shift(),x=await get('/p/'+p.id+'/'+slug(p.name)),m=x.ok?meta(x.t):null;
+  const worker=async()=>{while(q.length){const p=q.shift(),x=await get('/p/'+pSlug(p)),m=x.ok?meta(x.t):null;
     if(!(x.ok&&m.ld&&m.title)){bad++;if(mode!=='all')add(false,'Product page: '+esc(p.name),x.status===404?'Not found. Is the product saved to the cloud?':fixHint)}
     else if(mode!=='all')add(true,'Product page: '+esc(p.name),'Google title: '+esc(m.title)+'<br>Description: '+esc(m.desc))}};
   await Promise.all([worker(),worker(),worker()]);
@@ -2064,7 +2071,7 @@ const ACT={
   reg:()=>authModal('register'),log:()=>authModal('login'),
   logout:()=>{if(CLOUD){au.signOut();closeModal();S.view='home';return}DB.session.user=null;save();closeModal();S.view='home';renderStore()},
   cancelmine:id=>{const o=DB.orders.find(x=>x.id===id);if(o&&o.status==='Pending'&&confirm('Cancel this order?')){if(CLOUD){o.status='Cancelled';SNAP.orders=SNAP.orders||{};SNAP.orders[o.id]=JSON.stringify(o);track(fs.collection('orders').doc(id).update({status:'Cancelled'}),()=>{o.status='Pending';SNAP.orders[o.id]=JSON.stringify(o)})}else{setOrderStatus(o,'Cancelled');save()}renderStore()}},
-  tostore:()=>{location.hash='';},
+  tostore:()=>{try{history.pushState(null,'','/')}catch(e){location.hash=''}S.view='home';route()},
   admlogout:()=>{if(CLOUD){au.signOut();return}DB.session.admin=false;save();renderAdmin()},
   admmore:()=>modal(`<h3>Menu</h3>${NAVG.map(g=>`<div class="ng" style="color:var(--mut)">${g[0]}</div><div class="mgrid">${g[1].map(id=>`<button class="mbtn" data-a="tab" data-id="${id}"><span>${tabIco(id)}</span>${tabLbl(id)}</button>`).join('')}</div>`).join('')}`),
   tab:id=>{closeModal();A.tab=id;A.q='';renderAdmin();window.scrollTo(0,0);if(CLOUD&&id==='insights')pullStats().then(refreshAdmin);if(CLOUD&&['dashboard','orders','customers','payments','analytics'].includes(id)&&Date.now()-(window.__po||0)>60000){window.__po=Date.now();pullOrders().then(refreshAdmin).catch(cloudErr)}},
@@ -2297,8 +2304,9 @@ document.addEventListener('submit',async e=>{
     s.instMin=Math.min(90,Math.max(1,Number(f.instMin.value)||10));s.instMonths=Math.min(24,Math.max(1,Math.round(Number(f.instMonths.value)||3)));s.pickupAddr=f.pickupAddr.value.trim()||pickAddr();s.lateCb=f.lateCb.value===''?500:Math.max(0,Number(f.lateCb.value)||0);s.vat=Number(f.vat.value)||0;s.lowStock=Number(f.lowStock.value)||0;['card','transfer','autoApprove'].forEach(x=>s[x]=f[x].checked);save();toast('Settings saved')}
 });
 window.addEventListener('hashchange',route);
+window.addEventListener('popstate',()=>{const k=curPath();if(!PATHH[k]&&!location.hash)S.view='home';route()});
 setInterval(()=>{tick()},1000);
-setInterval(()=>{if(location.hash!=='#admin'&&S.view==='home'&&!S.cat&&!S.q&&$('#hero')&&!$('#modal').innerHTML&&!$('#drawer').innerHTML){S.banner++;const y=window.scrollY;renderStore();window.scrollTo(0,y)}},6000);
+setInterval(()=>{if(HV()!=='#admin'&&S.view==='home'&&!S.cat&&!S.q&&$('#hero')&&!$('#modal').innerHTML&&!$('#drawer').innerHTML){S.banner++;const y=window.scrollY;renderStore();window.scrollTo(0,y)}},6000);
 /* Google Analytics 4: set from Admin > SEO & Pages. GA_ID is only a fallback. */
 const GA_ID='';
 let GA_ON='';
