@@ -15,6 +15,7 @@
     { "source": "/:file", "destination": "/api/seo?t=file&id=:file" }
   ],
   "headers": [
+    { "source": "/(icon-192|icon-512).png", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] },
     { "source": "/(orders|track|balance|cashback|admin)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
     { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
   ]

@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="canonical" href="https://www.rocero.com.ng/">
+<link rel="preconnect" href="https://firestore.googleapis.com"><link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<script>(function(){try{if(location.pathname!=="/"||location.hash)return;var B="https://firestore.googleapis.com/v1/projects/electroap/databases/(default)/documents/";
+var PF=["name","cat","brand","price","discount","stock","sku","warranty","desc","specs","tags","instOn","instDeposit","instMonths","cbEarn","cbAmt","active","flash","featured","created","sold","imgv","archived","seoTitle","seoDesc"];
+function u(c,m){return B+c+"?pageSize=300"+(m?m.map(function(f){return"&mask.fieldPaths="+f}).join(""):"")}
+function g(x){return fetch(x).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
+window.__pre={p:g(u("products",PF)),c:g(u("categories")),b:g(u("banners")),r:g(u("reviews")),s:g(B+"settings/main")}}catch(e){}})();</script>
 <title>Rocero | Shop genuine products online in Nigeria</title>
 <meta name="description" content="Shop genuine products online in Nigeria: machines, gadgets, home items and more. Warranty, secure payment and nationwide delivery.">
 <meta name="theme-color" content="#ff6a00">
@@ -11,13 +17,13 @@
 <!-- Paste your Google Search Console and Bing verification meta tags here -->
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Store","name":"Rocero","description":"Genuine products from many categories delivered across Nigeria.","areaServed":"NG","priceRange":"₦₦"}</script>
 <style>
-:root{--bg:#fafaf7;--card:#fff;--ink:#141414;--mut:#6b7280;--acc:#ff6a00;--acc2:#e55d00;--ok:#16a34a;--bad:#dc2626;--warn:#d97706;--line:#e8e8e3;--nav:#141414;--green:#16a34a;--green2:#15803d}
+:root{--bg:#fafaf7;--card:#fff;--ink:#141414;--mut:#6b7280;--acc:#ff6a00;--acc2:#e55d00;--ok:#15803d;--bad:#dc2626;--warn:#d97706;--line:#e8e8e3;--nav:#141414;--green:#15803d;--green2:#166534}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:inherit;text-decoration:none}
-.btn{background:var(--acc);color:#fff;border:0;padding:9px 16px;border-radius:8px;cursor:pointer;font-weight:600}
-.btn:hover{background:var(--acc2)}.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn{background:#c04a00;color:#fff;border:0;padding:9px 16px;border-radius:8px;cursor:pointer;font-weight:600}
+.btn:hover{background:#a84100}.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .btn.dark{background:var(--nav)}.btn.green{background:var(--green)}.btn.green:hover{background:var(--green2)}.btn.red{background:var(--bad)}.btn.sm{padding:5px 10px;font-size:12px}.btn.full{width:100%}
 input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
 textarea{min-height:70px;resize:vertical}
@@ -305,11 +311,15 @@ async function verifyModal(send){const u=DB.users.find(x=>x.id===DB.session.user
 }
 const authMsg=e=>({'auth/invalid-credential':'Wrong email or password','auth/user-not-found':'No account with that email','auth/wrong-password':'Wrong email or password','auth/email-already-in-use':'Email already registered','auth/weak-password':'Password must be at least 6 characters','auth/too-many-requests':'Too many attempts. Try later'}[e.code]||e.message);
 function cloudErr(e){console.error(e);toast('Cloud: '+(e.code==='permission-denied'?'not allowed':e.message))}
+let READY=false;
+function loadOrdered(l){return Promise.all(l.map(u=>new Promise((r,j)=>{const x=document.createElement('script');x.src=u;x.async=false;x.onload=r;x.onerror=()=>j(new Error('Failed to load '+u));document.head.appendChild(x)})))}
+function fdec(v){if(!v)return null;if('stringValue' in v)return v.stringValue;if('integerValue' in v)return Number(v.integerValue);if('doubleValue' in v)return v.doubleValue;if('booleanValue' in v)return v.booleanValue;if('timestampValue' in v)return v.timestampValue;if(v.arrayValue)return(v.arrayValue.values||[]).map(fdec);if(v.mapValue){const o={},f=v.mapValue.fields||{};for(const k in f)o[k]=fdec(f[k]);return o}return null}
+const fdoc=d=>{const o={},f=d.fields||{};for(const k in f)o[k]=fdec(f[k]);o.id=d.name.split('/').pop();return o};
+async function earlyRender(){try{const P=window.__pre;if(!P||HV())return false;const[p,c,b,r,st]=await Promise.all([P.p,P.c,P.b,P.r,P.s]);if(!p||!c||!b||!r||p.nextPageToken)return false;const L=x=>(x.documents||[]).map(fdoc);DB.products=L(p);DB.categories=L(c);DB.banners=L(b);DB.reviews=L(r);if(st&&st.fields)Object.assign(DB.settings,fdoc(st));try{cleanBrand()}catch(e){}renderStore();return true}catch(e){return false}}
 function loadScript(u){return new Promise((r,j)=>{const x=document.createElement('script');x.src=u;x.onload=r;x.onerror=()=>j(new Error('Failed to load '+u));document.head.appendChild(x)})}
 async function cloudInit(){
   const b='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
-  await loadScript(b+'app-compat.js');
-  await Promise.all(['auth','firestore'].map(m=>loadScript(b+m+'-compat.js')));
+  await loadOrdered([b+'app-compat.js',b+'auth-compat.js',b+'firestore-compat.js']);
   firebase.initializeApp(FIREBASE_CONFIG);fs=firebase.firestore();au=firebase.auth();
 }
 const docs=q=>q.docs.map(d=>({...d.data(),id:d.id}));
@@ -456,7 +466,7 @@ function pill(){
 function track(p,undo){PEND++;pill();return p.then(()=>{PEND--;pill()},e=>{PEND--;if(undo)undo();SERR=e.code==='permission-denied'?'not allowed. Log in again as admin':(e.message||'error');cloudErr(e);pill()})}
 window.addEventListener('beforeunload',e=>{if(PEND){e.preventDefault();e.returnValue=''}});
 function cloudPush(){
-  if(!fs)return;
+  if(!fs||!READY)return;
   COLS.forEach(c=>{
     SNAP[c]=SNAP[c]||{};const cur={};(DB[c]||[]).forEach(x=>cur[x.id]=x);
     for(const id in cur){const j=JSON.stringify(cur[id]);if(SNAP[c][id]!==j){const prev=SNAP[c][id];SNAP[c][id]=j;track(fs.collection(c).doc(id).set(clean(cur[id])),()=>{if(prev===undefined)delete SNAP[c][id];else SNAP[c][id]=prev})}}
@@ -477,7 +487,7 @@ async function onAuth(u){
     if(prof){DB.users=[prof];SNAP.users=snapOf(DB.users)}
     try{await pullOrders()}catch(e){cloudErr(e)}
     try{await pullSav()}catch(e){}
-    liveStart();if(DB.session.admin){setTimeout(()=>paySync(),1500);vaultClean();if(!DB.settings.bnClean){DB.banners=DB.banners.filter(b=>!['b1','b2','b3'].includes(b.id));DB.settings.bnClean=true;save()}if(!DB.settings.vaultSince){DB.settings.vaultSince=new Date().toISOString();save()}if(!DB.settings.lateCb200){DB.settings.lateCb=200;DB.settings.lateCb200=true;save()}}
+    liveStart();if(DB.session.admin){setTimeout(()=>paySync(),1500);vaultClean();{let n=0;DB.products.forEach(p=>{if(p.image&&!p.imgv){p.imgv=Date.now()+(n++)}});if(n)save()}if(!DB.settings.bnClean){DB.banners=DB.banners.filter(b=>!['b1','b2','b3'].includes(b.id));DB.settings.bnClean=true;save()}if(!DB.settings.vaultSince){DB.settings.vaultSince=new Date().toISOString();save()}if(!DB.settings.lateCb200){DB.settings.lateCb=200;DB.settings.lateCb200=true;save()}}
   }
 }
 async function getStorage(){if(!st){await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js');st=firebase.storage()}return st}
@@ -485,8 +495,11 @@ async function uploadImage(dataUrl){const sg=await getStorage(),b=await (await f
 async function boot(){
   if(!CLOUD){route();return}
   try{
-    await cloudInit();
+    const sdk=cloudInit();
+    const early=await earlyRender();
+    await sdk;
     await Promise.all([...PUB.map(c=>pull(c).catch(()=>{DB[c]=[];SNAP[c]={}})),pullSettings().catch(()=>{})]);
+    READY=true;
     au.onAuthStateChanged(async u=>{await onAuth(u);route()});
   }catch(e){document.body.innerHTML='<div class="empty">Could not connect to Firebase: '+esc(e.message)+'</div>'}
 }
@@ -576,7 +589,7 @@ function route(){closeModal();closeDrawer();{const k=Object.keys(PATHH).find(x=>
 function header(){
   const u=DB.session.user?DB.users.find(x=>x.id===DB.session.user):null;
   return `<div class="hdr"><div class="wrap"><div class="top">
-  <div class="logo" data-a="home"><img src="${LOGO_O}" alt="${esc(DB.settings.name)}"></div>
+  <div class="logo" data-a="home"><img src="${LOGO_O}" width="360" height="73" alt="${esc(DB.settings.name)}"></div>
   <div class="search"><input id="q" placeholder="Search products..." value="${esc(S.q)}"><button class="btn" data-a="home">Search</button><div id="sug"></div></div>
   <button class="ico" data-a="account">👤 ${u?esc(u.name.split(' ')[0]):'Login'}</button>
   <button class="ico" data-a="hhome">🏠 Home</button>
@@ -587,10 +600,11 @@ function header(){
   ${isApp()?'':'<button class="ico" data-a="install">📲 Install app</button>'}
   </div></div></div>`;
 }
-function card(p){
-  const r=rate(p),inW=DB.wish.includes(p.id),out=false;
+const cimg=p=>(p.imgv&&(p.image===undefined||String(p.image).startsWith('data:')))?'/img/'+encodeURIComponent(p.id)+'?v='+p.imgv:img(p);
+function card(p,i){
+  const r=rate(p),inW=DB.wish.includes(p.id),out=false,top=typeof i==='number'&&i<2;
   return `<div class="card">${p.discount?`<span class="off">-${p.discount}%</span>`:''}<button class="heart" data-a="wish" data-id="${p.id}">${inW?'❤️':'♡'}</button>
-  <img src="${img(p)}" alt="" loading="lazy" decoding="async" data-a="view" data-id="${p.id}"><div class="b"><div class="nm" data-a="view" data-id="${p.id}">${esc(p.name)}</div>
+  <img src="${cimg(p)}" alt="${esc(p.name)}" width="400" height="400" ${top?'fetchpriority="high"':'loading="lazy"'} decoding="async" data-a="view" data-id="${p.id}"><div class="b"><div class="nm" data-a="view" data-id="${p.id}">${esc(p.name)}</div>
   <div class="stars">${r.n?stars(r.avg)+` <span class="mut">(${r.n})</span>`:'<span class="mut">No reviews</span>'}</div>
   <div class="price">${fmt(fprice(p))}${p.discount?`<span class="old">${fmt(p.price)}</span>`:''}</div>
   ${instOk(p)?'<div class="mut" style="color:var(--green)">💳 Installments available</div>':''}${p.cbEarn&&pCb(p)>0?`<div class="mut" style="color:var(--green)">🎁 ${fmt(pCb(p))} cashback</div>`:''}
@@ -699,11 +713,11 @@ function renderStore(){
   else if(S.view==='track'){main=trackView()}
   else if(S.view==='cashback'){main=cashbackView()}
   const s=DB.settings;
-  $('#app').innerHTML=header()+`<div class="wrap">${main}</div>
+  $('#app').innerHTML=header()+`<div class="wrap" role="main">${main}</div>
   <div class="foot"><div class="wrap"><div class="row sp"><div><b style="color:#fff">${esc(s.name)}</b><br>${esc(s.tagline)}<br>${esc(s.address)}</div>
   <div>📞 ${esc(s.phone)}<br>✉️ ${esc(s.email)}<br><a href="https://wa.me/${esc(s.whatsapp)}" target="_blank" style="color:#86efac">WhatsApp us</a></div>
   <div><a href="/policy/privacy" style="color:#cbd5e1">Privacy</a> · <a href="/policy/terms" style="color:#cbd5e1">Terms</a><br><a href="/policy/refund" style="color:#cbd5e1">Refunds</a> · <a href="/policy/delivery" style="color:#cbd5e1">Delivery</a><br><a href="#" data-a="pollist" style="color:#cbd5e1">All policies</a> · <a href="/admin" style="color:#94a3b8">Admin login</a></div></div></div></div>`;
-  if(S.view==='home'){renderGrid();const so=$('[data-i=sort]');if(so)so.value=S.sort;tick();const c=$('.cats');if(c){c.scrollLeft=CATX;const on=c.querySelector('.chip.on');if(on){const a=on.getBoundingClientRect(),b=c.getBoundingClientRect();c.scrollTo({left:c.scrollLeft+(a.left+a.width/2)-(b.left+b.width/2),behavior:'smooth'})}}}
+  if(S.view==='home'){renderGrid();const so=$('[data-i=sort]');if(so)so.value=S.sort;tick();const c=$('.cats');if(c){requestAnimationFrame(()=>{c.scrollLeft=CATX;const on=c.querySelector('.chip.on');if(on){const a=on.getBoundingClientRect(),b=c.getBoundingClientRect();c.scrollTo({left:c.scrollLeft+(a.left+a.width/2)-(b.left+b.width/2),behavior:'smooth'})}})}}
   urlSync();applySeo();initGA();
   if(S.view==='track')setTimeout(trkMaps,30);else trkStop();
 }
@@ -1291,7 +1305,7 @@ function trkStop(){clearInterval(MAPT)}
 /* ---- rider page (#rider/ORDERID/KEY) ---- */
 let RW=null,RWL=null,RLAST=0,RSENT=0;
 async function renderRider(id,k){
-  $('#app').innerHTML=`<div class="wrap" style="max-width:480px;padding:16px"><div class="logo" style="margin-bottom:12px"><img src="${LOGO_O}" alt="Rocero"> <span style="font-size:14px;font-weight:700">Rider</span></div><div id="rd" class="sec">Loading…</div></div>`;
+  $('#app').innerHTML=`<div class="wrap" style="max-width:480px;padding:16px"><div class="logo" style="margin-bottom:12px"><img src="${LOGO_O}" width="360" height="73" alt="Rocero"> <span style="font-size:14px;font-weight:700">Rider</span></div><div id="rd" class="sec">Loading…</div></div>`;
   let j;try{j=await (await fetch('/api/rider?o='+encodeURIComponent(id)+'&k='+encodeURIComponent(k),{cache:'no-store'})).json()}catch(e){j={ok:false,status:'error'}}
   const rd=$('#rd');if(!rd)return;
   if(!j.ok){rd.innerHTML='<h3>Link not valid</h3><p class="mut">'+({bad_link:'This link is wrong or was replaced. Ask the shop for a new one.',not_deliverable:'This order is not a delivery order or was cancelled.',not_configured:'The shop has not finished setting up.'}[j.status]||'Could not load. Check your connection.'+(j.status==='error'?' (Shop server error: '+(j.detail||'')+')':''))+'</p>';return}
@@ -1465,12 +1479,12 @@ function barChart(data,fmtv){
 const short=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?Math.round(n/1e3)+'k':Math.round(n);
 function renderAdmin(){
   if(!DB.session.admin){
-    $('#app').innerHTML=`<div class="login"><div class="logo" style="margin:0 auto 12px;width:fit-content"><img src="${LOGO_O}" alt="Rocero"><div style="text-align:center;font-size:12px;font-weight:700;margin-top:4px">ADMIN</div></div><form data-f="admlogin"><label>Email</label><input name="email" type="email" required><label>Password</label><input name="pass" type="password" required>
+    $('#app').innerHTML=`<div class="login"><div class="logo" style="margin:0 auto 12px;width:fit-content"><img src="${LOGO_O}" width="360" height="73" alt="Rocero"><div style="text-align:center;font-size:12px;font-weight:700;margin-top:4px">ADMIN</div></div><form data-f="admlogin"><label>Email</label><input name="email" type="email" required><label>Password</label><input name="pass" type="password" required>
     <button class="btn full" style="margin-top:12px">Login</button></form><p class="mut" style="text-align:center;margin-top:10px"><a href="#" data-a="tostore">← Back to store</a></p></div>`;return;
   }
   const _sd=document.querySelector('.side'),_sl=_sd?_sd.scrollTop:0;
   const warn=(SYNC.err||(PX.diag&&PX.diag.bad))&&A.tab!=='payments'?`<div class="note warn" data-a="tab" data-id="payments" style="cursor:pointer">⚠ Automatic payment confirmation needs attention. Tap here to fix it.</div>`:'';
-  $('#app').innerHTML=`<div class="adm"><div class="side"><div class="logo"><img src="${LOGO_W}" alt="Rocero"> <span style="font-size:11px;opacity:.7;letter-spacing:1px">ADMIN</span></div>${NAVG.map(g=>`<div class="ng">${g[0]}</div>${g[1].map(id=>`<a class="${A.tab===id?'on':''}" data-a="tab" data-id="${id}"><span class="ni">${tabIco(id)}</span>${tabLbl(id)}${admBadge(id)}</a>`).join('')}`).join('')}</div>
+  $('#app').innerHTML=`<div class="adm"><div class="side"><div class="logo"><img src="${LOGO_W}" width="360" height="73" alt="Rocero"> <span style="font-size:11px;opacity:.7;letter-spacing:1px">ADMIN</span></div>${NAVG.map(g=>`<div class="ng">${g[0]}</div>${g[1].map(id=>`<a class="${A.tab===id?'on':''}" data-a="tab" data-id="${id}"><span class="ni">${tabIco(id)}</span>${tabLbl(id)}${admBadge(id)}</a>`).join('')}`).join('')}</div>
   <div class="main"><div class="bar"><div class="row"><h2>${tabLbl(A.tab)}</h2><span class="live" title="Updates appear instantly"><i></i>Live</span></div><div class="row"><button class="btn ghost sm" data-a="tostore">View store</button><button class="btn dark sm" data-a="admlogout">Logout</button></div></div>${warn}<div id="adm">${adminTab()}</div></div>
   <div class="bnav">${NAVB.map(t=>`<a class="${A.tab===t[0]?'on':''}" data-a="tab" data-id="${t[0]}"><span>${t[1]}</span>${t[2]}${admBadge(t[0])}</a>`).join('')}<a class="${NAVB.some(t=>t[0]===A.tab)?'':'on'}" data-a="admmore"><span>☰</span>More</a></div></div>`;
   const _sn=document.querySelector('.side');if(_sn)_sn.scrollTop=_sl;
@@ -2186,6 +2200,7 @@ const el_q=()=>$('#q');
 function updateBadgesQuiet(){/* header badges refresh without closing drawer */const h=$('.hdr');if(h){const t=document.createElement('div');t.innerHTML=header();h.replaceWith(t.firstElementChild)}}
 document.addEventListener('click',e=>{
   const a=e.target.closest('[data-a]');if(!a)return;
+  if(CLOUD&&!READY&&!['setcat','home','hhome','dmore','polx','pollist','pol','polov'].includes(a.dataset.a)){e.preventDefault();toast('Loading… one moment');return}
   if(a.tagName==='A'&&a.getAttribute('href')==='#')e.preventDefault();
   const f=ACT[a.dataset.a];if(f)f(a.dataset.id,a,e);
 });
@@ -2280,6 +2295,7 @@ document.addEventListener('submit',async e=>{
   if(k==='product'){
     if(f.dataset.busy)return toast('Image still loading. Wait a moment, then tap Save.');
     const id=f.dataset.id,d={name:f.name.value,cat:f.cat.value,brand:f.brand.value,price:Number(f.price.value),discount:Number(f.discount.value)||0,stock:Number(f.stock.value)||0,sku:f.sku.value,warranty:f.warranty.value,desc:f.desc.value,specs:f.specs.value,instOn:f.instOn.checked,cbEarn:f.cbEarn.checked,cbAmt:f.cbAmt.value===''?'':Math.max(0,Number(f.cbAmt.value)||0),tags:f.tags.value,seoTitle:f.seoTitle.value.trim(),seoDesc:f.seoDesc.value.trim(),image:PIMGS[0]||'',images:PIMGS.slice(),videos:(f.videos.value||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3),active:f.active.checked,flash:f.flash.checked,featured:f.featured.checked};
+    {const o0=id?DB.products.find(x=>x.id===id):null;d.imgv=d.image?((o0&&o0.image===d.image&&o0.imgv)||Date.now()):0}
     const pid=id||('p'+uid());
     if(id)Object.assign(DB.products.find(p=>p.id===id),d);else DB.products.push({id:pid,created:new Date().toISOString(),sold:0,...d});
     const want=f.vlink?f.vlink.value:null;
