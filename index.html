@@ -53,7 +53,7 @@ label.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:13p
 .sbrow{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px}.sbrow .sbw{flex:1;min-width:0}.sbl2{font-weight:700;color:var(--green);white-space:nowrap}.sbr2{font-weight:700;white-space:nowrap}
 .dclamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.dmore{border:0;background:none;color:var(--acc);font-weight:700;padding:4px 0;cursor:pointer}
 .card{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;position:relative;display:flex;flex-direction:column}
-.card img{width:100%;aspect-ratio:1;object-fit:cover;cursor:pointer;background:#eee}
+.card img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;cursor:pointer;background:linear-gradient(110deg,#eee 30%,#f8f8f8 50%,#eee 70%) 0 0/300% 100%;animation:shm 1.3s linear infinite}.card img.ld{animation:none;background:#fff}@keyframes shm{from{background-position:100% 0}to{background-position:0 0}}
 .card .b{padding:8px 10px;display:flex;flex-direction:column;gap:3px;flex:1}
 .card .nm{font-size:13px;height:34px;overflow:hidden;cursor:pointer}
 .price{font-weight:800;font-size:15px}.old{color:var(--mut);text-decoration:line-through;font-size:12px;margin-left:5px;font-weight:400}
@@ -600,11 +600,12 @@ function header(){
   ${isApp()?'':'<button class="ico" data-a="install">📲 Install app</button>'}
   </div></div></div>`;
 }
-const cimg=p=>(p.imgv&&(p.image===undefined||String(p.image).startsWith('data:')))?'/img/'+encodeURIComponent(p.id)+'?v='+p.imgv:img(p);
+const BLANK='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+const cimg=p=>(p.image===undefined&&!p.imgv)?BLANK:(p.imgv&&(p.image===undefined||String(p.image).startsWith('data:')))?'/img/'+encodeURIComponent(p.id)+'?v='+p.imgv:img(p);
 function card(p,i){
   const r=rate(p),inW=DB.wish.includes(p.id),out=false,top=typeof i==='number'&&i<2;
   return `<div class="card">${p.discount?`<span class="off">-${p.discount}%</span>`:''}<button class="heart" data-a="wish" data-id="${p.id}">${inW?'❤️':'♡'}</button>
-  <img src="${cimg(p)}" alt="${esc(p.name)}" width="400" height="400" ${top?'fetchpriority="high"':'loading="lazy"'} decoding="async" data-a="view" data-id="${p.id}"><div class="b"><div class="nm" data-a="view" data-id="${p.id}">${esc(p.name)}</div>
+  <img src="${cimg(p)}" alt="${esc(p.name)}" width="400" height="400" ${top?'fetchpriority="high"':'loading="lazy"'} decoding="async" onload="if(this.naturalWidth>1)this.classList.add('ld')" data-a="view" data-id="${p.id}"><div class="b"><div class="nm" data-a="view" data-id="${p.id}">${esc(p.name)}</div>
   <div class="stars">${r.n?stars(r.avg)+` <span class="mut">(${r.n})</span>`:'<span class="mut">No reviews</span>'}</div>
   <div class="price">${fmt(fprice(p))}${p.discount?`<span class="old">${fmt(p.price)}</span>`:''}</div>
   ${instOk(p)?'<div class="mut" style="color:var(--green)">💳 Installments available</div>':''}${p.cbEarn&&pCb(p)>0?`<div class="mut" style="color:var(--green)">🎁 ${fmt(pCb(p))} cashback</div>`:''}
