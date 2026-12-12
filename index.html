@@ -1884,7 +1884,7 @@ function seoMeta(p){const s=DB.settings.name||'Rocero',pr=Math.round(fprice(p));
   return{title:(p.seoTitle||`${p.name} price in Nigeria | ${s}`).slice(0,70),desc:(p.seoDesc||`${p.name} for ${fmt(pr)} in Nigeria. ${(p.desc||'').slice(0,110)} Warranty: ${p.warranty||'N/A'}. Delivery nationwide.`).slice(0,158)}}
 function seoIssues(p){const l=[];if(!p.image)l.push('Add a photo');if((p.desc||'').trim().length<60)l.push('Longer description (60+ letters)');if(!(p.specs||'').trim())l.push('Add specifications');if(!(p.tags||'').trim())l.push('Add search keywords');return l}
 function copyText(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Link copied')).catch(()=>prompt('Copy this link:',t))}
-const catLink=c=>location.origin+'/c/'+c.id+'/'+slug(c.name),cityLink=c=>location.origin+'/city/'+slug(c);
+const cSlug=c=>{const b=slug(c.name)||'category',n=DB.categories.filter(x=>(slug(x.name)||'category')===b).length;return n>1?b+'-'+String(c.id).slice(-4):b},catLink=c=>location.origin+'/c/'+cSlug(c),cityLink=c=>location.origin+'/city/'+slug(c);
 function seoTab(){
   const s=DB.settings,act=DB.products.filter(p=>p.active),gh=/github\.io$/.test(location.host);
   const done=(ok,t,fix)=>`<div style="padding:4px 0">${ok?'<span class="tag ok">Done</span>':'<span class="tag warn">To do</span>'} ${t}${ok?'':` <span class="mut">${fix}</span>`}</div>`;
@@ -1944,7 +1944,7 @@ async function seoCheck(mode){
   await Promise.all([worker(),worker(),worker()]);
   if(mode==='all'&&act.length)add(bad===0,'All product pages',bad===0?act.length+' of '+act.length+' pages work':bad+' of '+act.length+' pages failed. They may not be saved to the cloud yet.');
   const c1=DB.categories.find(c=>act.some(p=>p.cat===c.id));
-  if(c1){const x=await get('/c/'+c1.id+'/'+slug(c1.name));add(x.ok&&x.t.includes('<h1>'),'Category page: '+esc(c1.name),x.ok?'':fixHint)}
+  if(c1){const x=await get('/c/'+cSlug(c1));add(x.ok&&x.t.includes('<h1>'),'Category page: '+esc(c1.name),x.ok?'':fixHint)}
   r=await get('/city/lagos');add(r.ok&&r.t.includes('<h1>'),'City pages',r.ok?'':fixHint);
   r=await get('/info/privacy');add(r.ok&&r.t.includes('<h1>'),'Policy pages',r.ok?'':fixHint);
   if(DB.settings.gscFile){r=await get('/'+DB.settings.gscFile);add(r.ok&&r.t.includes('google-site-verification'),'Search Console file',r.ok?'Ready. Go to Search Console and tap Verify.':'Not found yet. Tap Save under Google settings, wait a minute, check again.')}
@@ -2304,6 +2304,7 @@ document.addEventListener('submit',async e=>{
     s.instMin=Math.min(90,Math.max(1,Number(f.instMin.value)||10));s.instMonths=Math.min(24,Math.max(1,Math.round(Number(f.instMonths.value)||3)));s.pickupAddr=f.pickupAddr.value.trim()||pickAddr();s.lateCb=f.lateCb.value===''?500:Math.max(0,Number(f.lateCb.value)||0);s.vat=Number(f.vat.value)||0;s.lowStock=Number(f.lowStock.value)||0;['card','transfer','autoApprove'].forEach(x=>s[x]=f[x].checked);save();toast('Settings saved')}
 });
 window.addEventListener('hashchange',route);
+setTimeout(()=>{try{const u=new URL(location.href);let ch=false;[...u.searchParams.keys()].forEach(k=>{if(/^(utm_|fbclid$|gclid$|gbraid$|wbraid$|msclkid$|igshid$|mc_|_ga$)/i.test(k)){u.searchParams.delete(k);ch=true}});if(ch)history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}},4000);
 window.addEventListener('popstate',()=>{const k=curPath();if(!PATHH[k]&&!location.hash)S.view='home';route()});
 setInterval(()=>{tick()},1000);
 setInterval(()=>{if(HV()!=='#admin'&&S.view==='home'&&!S.cat&&!S.q&&$('#hero')&&!$('#modal').innerHTML&&!$('#drawer').innerHTML){S.banner++;const y=window.scrollY;renderStore();window.scrollTo(0,y)}},6000);
