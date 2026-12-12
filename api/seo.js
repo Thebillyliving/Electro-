@@ -43,7 +43,17 @@ async function settings() {
 
 const origin = req => `https://${req.headers['x-forwarded-host'] || req.headers.host}`;
 const imgUrl = (p, o) => !p.image ? o + '/icon-512.png' : p.image.startsWith('data:') ? `${o}/img/${p.id}` : p.image;
-const pUrl = (p, o) => `${o}/p/${p.id}/${slugify(p.name)}`;
+// Product links use the product name only (no id). Names that repeat get the last 4 characters of the id.
+let SLUGS = {};
+function slugMap(all) {
+  const base = {}, cnt = {}, m = {};
+  all.forEach(p => { const b = slugify(p.name) || 'product'; base[p.id] = b; cnt[b] = (cnt[b] || 0) + 1; });
+  all.forEach(p => { const b = base[p.id]; m[p.id] = cnt[b] > 1 ? b + '-' + String(p.id).slice(-4) : b; });
+  return m;
+}
+const pUrl = (p, o) => `${o}/p/${SLUGS[p.id] || slugify(p.name) || p.id}`;
+const POLS = require('./policies.js');
+const OLD_INFO = { privacy: 'privacy', terms: 'terms', returns: 'return', delivery: 'delivery' };
 
 const CSS = `:root{--acc:#ff6a00;--green:#16a34a}*{box-sizing:border-box;margin:0;padding:0}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#fafaf7;color:#141414;line-height:1.5}a{color:inherit}.top{background:#141414;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}.top b{font-size:20px}.top b span{color:var(--acc)}.top a{text-decoration:none}.wrap{max-width:900px;margin:0 auto;padding:16px}h1{font-size:24px;margin:8px 0}h2{font-size:18px;margin:18px 0 8px}.mut{color:#6b7280;font-size:13px}.price{font-size:26px;font-weight:700;color:var(--acc);margin:8px 0}.old{color:#9ca3af;text-decoration:line-through;font-size:15px;margin-left:8px;font-weight:400}.btn{display:inline-block;background:var(--acc);color:#fff;padding:12px 20px;border-radius:10px;font-weight:600;text-decoration:none;margin:6px 6px 6px 0}.btn.g{background:var(--green)}.btn.d{background:#141414}.pd{display:grid;grid-template-columns:1fr 1fr;gap:20px}.pd img{width:100%;border-radius:12px;background:#fff}@media(max-width:640px){.pd{grid-template-columns:1fr}}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.card{background:#fff;border:1px solid #e8e8e3;border-radius:12px;padding:10px;text-decoration:none;display:block}.card img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}.card .n{font-size:13px;margin:6px 0 2px}.card .p{color:var(--acc);font-weight:700}table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #e8e8e3}.foot{background:#141414;color:#cbd5e1;padding:20px 16px;margin-top:30px;font-size:13px;text-align:center}.foot a{color:#86efac;margin:0 6px}.crumb{font-size:13px;color:#6b7280}`;
 
@@ -59,10 +69,10 @@ function shell(o, s, { title, desc, canonical, image, body, ld, noindex }) {
 ${ga}
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}
 <style>${CSS}</style></head><body>
-<div class="top"><a href="/"><b>ELEC<span>TRO</span></b></a><a href="/">Shop all</a></div>
+<div class="top"><a href="/"><b>ROCE<span>RO</span></b></a><a href="/">Shop all</a></div>
 <div class="wrap">${body}</div>
 <div class="foot"><div>${esc(name)} · ${esc(s.address || 'Nigeria')} · ${esc(s.phone || '')}</div>
-<div style="margin-top:8px"><a href="/info/privacy">Privacy</a><a href="/info/terms">Terms</a><a href="/info/returns">Returns</a><a href="/info/delivery">Delivery</a><a href="/info/about">About</a></div></div>
+<div style="margin-top:8px"><a href="/policy/privacy">Privacy</a><a href="/policy/terms">Terms</a><a href="/policy/refund">Refunds</a><a href="/policy/delivery">Delivery</a><a href="/info/about">About</a></div></div>
 </body></html>`;
 }
 
@@ -100,12 +110,12 @@ function productPage(o, s, p, cats, prods, reviews) {
 ${rs ? `<div class="mut">★ ${rs.avg.toFixed(1)} (${rs.n} reviews)</div>` : ''}
 <div class="price">${money(price)}${p.discount ? `<span class="old">${money(p.price)}</span>` : ''}</div>
 <p>In stock · Warranty: ${esc(p.warranty || 'N/A')}</p>
-<p>🚚 Delivery within 24 hours in Lagos. Free store pickup in Bariga, Lagos.</p>
+<p>🚚 Delivery within 24 hours in Lagos and 72 hours in other states. Free store pickup in Bariga, Lagos.</p>
 ${p.instOn ? `<p>💳 Installments available: ${esc(p.instDeposit || 50)}% deposit, the rest in ${esc(p.instMonths || 3)} monthly payments.</p>` : ''}
 <a class="btn" href="/#p=${esc(p.id)}">Buy now</a><a class="btn g" href="${wa}">WhatsApp us</a></div></div>
 <h2>Description</h2><p>${esc(p.desc || '')}</p>
 ${specs.length ? `<h2>Specifications</h2><table>${specs.map(x => `<tr><td><b>${esc(x[0])}</b></td><td>${esc(x[1])}</td></tr>`).join('')}</table>` : ''}
-<h2>Delivery and payment</h2><p>Pay securely online, then add your delivery address. Delivery to all Nigerian states, fee shown at checkout. <a href="/info/delivery">Delivery info</a> · <a href="/info/returns">Returns</a></p>
+<h2>Delivery and payment</h2><p>Pay securely online, then add your delivery address. Delivery to all Nigerian states, fee shown at checkout. <a href="/policy/delivery">Delivery policy</a> · <a href="/policy/return">Returns</a></p>
 ${rs ? `<h2>Customer reviews</h2>${rs.list.slice(0, 5).map(r => `<p><b>${esc(r.name)}</b> ★${esc(r.rating)}<br>${esc(r.text)}</p>`).join('')}` : ''}
 ${rel.length ? `<h2>Related products</h2><div class="grid">${rel.map(x => card(x, o)).join('')}</div>` : ''}`;
   return shell(o, s, { title: (p.seoTitle || `${p.name} price in Nigeria | ${s.name || 'Rocero'}`).slice(0, 70), desc, canonical: url, image: imgUrl(p, o), body, ld });
@@ -145,6 +155,27 @@ function infoPage(o, s, id) {
   return shell(o, s, { title: `${x[0]} | ${n}`, desc: id === 'about' && s.aboutText ? String(s.aboutText).replace(/\s+/g, ' ').slice(0, 155) : `${x[0]} for ${n}, an online store in Nigeria.`, canonical: `${o}/info/${id}`, body: `<h1>${esc(x[0])}</h1>${x[1]}`, ld });
 }
 
+function polBody(t) {
+  const L = t.split('\n'), out = []; let ul = false;
+  const e = x => esc(x).replace(/([\w.+-]+@[\w-]+\.[\w.]+)/g, '<a href="mailto:$1">$1</a>');
+  const cl = () => { if (ul) { out.push('</ul>'); ul = false; } };
+  for (let i = 3; i < L.length; i++) {
+    const x = L[i].trim(); if (!x) { cl(); continue; }
+    if (x[0] === '·') { if (!ul) { out.push('<ul>'); ul = true; } out.push('<li>' + e(x.slice(1).trim()) + '</li>'); continue; }
+    cl();
+    if (/^\d+\.\s/.test(x) && !(L[i - 1] || '').trim() && !(L[i + 1] || '').trim() && x.length < 70 && !/[.;:]$/.test(x)) { out.push('<h2>' + e(x) + '</h2>'); continue; }
+    if (/^\d+\.\d+\s/.test(x) && x.length < 60) { out.push('<h3>' + e(x) + '</h3>'); continue; }
+    out.push('<p>' + e(x) + '</p>');
+  }
+  cl(); return out.join('\n');
+}
+function policyPage(o, s, id) {
+  const p = POLS.find(x => x.id === id); if (!p) return null;
+  const n = s.name || 'Rocero', up = (p.b.split('\n')[2] || '').trim();
+  const others = POLS.filter(x => x.id !== id).map(x => `<a href="/policy/${x.id}">${esc(x.t)}</a>`).join(' · ');
+  const body = `<h1>${esc(p.t)}</h1><div class="mut">${esc(up)}</div>${polBody(p.b)}<h2>Other policies</h2><p>${others}</p>`;
+  return shell(o, s, { title: `${p.t} | ${n}`, desc: `${p.t} for ${n}, an online store in Nigeria.`, canonical: `${o}/policy/${id}`, body });
+}
 function feed(o, s, cats, prods) {
   const cdata = x => String(x == null ? '' : x).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
   const items = prods.filter(p => Number(p.price) > 0).map(p => {
@@ -155,7 +186,7 @@ function feed(o, s, cats, prods) {
 }
 
 function sitemap(o, cats, prods) {
-  const u = [[o + '/', 1.0]].concat(cats.map(c => [`${o}/c/${c.id}/${slugify(c.name)}`, 0.8]), CITIES.map(c => [`${o}/city/${slugify(c)}`, 0.6]), prods.map(p => [pUrl(p, o), 0.9]), ['privacy', 'terms', 'returns', 'delivery', 'about'].map(i => [`${o}/info/${i}`, 0.3]));
+  const u = [[o + '/', 1.0]].concat(cats.map(c => [`${o}/c/${c.id}/${slugify(c.name)}`, 0.8]), CITIES.map(c => [`${o}/city/${slugify(c)}`, 0.6]), prods.map(p => [pUrl(p, o), 0.9]), POLS.map(x => [`${o}/policy/${x.id}`, 0.3]).concat([[`${o}/info/about`, 0.3]]));
   return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${u.map(([l, pr]) => `<url><loc>${esc(l)}</loc><priority>${pr}</priority></url>`).join('')}</urlset>`;
 }
 
@@ -163,7 +194,7 @@ module.exports = async (req, res) => {
   const q = req.query || {}, t = q.t, id = q.id, o = origin(req);
   const html = (code, b, cache = 's-maxage=300, stale-while-revalidate=3600') => { res.statusCode = code; res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', cache); res.end(b); };
   try {
-    if (t === 'robots') { res.setHeader('Content-Type', 'text/plain'); res.setHeader('Cache-Control', 's-maxage=3600'); return res.end(`User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${o}/sitemap.xml\n`); }
+    if (t === 'robots') { res.setHeader('Content-Type', 'text/plain'); res.setHeader('Cache-Control', 's-maxage=3600'); return res.end(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /orders\nDisallow: /track\nDisallow: /balance\nDisallow: /cashback\n\nSitemap: ${o}/sitemap.xml\n`); }
     if (t === 'img') {
       const r = await fetch(`${BASE}/products/${encodeURIComponent(id)}`); if (!r.ok) { res.statusCode = 404; return res.end(); }
       const p = decDoc(await r.json()), m = /^data:([^;]+);base64,(.*)$/.exec(p.image || '');
@@ -179,13 +210,19 @@ module.exports = async (req, res) => {
       res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', 's-maxage=60');
       return res.end('google-site-verification: ' + f);
     }
+    if (t === 'policy') { const s = await settings(); const h = policyPage(o, s, id); return h ? html(200, h, 's-maxage=3600') : html(404, shell(o, s, { title: 'Not found', desc: 'Not found', canonical: o, body: '<h1>Page not found</h1><a class="btn" href="/">Shop</a>', noindex: true }), 'no-store'); }
+    if (t === 'info' && OLD_INFO[id]) { res.statusCode = 301; res.setHeader('Location', `${o}/policy/${OLD_INFO[id]}`); res.setHeader('Cache-Control', 's-maxage=3600'); return res.end(); }
     if (t === 'info') { const s = await settings(); const h = infoPage(o, s, id); return h ? html(200, h, 's-maxage=3600') : html(404, shell(o, s, { title: 'Not found', desc: 'Not found', canonical: o, body: '<h1>Page not found</h1><a class="btn" href="/">Shop</a>', noindex: true }), 'no-store'); }
     const [s, cats, prodsAll] = await Promise.all([settings(), list('categories'), list('products')]);
+    SLUGS = slugMap(prodsAll);
     const prods = prodsAll.filter(p => p.active !== false);
     if (t === 'feed') { const s = await settings(); res.setHeader('Content-Type', 'application/xml; charset=utf-8'); res.setHeader('Cache-Control', 's-maxage=1800'); return res.end(feed(o, s, cats, prods)); }
     if (t === 'sitemap') { res.setHeader('Content-Type', 'application/xml'); res.setHeader('Cache-Control', 's-maxage=1800'); return res.end(sitemap(o, cats, prods)); }
     if (t === 'p') {
-      const p = prodsAll.find(x => x.id === id);
+      let p = prodsAll.find(x => x.id === id);
+      const viaId = !!p;
+      if (!p) { const sid = Object.keys(SLUGS).find(k => SLUGS[k] === id); p = sid && prodsAll.find(x => x.id === sid); }
+      if (p && p.active !== false && viaId) { res.statusCode = 301; res.setHeader('Location', pUrl(p, o)); res.setHeader('Cache-Control', 's-maxage=3600'); return res.end(); }
       if (!p || p.active === false) return html(404, shell(o, s, { title: 'Product not found', desc: 'Not found', canonical: o, body: '<h1>Product no longer available</h1><a class="btn" href="/">Browse products</a>', noindex: true }), 'no-store');
       const reviews = await list('reviews').catch(() => []);
       return html(200, productPage(o, s, p, cats, prods, reviews));
