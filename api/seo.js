@@ -52,6 +52,9 @@ function slugMap(all) {
   return m;
 }
 const pUrl = (p, o) => `${o}/p/${SLUGS[p.id] || slugify(p.name) || p.id}`;
+let CSLUGS = {};
+const cSlugOf = c => CSLUGS[c.id] || slugify(c.name) || c.id;
+const cUrl = (c, o) => `${o}/c/${cSlugOf(c)}`;
 const POLS = require('./policies.js');
 const OLD_INFO = { privacy: 'privacy', terms: 'terms', returns: 'return', delivery: 'delivery' };
 
@@ -98,13 +101,13 @@ function productPage(o, s, p, cats, prods, reviews) {
   }, {
     '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: o + '/' },
-      { '@type': 'ListItem', position: 2, name: c.name, item: `${o}/c/${c.id}/${slugify(c.name)}` },
+      { '@type': 'ListItem', position: 2, name: c.name, item: cUrl(c, o) },
       { '@type': 'ListItem', position: 3, name: p.name, item: url }]
   }];
   const specs = (p.specs || '').split('\n').filter(Boolean).map(l => { const i = l.indexOf(':'); return i < 0 ? [l, ''] : [l.slice(0, i), l.slice(i + 1)]; });
   const rel = prods.filter(x => x.cat === p.cat && x.id !== p.id).slice(0, 4);
   const wa = `https://wa.me/${esc(s.whatsapp || '')}?text=${encodeURIComponent('Hi, I am interested in: ' + p.name + ' ' + url)}`;
-  const body = `<div class="crumb"><a href="/">Home</a> › <a href="/c/${c.id}/${slugify(c.name)}">${esc(c.name)}</a> › ${esc(p.name)}</div>
+  const body = `<div class="crumb"><a href="/">Home</a> › <a href="/c/${cSlugOf(c)}">${esc(c.name)}</a> › ${esc(p.name)}</div>
 <div class="pd"><div><img src="${esc(imgUrl(p, o))}" alt="${esc(p.name)}"></div><div>
 <h1>${esc(p.name)}</h1><div class="mut">${esc(p.brand || '')} · SKU ${esc(p.sku || '')}</div>
 ${rs ? `<div class="mut">★ ${rs.avg.toFixed(1)} (${rs.n} reviews)</div>` : ''}
@@ -124,7 +127,7 @@ ${rel.length ? `<h2>Related products</h2><div class="grid">${rel.map(x => card(x
 function categoryPage(o, s, c, prods, city) {
   const list = prods.filter(p => p.cat === c.id);
   const where = city ? ` in ${city}` : ' in Nigeria';
-  const url = city ? `${o}/city/${slugify(city)}` : `${o}/c/${c.id}/${slugify(c.name)}`;
+  const url = city ? `${o}/city/${slugify(city)}` : cUrl(c, o);
   const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: c.name + where, url, mainEntity: { '@type': 'ItemList', itemListElement: list.slice(0, 30).map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: pUrl(p, o), name: p.name })) } };
   const body = `<h1>Buy ${esc(c.name)}${where}</h1><p class="mut">${list.length} products · genuine, warrantied, delivered nationwide</p>
 <div class="grid" style="margin-top:12px">${list.map(p => card(p, o)).join('') || '<p>No products yet.</p>'}</div>`;
@@ -186,7 +189,7 @@ function feed(o, s, cats, prods) {
 }
 
 function sitemap(o, cats, prods) {
-  const u = [[o + '/', 1.0]].concat(cats.map(c => [`${o}/c/${c.id}/${slugify(c.name)}`, 0.8]), CITIES.map(c => [`${o}/city/${slugify(c)}`, 0.6]), prods.map(p => [pUrl(p, o), 0.9]), POLS.map(x => [`${o}/policy/${x.id}`, 0.3]).concat([[`${o}/info/about`, 0.3]]));
+  const u = [[o + '/', 1.0]].concat(cats.map(c => [cUrl(c, o), 0.8]), CITIES.map(c => [`${o}/city/${slugify(c)}`, 0.6]), prods.map(p => [pUrl(p, o), 0.9]), POLS.map(x => [`${o}/policy/${x.id}`, 0.3]).concat([[`${o}/info/about`, 0.3]]));
   return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${u.map(([l, pr]) => `<url><loc>${esc(l)}</loc><priority>${pr}</priority></url>`).join('')}</urlset>`;
 }
 
@@ -214,7 +217,7 @@ module.exports = async (req, res) => {
     if (t === 'info' && OLD_INFO[id]) { res.statusCode = 301; res.setHeader('Location', `${o}/policy/${OLD_INFO[id]}`); res.setHeader('Cache-Control', 's-maxage=3600'); return res.end(); }
     if (t === 'info') { const s = await settings(); const h = infoPage(o, s, id); return h ? html(200, h, 's-maxage=3600') : html(404, shell(o, s, { title: 'Not found', desc: 'Not found', canonical: o, body: '<h1>Page not found</h1><a class="btn" href="/">Shop</a>', noindex: true }), 'no-store'); }
     const [s, cats, prodsAll] = await Promise.all([settings(), list('categories'), list('products')]);
-    SLUGS = slugMap(prodsAll);
+    SLUGS = slugMap(prodsAll); CSLUGS = slugMap(cats);
     const prods = prodsAll.filter(p => p.active !== false);
     if (t === 'feed') { const s = await settings(); res.setHeader('Content-Type', 'application/xml; charset=utf-8'); res.setHeader('Cache-Control', 's-maxage=1800'); return res.end(feed(o, s, cats, prods)); }
     if (t === 'sitemap') { res.setHeader('Content-Type', 'application/xml'); res.setHeader('Cache-Control', 's-maxage=1800'); return res.end(sitemap(o, cats, prods)); }
@@ -228,7 +231,9 @@ module.exports = async (req, res) => {
       return html(200, productPage(o, s, p, cats, prods, reviews));
     }
     if (t === 'c') {
-      const c = cats.find(x => x.id === id);
+      let c = cats.find(x => x.id === id);
+      if (c) { res.statusCode = 301; res.setHeader('Location', cUrl(c, o)); res.setHeader('Cache-Control', 's-maxage=3600'); return res.end(); }
+      { const cid = Object.keys(CSLUGS).find(k => CSLUGS[k] === id); c = cid && cats.find(x => x.id === cid); }
       if (!c) return html(404, shell(o, s, { title: 'Not found', desc: 'Not found', canonical: o, body: '<h1>Category not found</h1><a class="btn" href="/">Shop</a>', noindex: true }), 'no-store');
       return html(200, categoryPage(o, s, c, prods));
     }
