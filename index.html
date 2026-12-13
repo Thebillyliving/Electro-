@@ -55,7 +55,7 @@ label.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:13p
 .card{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;position:relative;display:flex;flex-direction:column}
 .card img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;cursor:pointer;background:linear-gradient(110deg,#eee 30%,#f8f8f8 50%,#eee 70%) 0 0/300% 100%;animation:shm 1.3s linear infinite}.card img.ld{animation:none;background:#fff}@keyframes shm{from{background-position:100% 0}to{background-position:0 0}}
 .card .b{padding:8px 10px;display:flex;flex-direction:column;gap:3px;flex:1}
-.card .nm{font-size:13px;height:34px;overflow:hidden;cursor:pointer}
+.card .nm{font-size:13px;height:34px;overflow:hidden;cursor:pointer}a.pl{color:inherit;text-decoration:none}.card a.nm{display:block}a.chip.on{color:#fff}
 .price{font-weight:800;font-size:15px}.old{color:var(--mut);text-decoration:line-through;font-size:12px;margin-left:5px;font-weight:400}
 .off{position:absolute;top:8px;left:8px;background:var(--acc);color:#fff;font-size:11px;padding:2px 7px;border-radius:6px;font-weight:700}
 .heart{position:absolute;top:6px;right:6px;background:#fff;border:0;border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:15px}
@@ -605,7 +605,7 @@ const cimg=p=>(p.image===undefined&&!p.imgv)?BLANK:(p.imgv&&(p.image===undefined
 function card(p,i){
   const r=rate(p),inW=DB.wish.includes(p.id),out=false,top=typeof i==='number'&&i<2;
   return `<div class="card">${p.discount?`<span class="off">-${p.discount}%</span>`:''}<button class="heart" data-a="wish" data-id="${p.id}">${inW?'❤️':'♡'}</button>
-  <img src="${cimg(p)}" alt="${esc(p.name)}" width="400" height="400" ${top?'fetchpriority="high"':'loading="lazy"'} decoding="async" onload="if(this.naturalWidth>1)this.classList.add('ld')" data-a="view" data-id="${p.id}"><div class="b"><div class="nm" data-a="view" data-id="${p.id}">${esc(p.name)}</div>
+  <img src="${cimg(p)}" alt="${esc(p.name)}" width="400" height="400" ${top?'fetchpriority="high"':'loading="lazy"'} decoding="async" onload="if(this.naturalWidth>1)this.classList.add('ld')" data-a="view" data-id="${p.id}"><div class="b"><a class="nm pl" href="/p/${pSlug(p)}" data-a="view" data-id="${p.id}">${esc(p.name)}</a>
   <div class="stars">${r.n?stars(r.avg)+` <span class="mut">(${r.n})</span>`:'<span class="mut">No reviews</span>'}</div>
   <div class="price">${fmt(fprice(p))}${p.discount?`<span class="old">${fmt(p.price)}</span>`:''}</div>
   ${instOk(p)?'<div class="mut" style="color:var(--green)">💳 Installments available</div>':''}${p.cbEarn&&pCb(p)>0?`<div class="mut" style="color:var(--green)">🎁 ${fmt(pCb(p))} cashback</div>`:''}
@@ -685,8 +685,8 @@ function renderStore(){
     const feat=DB.products.filter(p=>p.active&&p.featured);
     const brands=[...new Set(DB.products.filter(p=>p.active).map(p=>p.brand))].sort();
     main=`<div class="cats">
-      <span class="chip ${S.cat===''?'on':''}" data-a="setcat" data-id="">All</span>
-      ${catsOrd().map(c=>`<span class="chip ${S.cat===c.id?'on':''}" data-a="setcat" data-id="${c.id}">${c.icon} ${esc(c.name)}</span>`).join('')}</div>
+      <a class="chip pl ${S.cat===''?'on':''}" href="/" data-a="setcat" data-id="">All</a>
+      ${catsOrd().map(c=>`<a class="chip pl ${S.cat===c.id?'on':''}" href="/c/${cSlug(c)}" data-a="setcat" data-id="${c.id}">${c.icon} ${esc(c.name)}</a>`).join('')}</div>
       ${b&&!S.cat&&!S.q?`<div class="hero" id="hero" style="background:${b.img?`linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.42)),url('${b.img}') center/cover`:`linear-gradient(135deg,${b.color},#141414)`}"><div>${b.title?`<h2>${esc(b.title)}</h2>`:''}${b.sub?`<p>${esc(b.sub)}</p>`:''}${(b.btn!==undefined?b.btn:(b.cat?'Shop now':''))?`<button class="btn ghost" data-a="setcat" data-id="${b.cat||''}">${esc(b.btn!==undefined?b.btn:'Shop now')}</button>`:''}</div>${b.icon&&!b.img?`<div class="big">${b.icon}</div>`:''}</div>`:''}
       ${flash.length&&!S.cat&&!S.q?`<div class="sec"><h3><span>⚡ Flash Deals</span><span class="timer" id="timer">--:--:--</span></h3><div class="grid">${flash.slice(0,6).map(card).join('')}</div></div>`:''}
       ${feat.length&&!S.cat&&!S.q?`<div class="sec"><h3>⭐ Featured</h3><div class="grid">${feat.slice(0,6).map(card).join('')}</div></div>`:''}
@@ -1961,7 +1961,7 @@ async function seoCheck(mode){
   const c1=DB.categories.find(c=>act.some(p=>p.cat===c.id));
   if(c1){const x=await get('/c/'+cSlug(c1));add(x.ok&&x.t.includes('<h1>'),'Category page: '+esc(c1.name),x.ok?'':fixHint)}
   r=await get('/city/lagos');add(r.ok&&r.t.includes('<h1>'),'City pages',r.ok?'':fixHint);
-  r=await get('/info/privacy');add(r.ok&&r.t.includes('<h1>'),'Policy pages',r.ok?'':fixHint);
+  r=await get('/policy/privacy');add(r.ok&&r.t.includes('<h1>'),'Policy pages',r.ok?'':fixHint);
   if(DB.settings.gscFile){r=await get('/'+DB.settings.gscFile);add(r.ok&&r.t.includes('google-site-verification'),'Search Console file',r.ok?'Ready. Go to Search Console and tap Verify.':'Not found yet. Tap Save under Google settings, wait a minute, check again.')}
   out.innerHTML=R.join('')+'<p class="mut" style="margin-top:8px">Next: open Google Search Console, choose Sitemaps, type <b>sitemap.xml</b> and tap Submit.</p>';
 }
@@ -2202,7 +2202,7 @@ function updateBadgesQuiet(){/* header badges refresh without closing drawer */c
 document.addEventListener('click',e=>{
   const a=e.target.closest('[data-a]');if(!a)return;
   if(CLOUD&&!READY&&!['setcat','home','hhome','dmore','polx','pollist','pol','polov'].includes(a.dataset.a)){e.preventDefault();toast('Loading… one moment');return}
-  if(a.tagName==='A'&&a.getAttribute('href')==='#')e.preventDefault();
+  if(a.tagName==='A'&&(a.getAttribute('href')==='#'||(a.classList.contains('pl')&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&e.button===0)))e.preventDefault();
   const f=ACT[a.dataset.a];if(f)f(a.dataset.id,a,e);
 });
 document.addEventListener('input',e=>{
