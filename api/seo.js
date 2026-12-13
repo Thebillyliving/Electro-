@@ -75,7 +75,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
 <div class="top"><a href="/"><b>ROCE<span>RO</span></b></a><a href="/">Shop all</a></div>
 <div class="wrap">${body}</div>
 <div class="foot"><div>${esc(name)} · ${esc(s.address || 'Nigeria')} · ${esc(s.phone || '')}</div>
-<div style="margin-top:8px"><a href="/policy/privacy">Privacy</a><a href="/policy/terms">Terms</a><a href="/policy/refund">Refunds</a><a href="/policy/delivery">Delivery</a><a href="/info/about">About</a></div></div>
+<div style="margin-top:8px"><a href="/policy/privacy">Privacy</a><a href="/policy/terms">Terms</a><a href="/policy/refund">Refunds</a><a href="/policy/delivery">Delivery</a><a href="/info/about">About</a></div><div style="margin-top:8px">${CITIES.map(c => `<a href="/city/${slugify(c)}">${esc(c)}</a>`).join('')}</div></div>
 </body></html>`;
 }
 
@@ -139,7 +139,7 @@ function cityPage(o, s, city, cats, prods) {
   const body = `<h1>Shop online in ${esc(city)}</h1>
 <p>${esc(s.name || 'Rocero')} delivers genuine products to ${esc(city)} and all states in Nigeria. Pay securely online, add your address, and we ship with a tracked delivery.</p>
 ${cats.map(c => { const l = prods.filter(p => p.cat === c.id).slice(0, 4); return l.length ? `<h2>${esc(c.name)} in ${esc(city)}</h2><div class="grid">${l.map(p => card(p, o)).join('')}</div>` : ''; }).join('')}
-<h2>Why buy from us</h2><p>Brand new products, warranty on every item, secure Paystack payment and delivery to ${esc(city)}. <a href="/info/delivery">Delivery info</a></p>`;
+<h2>Why buy from us</h2><p>Brand new products, warranty on every item, secure Paystack payment and delivery to ${esc(city)}. <a href="/policy/delivery">Delivery info</a></p>`;
   const ld = { '@context': 'https://schema.org', '@type': 'Store', name: s.name || 'Rocero', url: o, telephone: s.phone || undefined, areaServed: { '@type': 'City', name: city } };
   return shell(o, s, { title: `Shop online in ${city} | ${s.name || 'Rocero'}`, desc: `Order genuine products online and get delivery to ${city}. Warranty, secure payment, 24-hour delivery in Lagos.`, canonical: url, body, ld });
 }
