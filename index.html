@@ -6,7 +6,7 @@
 <link rel="canonical" href="https://www.rocero.com.ng/">
 <link rel="preconnect" href="https://firestore.googleapis.com"><link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <script>(function(){try{if(location.pathname!=="/"||location.hash)return;var B="https://firestore.googleapis.com/v1/projects/electroap/databases/(default)/documents/";
-var PF=["name","cat","brand","price","discount","stock","sku","warranty","desc","specs","tags","instOn","instDeposit","instMonths","cbEarn","cbAmt","active","flash","featured","created","sold","imgv","archived","seoTitle","seoDesc","dealMode","locState","locLga","spin"];
+var PF=["name","cat","brand","price","discount","stock","sku","warranty","desc","specs","tags","instOn","instDeposit","instMonths","cbEarn","cbAmt","active","flash","featured","created","sold","imgv","archived","seoTitle","seoDesc","dealMode","locState","locLga","spin","cond"];
 function u(c,m){return B+c+"?pageSize=300"+(m?m.map(function(f){return"&mask.fieldPaths="+f}).join(""):"")}
 function g(x){return fetch(x).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
 window.__pre={p:g(u("products",PF)),c:g(u("categories")),b:g(u("banners")),r:g(u("reviews")),s:g(B+"settings/main")}}catch(e){}})();</script>
@@ -620,7 +620,7 @@ function card(p,i){
   <div class="stars">${r.n?stars(r.avg)+` <span class="mut">(${r.n})</span>`:'<span class="mut">No reviews</span>'}</div>
   <div class="price">${dd?fmt(fprice(p)):fmt(p.price)}${dd?`<span class="old">${fmt(p.price)}</span>`:''}</div>
   ${instOk(p)?'<div class="mut" style="color:var(--green)">💳 Installments available</div>':''}${p.cbEarn&&pCb(p)>0?`<div class="mut" style="color:var(--green)">🎁 ${fmt(pCb(p))} cashback</div>`:''}
-  ${S.sort==='best'&&warMonths(p)>0?`<div class="mut" style="color:var(--green)">🛡️ ${esc(p.warranty)} warranty</div>`:''}${S.sort==='near'&&p.locState?`<div class="mut">📍 ${esc(p.locLga?p.locLga+', ':'')}${esc(p.locState)}</div>`:''}
+  ${p.cond&&p.cond!=='Brand new'?`<div class="mut"><b>${esc(p.cond)}</b></div>`:''}${S.sort==='best'&&warMonths(p)>0?`<div class="mut" style="color:var(--green)">🛡️ ${esc(p.warranty)} warranty</div>`:''}${S.sort==='near'&&p.locState?`<div class="mut">📍 ${esc(p.locLga?p.locLga+', ':'')}${esc(p.locState)}</div>`:''}
   <div class="mut" style="${Number(p.stock)>0&&Number(p.stock)<=5?'color:#dc2626;font-weight:700':''}">In stock${Number(p.stock)>0?' · '+p.stock+' left':''}</div>
   <button class="btn sm" data-a="add" data-id="${p.id}" ${out?'disabled':''}>Add to cart</button></div></div>`;
 }
@@ -752,7 +752,7 @@ function viewProduct(id){
   <div class="mut" style="margin:8px 0">🚚 Lagos: delivery within 24 hours · Other states: ${hrsText(prodHrs(p))} · 🏬 Free store pickup available</div>
   ${p.cbEarn&&pCb(p)>0?`<div style="background:#f0fdf4;border:1px dashed var(--green);border-radius:8px;padding:8px;margin:8px 0;font-size:13px">🎁 Earn <b>${fmt(pCb(p))}</b> cashback on each one after delivery.</div>`:''}
   ${instOk(p)?(()=>{const pr=fprice(p),dp=Math.round(pr*minDep()/100),m=monthsN();return `<div style="background:#fff7ed;border:1px dashed var(--acc);border-radius:8px;padding:8px;margin:6px 0;font-size:13px">💳 <b>Pay in installments:</b> from ${fmt(dp)} (${minDep()}%) now, then ${m} × ${fmt(Math.round((pr-dp)/m))} monthly <span class="mut">(delivery and VAT added at checkout)</span></div>`})():''}
-  <p style="margin:8px 0"><span class="tag ${Number(p.stock)>0&&Number(p.stock)<=5?'bad':'ok'}">In stock${Number(p.stock)>0?' · '+p.stock+' left':''}</span> <span class="tag">Warranty: ${esc(p.warranty||'N/A')}</span></p>
+  <p style="margin:8px 0"><span class="tag ${Number(p.stock)>0&&Number(p.stock)<=5?'bad':'ok'}">In stock${Number(p.stock)>0?' · '+p.stock+' left':''}</span> <span class="tag">${esc(p.cond||'Brand new')}</span> <span class="tag">Warranty: ${esc(p.warranty||'N/A')}</span></p>
   <div class="row"><div class="qty"><button data-a="qminus">−</button><span id="pq">1</span><button data-a="qplus" data-id="${p.id}">+</button></div>
   <button class="btn" data-a="addq" data-id="${p.id}">Add to cart</button>
   <button class="btn dark" data-a="buynow" data-id="${p.id}">Buy now</button></div>
@@ -1483,6 +1483,7 @@ function tourGo(n){document.querySelectorAll('.tg').forEach(e=>e.classList.remov
 function tourEnd(){document.querySelectorAll('.tg').forEach(e=>e.classList.remove('tg'));const b=document.getElementById('tour');if(b)b.remove()}
 function tourStart(){closeModal();S.view='home';if(!document.querySelector('.sorts'))renderStore();window.scrollTo(0,0);setTimeout(()=>tourGo(0),250)}
 function tourAuto(){try{if(localStorage.getItem('rc_tour'))return;if(S.view!=='home'||HV().includes('admin')||DB.session.admin)return;localStorage.setItem('rc_tour','1')}catch(e){return}setTimeout(()=>{if(READY&&!$('#modal').innerHTML&&document.querySelector('#grid .card'))tourGo(0)},2500)}
+const CONDS=['Brand new','Refurbished','Used'];
 const POSTTYPES=['Buying guide','Comparison','Problem and use-case','City page'];
 const CRUD={
   posts:{title:'blog post',def:{title:'',slug:'',type:'Buying guide',summary:'',body:'',date:'',published:false},fields:[{k:'title',l:'Title (include the main thing people search, e.g. "Best inverter for a 2-bedroom flat in Lagos")'},{k:'slug',l:'Link ending (optional, letters and dashes)'},{k:'type',l:'Type',t:'select',o:POSTTYPES},{k:'summary',l:'Short answer (first paragraph people and AI see, 1 to 2 sentences)',t:'textarea'},{k:'body',l:'Article. Blank line = new paragraph. "## Heading" = heading. "- item" = bullet. "[[category:Phones]]" = shows products from that category. A table: lines like "A | B | C".',t:'textarea'},{k:'date',l:'Date',t:'date'},{k:'published',l:'Published (live on /blog)',t:'checkbox'}]},
@@ -1567,6 +1568,7 @@ function productForm(id){
   <label>Original price ₦</label><input name="price" type="number" required step="any" value="${p.price}">
   <div class="two"><div><label>Discount % (leave 0 for none)</label><input name="discount" type="number" min="0" max="90" step="any" value="${p.discount||0}"></div><div><label>Customer pays ₦</label><input name="sale" type="number" step="any" value="${sale0||p.price||''}"></div></div>
   <div id="dcalc" class="mut" style="margin:0 0 6px"></div>
+  <label>Condition</label><select name="cond">${CONDS.map(c=>`<option ${(p.cond||'Brand new')===c?'selected':''}>${c}</option>`).join('')}</select>
   <div class="two"><div><label>In stock: how many are left?</label><input name="stock" type="number" min="0" value="${p.stock}"></div><div><label>SKU</label><input name="sku" value="${esc(p.sku)}"></div></div>
   <label>Warranty / guarantee (the longest shows first in 🏆 Best deal)</label><div class="two"><div><input name="warN" type="number" min="0" step="any" placeholder="e.g. 12" value="${wp.n||''}"></div><div><select name="warU">${['days','weeks','months','years'].map(u=>`<option value="${u}" ${wp.u===u?'selected':''}>${u}</option>`).join('')}</select></div></div>
   <p class="mut" style="margin:0 0 6px">📍 Near me: the item location comes from the Vault. Link this product to a Vault row and set that row's State and Local Government.</p>
@@ -2354,7 +2356,7 @@ document.addEventListener('submit',async e=>{
     const id=f.dataset.id,prc=Number(f.price.value),wN=Number(f.warN.value)||0,wU=f.warU.value,old0=id?DB.products.find(x=>x.id===id):null;
     const disc=Math.min(90,Math.max(0,+(Number(f.discount.value)||0).toFixed(4)));
     const warTxt=wN>0?(wN+' '+(wN===1?wU.slice(0,-1):wU)):'';
-    const d={name:f.name.value,cat:f.cat.value,brand:f.brand.value,price:prc,discount:disc,locState:(old0&&old0.locState)||'',locLga:(old0&&old0.locLga)||'',stock:Number(f.stock.value)||0,sku:f.sku.value,warranty:warTxt||(old0&&old0.warranty)||'',desc:f.desc.value,specs:f.specs.value,instOn:f.instOn.checked,cbEarn:f.cbEarn.checked,cbAmt:f.cbAmt.value===''?'':Math.max(0,Number(f.cbAmt.value)||0),tags:f.tags.value,seoTitle:f.seoTitle.value.trim(),seoDesc:f.seoDesc.value.trim(),image:PIMGS[0]||'',images:PIMGS.slice(),videos:(f.videos.value||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3),active:f.active.checked,flash:f.flash.checked,featured:f.featured.checked};
+    const d={cond:f.cond.value,name:f.name.value,cat:f.cat.value,brand:f.brand.value,price:prc,discount:disc,locState:(old0&&old0.locState)||'',locLga:(old0&&old0.locLga)||'',stock:Number(f.stock.value)||0,sku:f.sku.value,warranty:warTxt||(old0&&old0.warranty)||'',desc:f.desc.value,specs:f.specs.value,instOn:f.instOn.checked,cbEarn:f.cbEarn.checked,cbAmt:f.cbAmt.value===''?'':Math.max(0,Number(f.cbAmt.value)||0),tags:f.tags.value,seoTitle:f.seoTitle.value.trim(),seoDesc:f.seoDesc.value.trim(),image:PIMGS[0]||'',images:PIMGS.slice(),videos:(f.videos.value||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3),active:f.active.checked,flash:f.flash.checked,featured:f.featured.checked};
     {const o0=id?DB.products.find(x=>x.id===id):null;d.spin=o0&&o0.spin||0}
     {const o0=id?DB.products.find(x=>x.id===id):null;d.imgv=d.image?((o0&&o0.image===d.image&&o0.imgv)||Date.now()):0}
     const pid=id||('p'+uid());
