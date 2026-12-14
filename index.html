@@ -1554,22 +1554,22 @@ function products(){
 const vendActive=()=>DB.vault.filter(v=>v.kind!=='rocero'&&!v.deleted&&!v.archived&&(v.kind==='manual'||DB.products.some(p=>p.id===v.productId)));
 const vlCur=pid=>{const v=pid&&DB.vault.find(x=>x.kind!=='rocero'&&!x.deleted&&x.productId===pid);return v?v.id:''};
 function vlLabel(val,pid){if(val==='__new')return '🆕 A new Vault row will be created for this product';if(!val)return 'Not linked to the Vault';const l=vendActive(),i=l.findIndex(v=>v.id===val),v=l[i];if(!v)return 'Not linked to the Vault';const p=DB.products.find(x=>x.id===v.productId);return '✅ Vault row '+(i+1)+' · '+esc((v.name||(p&&p.name)||'Untitled'))}
-function setDealMode(f,m){f.dataset.mode=m;f.dealMode.value=m;f.querySelectorAll('[data-mo]').forEach(e=>{e.style.display=e.dataset.mo.split(' ').includes(m[0])?'':'none'});f.querySelectorAll('.dm .chip').forEach(c=>c.classList.toggle('on',c.dataset.id===m));dcalc(f)}
-function dcalc(f){const e=f.querySelector('#dcalc');if(!e)return;const p=Number(f.price.value),s=Number(f.sale.value);e.textContent=s>0&&p>s?'Discount: '+(Math.round((p-s)/p*1000)/10)+'% off (worked out for you)':'No discount'}
+function dcalc(f){const e=f.querySelector('#dcalc'),p=Number(f.price.value),d=Number(f.discount.value)||0;if(e)e.textContent=d>0?'Customers see '+d+'% off':'No discount'}
+function dsync(f,src){const p=Number(f.price.value)||0;if(src==='sale'){const sl=Number(f.sale.value)||0;f.discount.value=p>0&&sl>0&&sl<p?+((p-sl)/p*100).toFixed(4):0}else{const d=Number(f.discount.value)||0;f.sale.value=p?Math.round(p*(1-d/100)*100)/100:''}dcalc(f)}
 function syncLoc(v){if(!v.productId)return;const p=DB.products.find(x=>x.id===v.productId);if(p){p.locState=v.st||'';p.locLga=v.lga||''}}
 function productForm(id){
   SPIN=null;
   const p=id?DB.products.find(x=>x.id===id):{name:'',cat:DB.categories[0]?.id,brand:'',price:0,discount:0,stock:0,sku:'RC-'+(1000+DB.products.length),desc:'',specs:'',warranty:'12 months',image:'',active:true,flash:false,featured:false};
-  const mode=p.dealMode||(p.discount>0?'disc':'best'),wp=warParse(p.warranty),sale0=p.discount>0?Math.round(p.price*(1-p.discount/100)*100)/100:'';
-  modal(`<h3>${id?'Edit':'Add'} product</h3><form data-f="product" data-id="${id||''}" data-mode="${mode}">
-  <div class="dm"><span class="chip" data-a="dmode" data-id="best">🏆 Best deal</span><span class="chip" data-a="dmode" data-id="disc">🏷️ Discount</span><span class="chip" data-a="dmode" data-id="near">📍 Near me</span></div><input type="hidden" name="dealMode" value="${mode}">
+  const wp=warParse(p.warranty),sale0=p.discount>0?Math.round(p.price*(1-p.discount/100)*100)/100:'';
+  modal(`<h3>${id?'Edit':'Add'} product</h3><form data-f="product" data-id="${id||''}">
   <label>Name</label><input name="name" required value="${esc(p.name)}">
   <div class="two"><div><label>Category</label><select name="cat" data-i="pcat">${DB.categories.map(c=>`<option value="${c.id}" ${c.id===p.cat?'selected':''}>${esc(c.name)}</option>`).join('')}<option value="__new">➕ New category…</option></select></div><div><label>Brand</label><input name="brand" value="${esc(p.brand)}"></div></div>
-  <div class="two"><div><label><span data-mo="b n">Price ₦</span><span data-mo="d">Original price ₦</span></label><input name="price" type="number" required step="any" value="${p.price}"></div><div data-mo="d"><label>Sale price ₦ (what customer pays)</label><input name="sale" type="number" step="any" value="${sale0}"></div></div>
-  <div data-mo="d" id="dcalc" class="mut" style="margin:0 0 6px"></div><input type="hidden" name="discount" value="${p.discount||0}">
+  <label>Original price ₦</label><input name="price" type="number" required step="any" value="${p.price}">
+  <div class="two"><div><label>Discount % (leave 0 for none)</label><input name="discount" type="number" min="0" max="90" step="any" value="${p.discount||0}"></div><div><label>Customer pays ₦</label><input name="sale" type="number" step="any" value="${sale0||p.price||''}"></div></div>
+  <div id="dcalc" class="mut" style="margin:0 0 6px"></div>
   <div class="two"><div><label>In stock: how many are left?</label><input name="stock" type="number" min="0" value="${p.stock}"></div><div><label>SKU</label><input name="sku" value="${esc(p.sku)}"></div></div>
-  <label>Warranty / guarantee (longest shows first as Best deal)</label><div class="two"><div><input name="warN" type="number" min="0" step="any" placeholder="e.g. 12" value="${wp.n||''}"></div><div><select name="warU">${['days','weeks','months','years'].map(u=>`<option value="${u}" ${wp.u===u?'selected':''}>${u}</option>`).join('')}</select></div></div>
-  <div data-mo="n"><label>Where is this item? (State, then Local Government)</label><div class="vloc"><select name="locState" data-i="pstate">${stOpts(p.locState,'State')}</select><select name="locLga" ${p.locState?'':'disabled'}>${lgOpts(p.locState,p.locLga)}</select></div><p class="mut" style="margin:0 0 6px">If this product is linked to a Vault row that has a State, the Vault location is used instead.</p></div>
+  <label>Warranty / guarantee (the longest shows first in 🏆 Best deal)</label><div class="two"><div><input name="warN" type="number" min="0" step="any" placeholder="e.g. 12" value="${wp.n||''}"></div><div><select name="warU">${['days','weeks','months','years'].map(u=>`<option value="${u}" ${wp.u===u?'selected':''}>${u}</option>`).join('')}</select></div></div>
+  <p class="mut" style="margin:0 0 6px">📍 Near me: the item location comes from the Vault. Link this product to a Vault row and set that row's State and Local Government.</p>
   <label class="chk"><input type="checkbox" name="instOn" ${p.instOn?'checked':''}>Allow installments for this product</label>
   <p class="mut" style="margin:0 0 6px">Installments: deposit starts at ${minDep()}% (customer can pay more) and the rest is split into ${monthsN()} automatic monthly payments. Change this in Settings.</p>
   <label>🔐 Link to the Vault (so new orders show up in your Vault to-do)</label><div class="addrbox row sp" style="margin:0 0 8px"><div id="vlTxt" style="font-size:13px">${vlLabel(vlCur(id),id)}</div><button type="button" class="btn ghost sm" data-a="vlpick">${vlCur(id)?'Change':'Link'}</button></div><input type="hidden" name="vlink" value="${vlCur(id)}">
@@ -1589,7 +1589,7 @@ function productForm(id){
   <label class="chk"><input type="checkbox" name="flash" ${p.flash?'checked':''}>Flash deal</label>
   <label class="chk"><input type="checkbox" name="featured" ${p.featured?'checked':''}>Featured</label>
   <div class="row end"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn">Save product</button></div></form>`);
-  PIMGS=(p.images&&p.images.length?p.images:(p.image?[p.image]:[])).slice();drawPrev();setDealMode($('form[data-f=product]'),mode);
+  PIMGS=(p.images&&p.images.length?p.images:(p.image?[p.image]:[])).slice();drawPrev();dcalc($('form[data-f=product]'));
 }
 let PIMGS=[],SPIN=null;
 function drawPrev(){const b=$('#pprev');if(!b)return;b.innerHTML=PIMGS.map((d,i)=>`<div style="position:relative"><img src="${d}" style="height:72px;border-radius:8px;${i===0?'outline:2px solid var(--green)':''}"><button type="button" data-a="pimgdel" data-id="${i}" style="position:absolute;top:-8px;right:-8px;background:#dc2626;color:#fff;border-radius:50%;width:22px;height:22px;line-height:22px;padding:0">✕</button>${i===0?'<div class="tag ok" style="font-size:10px">Cover</div>':`<button type="button" class="btn ghost sm" style="font-size:10px;padding:2px 6px" data-a="pimgcover" data-id="${i}">Make cover</button>`}</div>`).join('')}
@@ -2071,7 +2071,6 @@ const ACT={
       const st=e=>{clearInterval(auto);x0=e.clientX;k0=k},mv=e=>{if(x0===null)return;const n=fr.length,step=b.clientWidth/n;k=((k0+Math.round((e.clientX-x0)/Math.max(step,6)))%n+n)%n;$('#spi').src=fr[k]},en=()=>{x0=null};
       b.addEventListener('pointerdown',st);b.addEventListener('pointermove',mv);window.addEventListener('pointerup',en,{once:true})}catch(e){const b=$('#spv');if(b)b.innerHTML='<p class="mut">Could not load. Try again.</p>'}},
   tour:()=>tourStart(),tournext:()=>tourGo(TOUR.i+1),tourskip:()=>tourEnd(),
-  dmode:id=>{const f=document.querySelector('form[data-f=product]');if(f)setDealMode(f,id)},
   setcat:id=>{closeModal();S.view='home';S.cat=id;S.q='';if(S.sort==='rel')S.sort='best';renderStore();window.scrollTo(0,0)},
   view:id=>viewProduct(id),
   add:id=>addToCart(id,1),
@@ -2258,7 +2257,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
   const t=e.target;
-  if((t.name==='price'||t.name==='sale')&&t.form&&t.form.dataset.f==='product'){dcalc(t.form);return}
+  if((t.name==='price'||t.name==='sale'||t.name==='discount')&&t.form&&t.form.dataset.f==='product'){dsync(t.form,t.name==='sale'?'sale':'p');return}
   if(t.id==='q'){qLog(t.value);S.q=t.value;setTimeout(sugRender,0);S.view='home';if(S.q&&S.sort==='best')S.sort='rel';else if(!S.q&&S.sort==='rel')S.sort='best';if($('#grid')){renderGrid();const so=$('[data-i=sort]');if(so)so.value=S.sort;const h=$('#allp h3 span');if(h)h.textContent=S.q?'Results for “'+S.q+'”':(S.cat?cat(S.cat).name:'All products')}else{renderStore();const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
   if(t.id==='samt'){IS.amt=Math.round(Number(t.value)||0);instPrev();return}
   if(t.id==='vpq'){const l=$('#vpl');if(l)l.innerHTML=vaultPickList(t.value);return}
@@ -2272,11 +2271,11 @@ document.addEventListener('change',async e=>{
   if(t.dataset.bpic){const f=t.files&&t.files[0],i=document.querySelector('form[data-f=crud] [name=img]');if(!f||!i)return;toast('Adding picture…',1500);const d=await fastImg(f,900);if(!d)return toast('Could not read that picture');i.value=d;const p=$('#bimgp');if(p){p.src=d;p.style.display=''}return}
   if(t.dataset.vf){const v=DB.vault.find(x=>x.id===t.dataset.id);if(v){v[t.dataset.vf]=t.value.trim();if(t.dataset.vf==='addr'){delete v.lat;delete v.lng;delete v.geo}save();toast('Saved',900);if(['phone','wa'].includes(t.dataset.vf))setTimeout(()=>{if(!busyIn('#adm'))refreshAdmin()},300)}return}
   if(t.dataset.vpic){const f=t.files&&t.files[0],v=DB.vault.find(x=>x.id===t.dataset.id);if(!f||!v)return;toast('Adding picture…',1500);const d=await fastImg(f,640);if(!d)return toast('Could not read that picture');v[t.dataset.vpic]=d;save();refreshAdmin();toast('Picture saved');return}
+  if(t.dataset.vloc){const v=DB.vault.find(x=>x.id===t.dataset.id);if(v){if(t.dataset.vloc==='st'){v.st=t.value;v.lga='';const l=t.parentNode.querySelector('[data-vloc=lga]');l.innerHTML=lgOpts(t.value,'');l.disabled=!t.value}else v.lga=t.value;delete v.lat;delete v.lng;delete v.geo;syncLoc(v);save();toast('Saved',900)}return}
   const i=t.dataset.i;if(!i)return;
   if(i==='sort'){if(t.value==='near'&&!myLoc()){ACT.sortm('near');t.value=S.sort;return}S.sort=t.value;document.querySelectorAll('.sorts .chip').forEach(c=>c.classList.toggle('on',c.dataset.id===S.sort));renderGrid()}
   if(i==='ustate'){const f=t.form;if(f&&f.ulga){f.ulga.innerHTML=lgOpts(t.value,'');f.ulga.disabled=!t.value}}
   if(i==='pstate'){const f=t.form;if(f&&f.locLga){f.locLga.innerHTML=lgOpts(t.value,'');f.locLga.disabled=!t.value}}
-  if(t.dataset.vloc){const v=DB.vault.find(x=>x.id===t.dataset.id);if(v){if(t.dataset.vloc==='st'){v.st=t.value;v.lga='';const l=t.parentNode.querySelector('[data-vloc=lga]');l.innerHTML=lgOpts(t.value,'');l.disabled=!t.value}else v.lga=t.value;delete v.lat;delete v.lng;delete v.geo;syncLoc(v);save();toast('Saved',900)}return}
   if(i==='rate'){S.rate=t.value;renderGrid()}
   if(i==='stock'){S.stock=t.checked;renderGrid()}
   if(i==='brand'){S.brand=t.value;renderGrid()}
@@ -2352,12 +2351,10 @@ document.addEventListener('submit',async e=>{
   if(k==='drider'){const n=f.name.value.trim();if(!n)return;DB.riders.push({id:'rd'+uid()+uid(),name:n,phone:f.phone.value.trim(),key:uid()+uid(),active:true,created:new Date().toISOString()});save();dRefresh(true);toast('Rider added');return}
   if(k==='product'){
     if(f.dataset.busy)return toast('Image still loading. Wait a moment, then tap Save.');
-    const id=f.dataset.id,mode=f.dealMode.value,prc=Number(f.price.value),sale=Number(f.sale.value)||0,wN=Number(f.warN.value)||0,wU=f.warU.value,old0=id?DB.products.find(x=>x.id===id):null;
-    const disc=mode==='disc'?(sale>0&&sale<prc?+((prc-sale)/prc*100).toFixed(4):0):(Number(f.discount.value)||0);
+    const id=f.dataset.id,prc=Number(f.price.value),wN=Number(f.warN.value)||0,wU=f.warU.value,old0=id?DB.products.find(x=>x.id===id):null;
+    const disc=Math.min(90,Math.max(0,+(Number(f.discount.value)||0).toFixed(4)));
     const warTxt=wN>0?(wN+' '+(wN===1?wU.slice(0,-1):wU)):'';
-    if(mode==='best'&&!warTxt)return toast('Best deal needs a warranty. Enter a number and choose days, weeks, months or years.',4000);
-    {const wv=f.vlink?f.vlink.value:vlCur(id),vr=wv&&wv!=='__new'?DB.vault.find(x=>x.id===wv):null;if(mode==='near'&&!f.locState.value&&!(vr&&vr.st))return toast('Near me needs a State. Choose it here or in the linked Vault row.',4000)}
-    const d={name:f.name.value,cat:f.cat.value,brand:f.brand.value,price:prc,discount:disc,dealMode:mode,locState:f.locState.value,locLga:f.locLga.value,stock:Number(f.stock.value)||0,sku:f.sku.value,warranty:warTxt||(old0&&old0.warranty)||'',desc:f.desc.value,specs:f.specs.value,instOn:f.instOn.checked,cbEarn:f.cbEarn.checked,cbAmt:f.cbAmt.value===''?'':Math.max(0,Number(f.cbAmt.value)||0),tags:f.tags.value,seoTitle:f.seoTitle.value.trim(),seoDesc:f.seoDesc.value.trim(),image:PIMGS[0]||'',images:PIMGS.slice(),videos:(f.videos.value||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3),active:f.active.checked,flash:f.flash.checked,featured:f.featured.checked};
+    const d={name:f.name.value,cat:f.cat.value,brand:f.brand.value,price:prc,discount:disc,locState:(old0&&old0.locState)||'',locLga:(old0&&old0.locLga)||'',stock:Number(f.stock.value)||0,sku:f.sku.value,warranty:warTxt||(old0&&old0.warranty)||'',desc:f.desc.value,specs:f.specs.value,instOn:f.instOn.checked,cbEarn:f.cbEarn.checked,cbAmt:f.cbAmt.value===''?'':Math.max(0,Number(f.cbAmt.value)||0),tags:f.tags.value,seoTitle:f.seoTitle.value.trim(),seoDesc:f.seoDesc.value.trim(),image:PIMGS[0]||'',images:PIMGS.slice(),videos:(f.videos.value||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3),active:f.active.checked,flash:f.flash.checked,featured:f.featured.checked};
     {const o0=id?DB.products.find(x=>x.id===id):null;d.spin=o0&&o0.spin||0}
     {const o0=id?DB.products.find(x=>x.id===id):null;d.imgv=d.image?((o0&&o0.image===d.image&&o0.imgv)||Date.now()):0}
     const pid=id||('p'+uid());
@@ -2369,7 +2366,7 @@ document.addEventListener('submit',async e=>{
       if(want==='__new'){const old=DB.vault.find(v=>v.id==='v_'+pid);if(old){old.deleted=false;old.archived=false;old.kind='';old.productId=pid}else DB.vault.push({id:'v_'+pid,productId:pid,pic:'',rpic:'',rprice:'',addr:'',phone:'',wa:'',note:'',done:{}})}
       else if(want){const v=DB.vault.find(x=>x.id===want);if(v){v.productId=pid;v.kind='manual'}}
     }
-    {const vr=DB.vault.find(x=>!x.deleted&&x.productId===pid);if(vr){if(vr.st){const pp=DB.products.find(x=>x.id===pid);pp.locState=vr.st;pp.locLga=vr.lga||''}else if(d.locState){vr.st=d.locState;vr.lga=d.locLga||''}}}
+    {const vr=DB.vault.find(x=>!x.deleted&&x.productId===pid);if(vr&&vr.st){const pp=DB.products.find(x=>x.id===pid);pp.locState=vr.st;pp.locLga=vr.lga||''}}
     {const ix=pid;setTimeout(()=>{try{fetch('/api/seo?t=indexnow&id='+encodeURIComponent(ix),{cache:'no-store'}).catch(()=>{})}catch(e){}},6000)}
     save();closeModal();refreshAdmin();toast('Product saved'+(want?' and linked to the Vault':''));
   }
