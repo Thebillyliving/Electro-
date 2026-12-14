@@ -60,6 +60,8 @@ const OLD_INFO = { privacy: 'privacy', terms: 'terms', returns: 'return', delive
 
 const CSS = `:root{--acc:#ff6a00;--green:#16a34a}*{box-sizing:border-box;margin:0;padding:0}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#fafaf7;color:#141414;line-height:1.5}a{color:inherit}.top{background:#141414;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}.top b{font-size:20px}.top b span{color:var(--acc)}.top a{text-decoration:none}.wrap{max-width:900px;margin:0 auto;padding:16px}h1{font-size:24px;margin:8px 0}h2{font-size:18px;margin:18px 0 8px}.mut{color:#6b7280;font-size:13px}.price{font-size:26px;font-weight:700;color:var(--acc);margin:8px 0}.old{color:#9ca3af;text-decoration:line-through;font-size:15px;margin-left:8px;font-weight:400}.btn{display:inline-block;background:var(--acc);color:#fff;padding:12px 20px;border-radius:10px;font-weight:600;text-decoration:none;margin:6px 6px 6px 0}.btn.g{background:var(--green)}.btn.d{background:#141414}.pd{display:grid;grid-template-columns:1fr 1fr;gap:20px}.pd img{width:100%;border-radius:12px;background:#fff}@media(max-width:640px){.pd{grid-template-columns:1fr}}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.card{background:#fff;border:1px solid #e8e8e3;border-radius:12px;padding:10px;text-decoration:none;display:block}.card img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}.card .n{font-size:13px;margin:6px 0 2px}.card .p{color:var(--acc);font-weight:700}table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #e8e8e3}.foot{background:#141414;color:#cbd5e1;padding:20px 16px;margin-top:30px;font-size:13px;text-align:center}.foot a{color:#86efac;margin:0 6px}.crumb{font-size:13px;color:#6b7280}`;
 
+let POSTS = [];
+const SOC = [['facebook', 'Facebook'], ['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['x', 'X'], ['youtube', 'YouTube'], ['linkedin', 'LinkedIn']];
 function shell(o, s, { title, desc, canonical, image, body, ld, noindex }) {
   const name = s.name || 'Rocero';
   const gaId = /^G-[A-Z0-9]{4,}$/i.test(s.gaId || '') ? s.gaId : '';
@@ -75,7 +77,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
 <div class="top"><a href="/"><b>ROCE<span>RO</span></b></a><a href="/">Shop all</a></div>
 <div class="wrap">${body}</div>
 <div class="foot"><div>${esc(name)} · ${esc(s.address || 'Nigeria')} · ${esc(s.phone || '')}</div>
-<div style="margin-top:8px"><a href="/policy/privacy">Privacy</a><a href="/policy/terms">Terms</a><a href="/policy/refund">Refunds</a><a href="/policy/delivery">Delivery</a><a href="/info/about">About</a></div><div style="margin-top:8px">${CITIES.map(c => `<a href="/city/${slugify(c)}">${esc(c)}</a>`).join('')}</div></div>
+<div style="margin-top:8px"><a href="/policy/privacy">Privacy</a><a href="/policy/terms">Terms</a><a href="/policy/refund">Refunds</a><a href="/policy/delivery">Delivery</a><a href="/info/about">About</a><a href="/guide">How to shop</a><a href="/blog">Blog</a><a href="/info/contact">Contact</a><a href="/info/buyer-protection">Buyer protection</a><a href="/info/seller">Sell with us</a><a href="/info/dispute">Disputes</a><a href="/info/payment-security">Payment security</a></div>${SOC.filter(x => /^https:\/\//.test(s['soc_' + x[0]] || '')).length ? `<div style="margin-top:8px">${SOC.filter(x => /^https:\/\//.test(s['soc_' + x[0]] || '')).map(x => `<a rel="me noopener" href="${esc(s['soc_' + x[0]])}">${x[1]}</a>`).join('')}</div>` : ''}<div style="margin-top:8px">${CITIES.map(c => `<a href="/city/${slugify(c)}">${esc(c)}</a>`).join('')}</div></div>
 </body></html>`;
 }
 
@@ -88,6 +90,24 @@ function reviewStats(revs) {
   return a.length ? { n: a.length, avg: a.reduce((t, r) => t + (Number(r.rating) || 0), 0) / a.length, list: a } : null;
 }
 
+const IXKEY = 'rocero7c41e9a2d85b4f30a6e1';
+function faqLd(f) { return { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: f.map(x => ({ '@type': 'Question', name: x[0], acceptedAnswer: { '@type': 'Answer', text: x[1] } })) }; }
+const faqHtml = f => `<h2>Frequently asked questions</h2>${f.map(x => `<h3>${esc(x[0])}</h3><p>${esc(x[1])}</p>`).join('')}`;
+function productFaq(s, p, c, price) {
+  const n = s.name || 'Rocero', inst = p.instOn;
+  return [
+    [`How much is the ${p.name} in Nigeria?`, `The ${p.name} costs ${money(price)} at ${n}${p.discount > 0 ? `, down from ${money(p.price)}` : ''}. The price shown includes the discount, and delivery is added at checkout.`],
+    [`Does the ${p.name} come with a warranty?`, p.warranty ? `Yes. It comes with a ${p.warranty} warranty from ${n}.` : `Ask us on WhatsApp for the warranty on this item before you order.`],
+    [`How fast is delivery?`, `We deliver within 24 hours in Lagos and within 72 hours to other states. You can also pick up free at 63 Jagunmolu Street, Somolu, Bariga, Lagos.`],
+    [`How do I pay?`, `Pay online by card or bank transfer through Paystack. We do not accept cash or pay on delivery.${inst ? ' You can also pay in installments for this product.' : ''}`],
+    [`Can I return it if something is wrong?`, `Yes. If the item is faulty or not as described, contact us and we will repair, replace or refund under our return policy.`]
+  ];
+}
+function productGuide(s, p, c, price) {
+  const n = s.name || 'Rocero', cn = c.name || 'product', b = p.brand ? p.brand + ' ' : '';
+  return `<h2>Who is the ${esc(p.name)} for?</h2><p>The ${esc(b)}${esc(p.name)} suits buyers in Nigeria who want a genuine ${esc(cn.toLowerCase())} item with a ${p.warranty ? esc(p.warranty) + ' warranty' : 'seller guarantee'}, a clear price (${money(price)}) and delivery to their door or free pickup in Lagos.</p>
+<h2>How to choose a ${esc(cn.toLowerCase())}</h2><ul><li>Check the specifications above against what you need it for.</li><li>Compare the warranty length. A longer warranty means the seller stands behind the item.</li><li>Confirm the item is brand new and from a seller with clear return and delivery policies.</li><li>Compare the final price with delivery included, not only the sticker price.</li></ul>`;
+}
 function productPage(o, s, p, cats, prods, reviews) {
   const c = cats.find(x => x.id === p.cat) || { name: 'Products' };
   const rs = reviewStats(reviews.filter(r => r.pid === p.id));
@@ -96,14 +116,14 @@ function productPage(o, s, p, cats, prods, reviews) {
   const ld = [{
     '@context': 'https://schema.org', '@type': 'Product', name: p.name, image: [imgUrl(p, o)],
     description: p.desc || p.name, sku: p.sku || p.id, brand: { '@type': 'Brand', name: p.brand || 'Rocero' }, category: c.name,
-    offers: { '@type': 'Offer', url, priceCurrency: 'NGN', price: String(price), availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: s.name || 'Rocero' } },
+    offers: { '@type': 'Offer', url, priceCurrency: 'NGN', price: String(price), availability: Number(p.stock) > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', priceValidUntil: new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10), itemCondition: 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: s.name || 'Rocero' } },
     ...(rs ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: rs.avg.toFixed(1), reviewCount: rs.n }, review: rs.list.slice(0, 5).map(r => ({ '@type': 'Review', author: { '@type': 'Person', name: r.name }, reviewRating: { '@type': 'Rating', ratingValue: r.rating }, reviewBody: r.text })) } : {})
   }, {
     '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: o + '/' },
       { '@type': 'ListItem', position: 2, name: c.name, item: cUrl(c, o) },
       { '@type': 'ListItem', position: 3, name: p.name, item: url }]
-  }];
+  }, faqLd(productFaq(s, p, c, price))];
   const specs = (p.specs || '').split('\n').filter(Boolean).map(l => { const i = l.indexOf(':'); return i < 0 ? [l, ''] : [l.slice(0, i), l.slice(i + 1)]; });
   const rel = prods.filter(x => x.cat === p.cat && x.id !== p.id).slice(0, 4);
   const wa = `https://wa.me/${esc(s.whatsapp || '')}?text=${encodeURIComponent('Hi, I am interested in: ' + p.name + ' ' + url)}`;
@@ -112,14 +132,16 @@ function productPage(o, s, p, cats, prods, reviews) {
 <h1>${esc(p.name)}</h1><div class="mut">${esc(p.brand || '')} · SKU ${esc(p.sku || '')}</div>
 ${rs ? `<div class="mut">★ ${rs.avg.toFixed(1)} (${rs.n} reviews)</div>` : ''}
 <div class="price">${money(price)}${p.discount ? `<span class="old">${money(p.price)}</span>` : ''}</div>
-<p>In stock · Warranty: ${esc(p.warranty || 'N/A')}</p>
+<p>${Number(p.stock) > 0 ? 'In stock' : 'Out of stock'} · Warranty: ${esc(p.warranty || 'N/A')}</p>
 <p>🚚 Delivery within 24 hours in Lagos and 72 hours in other states. Free store pickup in Bariga, Lagos.</p>
 ${p.instOn ? `<p>💳 Installments available: ${esc(p.instDeposit || 50)}% deposit, the rest in ${esc(p.instMonths || 3)} monthly payments.</p>` : ''}
 <a class="btn" href="/#p=${esc(p.id)}">Buy now</a><a class="btn g" href="${wa}">WhatsApp us</a></div></div>
+<p><b>${esc(p.name)}: ${money(price)} in Nigeria.</b> ${p.warranty ? esc(p.warranty) + ' warranty, ' : ''}delivery in 24 hours in Lagos, 72 hours elsewhere, secure online payment.</p>
 <h2>Description</h2><p>${esc(p.desc || '')}</p>
 ${specs.length ? `<h2>Specifications</h2><table>${specs.map(x => `<tr><td><b>${esc(x[0])}</b></td><td>${esc(x[1])}</td></tr>`).join('')}</table>` : ''}
 <h2>Delivery and payment</h2><p>Pay securely online, then add your delivery address. Delivery to all Nigerian states, fee shown at checkout. <a href="/policy/delivery">Delivery policy</a> · <a href="/policy/return">Returns</a></p>
 ${rs ? `<h2>Customer reviews</h2>${rs.list.slice(0, 5).map(r => `<p><b>${esc(r.name)}</b> ★${esc(r.rating)}<br>${esc(r.text)}</p>`).join('')}` : ''}
+${productGuide(s, p, c, price)}${faqHtml(productFaq(s, p, c, price))}
 ${rel.length ? `<h2>Related products</h2><div class="grid">${rel.map(x => card(x, o)).join('')}</div>` : ''}`;
   return shell(o, s, { title: (p.seoTitle || `${p.name} price in Nigeria | ${s.name || 'Rocero'}`).slice(0, 70), desc, canonical: url, image: imgUrl(p, o), body, ld });
 }
@@ -129,9 +151,10 @@ function categoryPage(o, s, c, prods, city) {
   const where = city ? ` in ${city}` : ' in Nigeria';
   const url = city ? `${o}/city/${slugify(city)}` : cUrl(c, o);
   const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: c.name + where, url, mainEntity: { '@type': 'ItemList', itemListElement: list.slice(0, 30).map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: pUrl(p, o), name: p.name })) } };
-  const body = `<h1>Buy ${esc(c.name)}${where}</h1><p class="mut">${list.length} products · genuine, warrantied, delivered nationwide</p>
-<div class="grid" style="margin-top:12px">${list.map(p => card(p, o)).join('') || '<p>No products yet.</p>'}</div>`;
-  return shell(o, s, { title: `Buy ${c.name}${where} | ${s.name || 'Rocero'}`, desc: `Shop ${c.name}${where}. Genuine products, warranty, secure online payment and nationwide delivery from ${s.name || 'Rocero'}.`, canonical: url, body, ld });
+  const fq = [[`Where can I buy ${c.name.toLowerCase()} in ${city || 'Nigeria'}?`, `${s.name || 'Rocero'} sells genuine ${c.name.toLowerCase()} online and delivers to ${city || 'every state in Nigeria'}.`], ['How long does delivery take?', 'Within 24 hours in Lagos and 72 hours in other states. Free pickup in Bariga, Lagos.'], ['Do these products have a warranty?', 'Yes. Each product page shows its warranty. Choose Best deal to see the longest warranties first.'], ['How do I pay?', 'Online by card or bank transfer through Paystack. No cash or pay on delivery.']];
+  const body = `<h1>Buy ${esc(c.name)}${where}</h1><p>Shop ${esc(c.name.toLowerCase())}${where} at ${esc(s.name || 'Rocero')}: brand new items, a warranty on each product, secure online payment and delivery across Nigeria.</p><p class="mut">${list.length} products · genuine, warrantied, delivered nationwide</p>
+<div class="grid" style="margin-top:12px">${list.map(p => card(p, o)).join('') || '<p>No products yet.</p>'}</div>${faqHtml(fq)}`;
+  return shell(o, s, { title: `Buy ${c.name}${where} | ${s.name || 'Rocero'}`, desc: `Shop ${c.name}${where}. Genuine products, warranty, secure online payment and nationwide delivery from ${s.name || 'Rocero'}.`, canonical: url, body, ld: [ld, faqLd(fq)] });
 }
 
 function cityPage(o, s, city, cats, prods) {
@@ -144,6 +167,41 @@ ${cats.map(c => { const l = prods.filter(p => p.cat === c.id).slice(0, 4); retur
   return shell(o, s, { title: `Shop online in ${city} | ${s.name || 'Rocero'}`, desc: `Order genuine products online and get delivery to ${city}. Warranty, secure payment, 24-hour delivery in Lagos.`, canonical: url, body, ld });
 }
 
+const bUrl = (p, o) => `${o}/blog/${p.slug ? slugify(p.slug) : slugify(p.title)}`;
+function blogBody(txt, o, cats, prods) {
+  const L = String(txt || '').split('\n'), out = []; let ul = false, tb = [];
+  const cl = () => { if (ul) { out.push('</ul>'); ul = false; } if (tb.length) { out.push(`<table>${tb.map((r, i) => `<tr>${r.map(c => i === 0 ? `<th>${esc(c)}</th>` : `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`); tb = []; } };
+  for (const raw of L) {
+    const l = raw.trim();
+    if (!l) { cl(); continue; }
+    const m = /^\[\[category:(.+?)\]\]$/i.exec(l);
+    if (m) { cl(); const c = cats.find(x => x.name.toLowerCase() === m[1].trim().toLowerCase()); if (c) out.push(`<div class="grid">${prods.filter(p => p.cat === c.id).slice(0, 4).map(p => card(p, o)).join('')}</div>`); continue; }
+    if (/^##\s/.test(l)) { cl(); out.push(`<h2>${esc(l.slice(3))}</h2>`); continue; }
+    if (/^-\s/.test(l)) { if (tb.length) cl(); if (!ul) { out.push('<ul>'); ul = true; } out.push(`<li>${esc(l.slice(2))}</li>`); continue; }
+    if (l.includes(' | ')) { if (ul) cl(); tb.push(l.split('|').map(x => x.trim())); continue; }
+    cl(); out.push(`<p>${esc(l)}</p>`);
+  }
+  cl(); return out.join('');
+}
+function guidePage(o, s) {
+  const n = s.name || 'Rocero';
+  const st = [['Find a product', 'Type in the search box at the top, or tap a category below the orange line.'], ['Sort the results', 'Tap Best deal for the longest warranty first, Near me for items closest to your address, or Discount for the biggest price cuts.'], ['Open the product', 'Tap the picture or name to see photos, a 360° view when available, specifications, warranty and reviews.'], ['Add to cart', 'Tap Add to cart, then open Cart at the top.'], ['Pay securely', 'Log in, then pay by card or bank transfer through Paystack. We do not accept cash or pay on delivery.'], ['Choose pickup or delivery', 'Pick up free at 63 Jagunmolu Street, Somolu, Bariga, Lagos, or add your address. Delivery takes 24 hours in Lagos and 72 hours in other states.'], ['Track your order', 'Open Orders at the top to follow your order.']];
+  const ld = { '@context': 'https://schema.org', '@type': 'HowTo', name: `How to shop on ${n}`, totalTime: 'PT5M', step: st.map((x, i) => ({ '@type': 'HowToStep', position: i + 1, name: x[0], text: x[1], url: `${o}/guide#step${i + 1}` })) };
+  const body = `<h1>How to shop on ${esc(n)}</h1><p>Seven simple steps from finding a product to getting it delivered.</p><ol>${st.map((x, i) => `<li id="step${i + 1}"><b>${esc(x[0])}.</b> ${esc(x[1])}</li>`).join('')}</ol><p><a class="btn" href="/">Start shopping</a></p><p>Need help? See <a href="/info/contact">Contact</a> or <a href="/info/buyer-protection">Buyer Protection</a>.</p>`;
+  return shell(o, s, { title: `How to shop on ${n} | Guide`, desc: `Step by step: how to find, sort, order, pay for and track a product on ${n}.`, canonical: o + '/guide', body, ld });
+}
+function blogIndex(o, s, posts) {
+  const body = `<h1>${esc(s.name || 'Rocero')} Blog: buying guides and tips</h1><p class="mut">Buying guides, comparisons and answers for shoppers in Nigeria.</p>${posts.map(p => `<h2><a href="${bUrl(p, o)}">${esc(p.title)}</a></h2><p class="mut">${esc(p.type || '')} · ${esc(p.date || '')}</p><p>${esc(p.summary || '')}</p>`).join('') || '<p>First articles coming soon.</p>'}`;
+  const ld = { '@context': 'https://schema.org', '@type': 'Blog', name: (s.name || 'Rocero') + ' Blog', url: o + '/blog', blogPost: posts.slice(0, 20).map(p => ({ '@type': 'BlogPosting', headline: p.title, url: bUrl(p, o) })) };
+  return shell(o, s, { title: `Blog: buying guides and tips | ${s.name || 'Rocero'}`, desc: `Buying guides, product comparisons and answers for shoppers in Nigeria from ${s.name || 'Rocero'}.`, canonical: o + '/blog', body, ld });
+}
+function postPage(o, s, p, cats, prods) {
+  const url = bUrl(p, o), n = s.name || 'Rocero';
+  const ld = [{ '@context': 'https://schema.org', '@type': 'Article', headline: p.title, description: p.summary || undefined, datePublished: p.date || undefined, dateModified: p.date || undefined, mainEntityOfPage: url, author: { '@type': 'Organization', name: n }, publisher: { '@type': 'Organization', name: n, logo: { '@type': 'ImageObject', url: o + '/icon-512.png' } } },
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: o + '/' }, { '@type': 'ListItem', position: 2, name: 'Blog', item: o + '/blog' }, { '@type': 'ListItem', position: 3, name: p.title, item: url }] }];
+  const body = `<div class="crumb"><a href="/">Home</a> › <a href="/blog">Blog</a> › ${esc(p.title)}</div><h1>${esc(p.title)}</h1><p class="mut">${esc(p.type || '')} · Last updated ${esc(p.date || '')}</p>${p.summary ? `<p><b>${esc(p.summary)}</b></p>` : ''}${blogBody(p.body, o, cats, prods)}<p><a class="btn" href="/">Shop now</a></p>`;
+  return shell(o, s, { title: (p.title + ' | ' + n).slice(0, 70), desc: (p.summary || p.title).slice(0, 158), canonical: url, body, ld });
+}
 function infoPage(o, s, id) {
   const n = s.name || 'Rocero', em = s.email || '', ph = s.phone || '';
   const P = {
@@ -151,6 +209,11 @@ function infoPage(o, s, id) {
     terms: ['Terms of Service', `<p>By using ${esc(n)} you agree to these terms. Prices are in Naira and may change without notice. An order is confirmed after payment is received. Delivery fees are shown at checkout by state. We may cancel an order if a product is out of stock and will refund any payment in full. Product images are for illustration. Warranty terms are stated on each product page. Contact: ${esc(ph)} ${esc(em)}.</p>`],
     returns: ['Returns and Refunds', `<p>If your item arrives damaged, faulty or different from what you ordered, contact us within 48 hours of delivery with photos or a short video. We will repair, replace or refund after confirming the issue. Items must be unused and in original packaging unless faulty. Refunds go back to the original payment method within 7 working days of approval. Contact: ${esc(ph)} ${esc(em)}.</p>`],
     delivery: ['Delivery Information', `<p>We deliver to all states in Nigeria. The delivery fee is calculated by state at checkout. Pay first, then add your delivery address on the confirmation screen or from My Orders. Orders are dispatched after payment and address confirmation. Delivery time depends on your location, typically 1-3 working days in major cities and 3-7 days elsewhere. We will contact you by phone or WhatsApp on dispatch.</p>`],
+    contact: ['Contact ' + n, `<p>We reply fast. Reach us any of these ways:</p><ul><li>WhatsApp: ${s.whatsapp ? `<a href="https://wa.me/${esc(s.whatsapp)}">chat with us</a>` : 'see the app'}</li><li>Phone: ${esc(ph)}</li><li>Email: ${esc(em || 'roserosupport@gmail.com')}</li><li>Store pickup: ${esc(s.pickupAddress || '63 Jagunmolu Street, Somolu, Bariga, Lagos')}</li></ul><p>For an order, include your order number so we can help faster. See <a href="/policy/complaint">how we handle complaints</a>.</p>`],
+    'buyer-protection': ['Buyer Protection', `<p>${esc(n)} protects every order.</p><ul><li><b>Genuine, brand-new products</b> with the warranty shown on each product page.</li><li><b>Secure payment</b> through Paystack. We never see or store your card number.</li><li><b>Clear delivery times:</b> 24 hours in Lagos, 72 hours in other states. If we are late you get cashback as described in our <a href="/policy/delivery">delivery policy</a>.</li><li><b>Faulty or wrong item?</b> Contact us and we repair, replace or refund under our <a href="/policy/return">return policy</a>.</li><li><b>No cash or pay-on-delivery,</b> so you only pay inside the secure checkout.</li></ul>`],
+    seller: ['Sell with us', `<p>Want to supply products through ${esc(n)}? We work with suppliers who can provide genuine, brand-new items with a warranty.</p><ul><li>Send us the product name, price, photos and warranty.</li><li>We list it, take the order and handle payment and delivery.</li><li>Items must match their description. Counterfeit or misdescribed goods are not accepted.</li></ul><p>Contact us on <a href="/info/contact">our contact page</a> to start.</p>`],
+    dispute: ['Dispute Resolution', `<p>If something goes wrong with an order, here is how we sort it out:</p><ol><li>Contact us with your order number, what happened and photos or a short video.</li><li>We review within 1 business day and tell you the next step: repair, replacement or refund.</li><li>If you are not happy with the outcome, ask for a senior review and we will look at it again.</li></ol><p>See also <a href="/policy/complaint">Customer Complaint Policy</a>, <a href="/policy/refund">Refund Policy</a> and <a href="/info/buyer-protection">Buyer Protection</a>.</p>`],
+    'payment-security': ['Payment and Security', `<p>All payments on ${esc(n)} go through Paystack, a licensed Nigerian payment provider. You can pay by card or bank transfer.</p><ul><li>We never see or store your full card details.</li><li>Your order is confirmed only after payment is received.</li><li>We do not accept cash or pay on delivery.</li><li>Always pay inside the app or website. We will never ask for your card PIN or OTP on WhatsApp or by phone.</li></ul><p>Read our <a href="/policy/payment">Payment Policy</a> and <a href="/policy/fraud">Fraud Prevention Policy</a>.</p>`],
     about: ['About ' + n, (s.aboutText ? String(s.aboutText).split(/\n\s*\n/).map(x => `<p>${esc(x.trim())}</p>`).join('') : `<p>${esc(n)} is a Nigerian online store for genuine products across many categories. ${esc(s.tagline || '')}</p>`) + `<h2>Contact us</h2><p>Address: ${esc(s.address || '63 Jagunmolu Street, Somolu, Bariga, Lagos')}<br>Phone: ${esc(ph)}<br>Email: ${esc(em)}</p><h2>How we sell</h2><p>Brand new products, warranty, secure card or bank transfer payment, tracked delivery nationwide (within 24 hours in Lagos) and free store pickup.</p>`]
   };
   const x = P[id]; if (!x) return null;
@@ -188,8 +251,8 @@ function feed(o, s, cats, prods) {
   return `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel><title>${esc(s.name || 'Rocero')}</title><link>${esc(o)}</link><description>${esc(s.tagline || 'Products')}</description>${items}</channel></rss>`;
 }
 
-function sitemap(o, cats, prods) {
-  const u = [[o + '/', 1.0]].concat(cats.map(c => [cUrl(c, o), 0.8]), CITIES.map(c => [`${o}/city/${slugify(c)}`, 0.6]), prods.map(p => [pUrl(p, o), 0.9]), POLS.map(x => [`${o}/policy/${x.id}`, 0.3]).concat([[`${o}/info/about`, 0.3]]));
+function sitemap(o, cats, prods, posts) {
+  const u = [[o + '/', 1.0]].concat(cats.map(c => [cUrl(c, o), 0.8]), CITIES.map(c => [`${o}/city/${slugify(c)}`, 0.6]), prods.map(p => [pUrl(p, o), 0.9]), POLS.map(x => [`${o}/policy/${x.id}`, 0.3]).concat([[`${o}/info/about`, 0.3], [`${o}/info/contact`, 0.4], [`${o}/info/buyer-protection`, 0.4], [`${o}/info/seller`, 0.3], [`${o}/info/dispute`, 0.3], [`${o}/info/payment-security`, 0.3], [`${o}/blog`, 0.7], [`${o}/guide`, 0.5]], (posts || []).map(p => [bUrl(p, o), 0.6])));
   return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${u.map(([l, pr]) => `<url><loc>${esc(l)}</loc><priority>${pr}</priority></url>`).join('')}</urlset>`;
 }
 
@@ -197,7 +260,7 @@ module.exports = async (req, res) => {
   const q = req.query || {}, t = q.t, id = q.id, o = origin(req);
   const html = (code, b, cache = 's-maxage=300, stale-while-revalidate=3600') => { res.statusCode = code; res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', cache); res.end(b); };
   try {
-    if (t === 'robots') { res.setHeader('Content-Type', 'text/plain'); res.setHeader('Cache-Control', 's-maxage=3600'); return res.end(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /orders\nDisallow: /track\nDisallow: /balance\nDisallow: /cashback\n\nSitemap: ${o}/sitemap.xml\n`); }
+    if (t === 'robots') { res.setHeader('Content-Type', 'text/plain'); res.setHeader('Cache-Control', 's-maxage=3600'); return res.end(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /orders\nDisallow: /track\nDisallow: /balance\nDisallow: /cashback\n\nUser-agent: GPTBot\nAllow: /\nUser-agent: OAI-SearchBot\nAllow: /\nUser-agent: ChatGPT-User\nAllow: /\nUser-agent: PerplexityBot\nAllow: /\nUser-agent: ClaudeBot\nAllow: /\nUser-agent: Google-Extended\nAllow: /\nUser-agent: Bingbot\nAllow: /\n\nSitemap: ${o}/sitemap.xml\n`); }
     if (t === 'img') {
       const r = await fetch(`${BASE}/products/${encodeURIComponent(id)}`); if (!r.ok) { res.statusCode = 404; return res.end(); }
       const p = decDoc(await r.json()), m = /^data:([^;]+);base64,(.*)$/.exec(p.image || '');
@@ -205,6 +268,7 @@ module.exports = async (req, res) => {
       if (!m) { res.statusCode = 404; return res.end(); }
       res.setHeader('Content-Type', m[1]); res.setHeader('Cache-Control', 'public, s-maxage=86400, max-age=86400'); return res.end(Buffer.from(m[2], 'base64'));
     }
+    if (t === 'file' && String(id || '') === IXKEY + '.txt') { res.setHeader('Content-Type', 'text/plain'); res.setHeader('Cache-Control', 's-maxage=86400'); return res.end(IXKEY); }
     if (t === 'file') {
       const f = String(id || '').toLowerCase();
       const nf = c => { res.statusCode = 404; res.setHeader('Cache-Control', 'no-store'); return res.end('Not found'); };
@@ -220,8 +284,20 @@ module.exports = async (req, res) => {
     const [s, cats, prodsAll] = await Promise.all([settings(), list('categories'), list('products')]);
     SLUGS = slugMap(prodsAll); CSLUGS = slugMap(cats);
     const prods = prodsAll.filter(p => p.active !== false);
+    if (t === 'blog' || t === 'post' || t === 'sitemap' || t === 'llms') { try { POSTS = (await list('posts')).filter(x => x.published).sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))); } catch (e) { POSTS = []; } }
+    if (t === 'blog') return html(200, blogIndex(o, s, POSTS));
+    if (t === 'post') { const p = POSTS.find(x => (x.slug ? slugify(x.slug) : slugify(x.title)) === id); return p ? html(200, postPage(o, s, p, cats, prods)) : html(404, shell(o, s, { title: 'Not found', desc: 'Not found', canonical: o + '/blog', body: '<h1>Article not found</h1><a class="btn" href="/blog">Blog</a>', noindex: true }), 'no-store'); }
+    if (t === 'guide') return html(200, guidePage(o, s), 's-maxage=3600');
     if (t === 'feed') { const s = await settings(); res.setHeader('Content-Type', 'application/xml; charset=utf-8'); res.setHeader('Cache-Control', 's-maxage=1800'); return res.end(feed(o, s, cats, prods)); }
-    if (t === 'sitemap') { res.setHeader('Content-Type', 'application/xml'); res.setHeader('Cache-Control', 's-maxage=1800'); return res.end(sitemap(o, cats, prods)); }
+    if (t === 'llms') { const cn = cats.map(c => `- [${c.name}](${cUrl(c, o)})`).join('\n'); res.setHeader('Content-Type', 'text/plain; charset=utf-8'); res.setHeader('Cache-Control', 's-maxage=3600'); return res.end(`# ${s.name || 'Rocero'}\n\n> Online store in Nigeria. Genuine brand-new products with warranty, secure Paystack payment, delivery in 24 hours in Lagos and 72 hours in other states, free pickup at 63 Jagunmolu Street, Somolu, Bariga, Lagos.\n\n## Categories\n${cn}\n\n## Info\n- [Blog](${o}/blog)\n- [Buyer protection](${o}/info/buyer-protection)\n- [Contact](${o}/info/contact)\n- [Delivery](${o}/policy/delivery)\n- [Returns](${o}/policy/return)\n- [Privacy](${o}/policy/privacy)\n- [Sitemap](${o}/sitemap.xml)\n`); }
+    if (t === 'indexnow') {
+      const p = prodsAll.find(x => x.id === id), urls = [o + '/'];
+      if (p) { urls.push(pUrl(p, o)); const c = cats.find(x => x.id === p.cat); if (c) urls.push(cUrl(c, o)); }
+      const host = new URL(o).host;
+      const r = await fetch('https://api.indexnow.org/indexnow', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ host, key: IXKEY, keyLocation: `${o}/${IXKEY}.txt`, urlList: urls }) }).catch(() => null);
+      res.setHeader('Content-Type', 'application/json'); res.setHeader('Cache-Control', 'no-store'); return res.end(JSON.stringify({ ok: !!r && r.status < 300, status: r && r.status, urls }));
+    }
+    if (t === 'sitemap') { res.setHeader('Content-Type', 'application/xml'); res.setHeader('Cache-Control', 's-maxage=1800'); return res.end(sitemap(o, cats, prods, POSTS)); }
     if (t === 'p') {
       let p = prodsAll.find(x => x.id === id);
       const viaId = !!p;
