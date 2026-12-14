@@ -614,11 +614,11 @@ function header(){
 const BLANK='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 const cimg=p=>(p.image===undefined&&!p.imgv)?BLANK:(p.imgv&&(p.image===undefined||String(p.image).startsWith('data:')))?'/img/'+encodeURIComponent(p.id)+'?v='+p.imgv:img(p);
 function card(p,i){
-  const r=rate(p),inW=DB.wish.includes(p.id),out=false,top=typeof i==='number'&&i<2;
-  return `<div class="card">${p.discount?`<span class="off">-${dpct(p)}%</span>`:''}<button class="heart" data-a="wish" data-id="${p.id}">${inW?'❤️':'♡'}</button>
+  const r=rate(p),inW=DB.wish.includes(p.id),out=false,top=typeof i==='number'&&i<2,dd=p.discount&&S.sort!=='best';
+  return `<div class="card">${dd?`<span class="off">-${dpct(p)}%</span>`:''}<button class="heart" data-a="wish" data-id="${p.id}">${inW?'❤️':'♡'}</button>
   <img src="${cimg(p)}" alt="${esc(p.name)}" width="400" height="400" ${top?'fetchpriority="high"':'loading="lazy"'} decoding="async" onload="if(this.naturalWidth>1)this.classList.add('ld')" data-a="view" data-id="${p.id}"><div class="b"><a class="nm pl" href="/p/${pSlug(p)}" data-a="view" data-id="${p.id}">${esc(p.name)}</a>
   <div class="stars">${r.n?stars(r.avg)+` <span class="mut">(${r.n})</span>`:'<span class="mut">No reviews</span>'}</div>
-  <div class="price">${fmt(fprice(p))}${p.discount?`<span class="old">${fmt(p.price)}</span>`:''}</div>
+  <div class="price">${dd?fmt(fprice(p)):fmt(p.price)}${dd?`<span class="old">${fmt(p.price)}</span>`:''}</div>
   ${instOk(p)?'<div class="mut" style="color:var(--green)">💳 Installments available</div>':''}${p.cbEarn&&pCb(p)>0?`<div class="mut" style="color:var(--green)">🎁 ${fmt(pCb(p))} cashback</div>`:''}
   ${S.sort==='best'&&warMonths(p)>0?`<div class="mut" style="color:var(--green)">🛡️ ${esc(p.warranty)} warranty</div>`:''}${S.sort==='near'&&p.locState?`<div class="mut">📍 ${esc(p.locLga?p.locLga+', ':'')}${esc(p.locState)}</div>`:''}
   <div class="mut" style="${Number(p.stock)>0&&Number(p.stock)<=5?'color:#dc2626;font-weight:700':''}">In stock${Number(p.stock)>0?' · '+p.stock+' left':''}</div>
