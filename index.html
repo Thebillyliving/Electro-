@@ -82,7 +82,14 @@ label.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:13p
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
 th{font-size:11px;text-transform:uppercase;color:var(--mut);white-space:nowrap}
 .scroll{overflow-x:auto}.thumb{width:38px;height:38px;border-radius:6px;object-fit:cover}
-.foot{background:var(--nav);color:#d4d4d4;border-top:4px solid var(--green);padding:24px 0;margin-top:24px;font-size:13px}
+.atc{background:#fff!important;color:#15803d!important;border:2px solid #15803d!important}.atc:hover{background:#ecfdf3!important}.atc:disabled{opacity:.5}
+.hamb{background:none;border:0;padding:6px 8px 6px 0;cursor:pointer;color:var(--ink);line-height:0}
+.drawer.left{right:auto;left:0;box-shadow:4px 0 24px rgba(0,0,0,.2)}.mrow{display:flex;align-items:center;gap:14px;width:100%;background:none;border:0;padding:13px 6px;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;text-align:left;border-bottom:1px solid var(--line)}.mrow svg{flex:none}.mhd{display:flex;align-items:center;gap:12px;padding:8px 4px 14px}
+.pf-cover{height:120px;border-radius:14px 14px 0 0;background:linear-gradient(135deg,#c04a00,#f97316 55%,#15803d)}.pf-av{width:112px;height:112px;border-radius:50%;border:4px solid #fff;margin:-56px auto 0;position:relative;background:#e5e7eb}.pf-av .avi{width:104px;height:104px}.pf-av .avi svg{width:56px;height:56px}.pf-cam{position:absolute;right:0;bottom:2px;width:34px;height:34px;border-radius:50%;background:#e4e6eb;border:2px solid #fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#111}
+.pf-name{text-align:center;font-size:24px;font-weight:800;margin-top:6px}.pf-sub{text-align:center;color:var(--mut);font-size:13px}.pf-stats{text-align:center;font-weight:700;margin:10px 0;font-size:14px}.pf-btns{display:flex;gap:8px;margin:8px 0}.pf-btns .btn{flex:1;text-align:center;padding:11px}
+.pf-tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin:10px 0;scrollbar-width:none}.pf-tabs::-webkit-scrollbar{display:none}.pf-tabs button{background:none;border:0;padding:10px 14px;font-weight:700;font-size:15px;color:#4b4f56;border-radius:99px;cursor:pointer;white-space:nowrap}.pf-tabs button.on{background:#e7f3ec;color:#15803d}
+.pf-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}.pf-card h4{margin:0 0 6px;font-size:16px}
+.snav{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;width:min(94%,520px);background:#fff;border-radius:99px;box-shadow:0 4px 22px rgba(0,0,0,.22);display:flex;justify-content:space-around;padding:6px 8px;z-index:30}.snav button{background:none;border:0;color:#3a3b3c;position:relative;padding:9px 16px;border-radius:99px;cursor:pointer;line-height:0}.snav button.on{color:var(--green);background:#ecfdf3}.snav .badge{top:2px;right:6px;background:#dc2626}.avt{background:none;border:0;cursor:pointer;display:flex;align-items:center;gap:6px;padding:2px;font-size:13px;color:var(--ink)}.avi{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#e5e7eb;display:flex;align-items:center;justify-content:center;color:#6b7280}.avi svg{width:24px;height:24px}.foot{background:var(--nav);color:#d4d4d4;border-top:4px solid var(--green);padding:24px 0 96px;margin-top:24px;font-size:13px}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:99}
 #toast div{background:#111;color:#fff;padding:10px 16px;border-radius:8px;margin-top:6px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .adm{display:flex;min-height:100vh}
@@ -123,6 +130,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);box-sh
 .vt{border-collapse:separate;border-spacing:0;min-width:980px;width:100%}.vt th,.vt td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:8px;vertical-align:top;text-align:left;background:#fff}
 .vt th{position:sticky;top:0;z-index:2;background:#fafaf7;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
 .vt .vc1{position:sticky;left:46px;z-index:1;min-width:170px;background:#fff}.vt th.vc1{z-index:3;background:#fafaf7}.vt .vn{position:sticky;left:0;z-index:1;width:46px;min-width:46px;max-width:46px;text-align:center;font-weight:800;color:var(--acc2);background:#fafaf7}.vt th.vn{z-index:3}.vt th{border-bottom:2px solid #d9d6cc}.vt tr.vplus td{background:#fafaf7;border-right:0}.vplusb{position:sticky;left:10px;display:inline-flex;align-items:center;gap:8px;border:2px dashed var(--acc);color:var(--acc2);background:#fff;border-radius:12px;padding:10px 16px;font-weight:800;font-size:15px;cursor:pointer}.vplusb b{font-size:22px;line-height:1}.vplusb.g{border-style:solid;border-color:var(--line);color:#555;font-weight:600;font-size:13px;margin-left:8px;position:static}
+.vt input:disabled,.vt textarea:disabled,.vt select:disabled{background:#f6f6f2;color:#222;opacity:1;border-color:transparent;-webkit-text-fill-color:#222}.vt tr.ved td{background:#f0fdf4}.vt tr.ved .vc1{background:#f0fdf4}.vsave{position:sticky;left:6px;display:block;margin-top:8px;background:#15803d;color:#fff;border:0;border-radius:99px;padding:9px 16px;font-weight:800;box-shadow:0 4px 14px rgba(21,128,61,.5);z-index:4;cursor:pointer}
 .vt .vl{border-left:4px solid var(--acc)}.vt th.vl{color:var(--acc2)}
 .vt input,.vt textarea{min-width:110px;padding:7px 8px;border-radius:8px;font-size:13px}.vt textarea{min-width:170px;resize:vertical}
 .vimg{display:block;width:64px;height:64px;object-fit:cover;border-radius:10px;background:#f1f1ec;margin-bottom:6px}.vadd{cursor:pointer;white-space:nowrap}
@@ -320,8 +328,9 @@ function loadScript(u){return new Promise((r,j)=>{const x=document.createElement
 async function cloudInit(){
   const b='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
   await loadOrdered([b+'app-compat.js',b+'auth-compat.js',b+'firestore-compat.js']);
-  firebase.initializeApp(FIREBASE_CONFIG);fs=firebase.firestore();au=firebase.auth();
+  firebase.initializeApp(FIREBASE_CONFIG);fs=firebase.firestore();au=firebase.auth();try{au.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{})}catch(e){}
 }
+let AUTHED=false,AUTHTRY=0;
 const docs=q=>q.docs.map(d=>({...d.data(),id:d.id}));
 const snapOf=l=>Object.fromEntries(l.map(x=>[x.id,JSON.stringify(x)]));
 async function pull(col){DB[col]=docs(await fs.collection(col).get());SNAP[col]=snapOf(DB[col])}
@@ -480,7 +489,8 @@ async function onAuth(u){
   if(!DB.session.admin)DB.users=[];SNAP.users={};
   if(u){
     let prof=null,adm=false;
-    try{const d=await fs.doc('users/'+u.uid).get();if(d.exists)prof={...d.data(),id:u.uid}}catch(e){}
+    let perr=false;for(let k=0;k<3&&!prof;k++){try{const d=await fs.doc('users/'+u.uid).get();perr=false;if(d.exists)prof={...d.data(),id:u.uid};break}catch(e){perr=true;await new Promise(r=>setTimeout(r,700))}}
+    if(!prof&&perr&&AUTHTRY<4){AUTHTRY++;setTimeout(()=>{if(au.currentUser)onAuth(au.currentUser).then(()=>{if(S.view!=='admin')renderStore()})},4000)}
     try{adm=(await fs.doc('admins/'+u.uid).get()).exists}catch(e){}
     if(prof&&prof.blocked&&!adm){toast('Account blocked. Contact support.');await au.signOut();return}
     DB.session.admin=adm;DB.session.user=prof?u.uid:null;
@@ -500,7 +510,7 @@ async function boot(){
     await sdk;
     await Promise.all([...PUB.map(c=>pull(c).catch(()=>{DB[c]=[];SNAP[c]={}})),pullSettings().catch(()=>{})]);
     READY=true;
-    au.onAuthStateChanged(async u=>{await onAuth(u);route()});
+    au.onAuthStateChanged(async u=>{await onAuth(u);AUTHED=true;try{localStorage.setItem('rc_in',u?'1':'')}catch(e){}route()});
   }catch(e){document.body.innerHTML='<div class="empty">Could not connect to Firebase: '+esc(e.message)+'</div>'}
 }
 const PAIDK='electro_paid';
@@ -597,17 +607,17 @@ function route(){closeModal();closeDrawer();{const k=Object.keys(PATHH).find(x=>
   if(m&&m[1]==='c'&&cat(m[2]).name!=='Uncategorised'){S.view='home';S.cat=m[2]}
   renderStore();
   if(m&&m[1]==='p'&&DB.products.some(x=>x.id===m[2]))viewProduct(m[2])}
+const IC={home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/>',bell:'<path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21a2 2 0 0 0 4 0"/>',box:'<path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/>',heart:'<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/>',cart:'<circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M3 4h2.5l2.4 11h10l2-8H7"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',truck:'<path d="M2 6h11v10H2zM13 9h4l3 3v4h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>',wallet:'<path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7l12-3v3M17 14h2"/>',book:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',out:'<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>',user:'<circle cx="12" cy="9" r="4"/><path d="M4 21c1-4.5 4-6 8-6s7 1.5 8 6"/>'};
+const svg=n=>`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const avatar=u=>u&&u.photo?`<img class="avi" src="${u.photo}" alt="" width="40" height="40">`:`<span class="avi">${svg('user')}</span>`;
+function bnav(){const nn=(DB.notes||[]).filter(x=>!x.read).length,bd=n=>n?`<span class="badge">${n}</span>`:'',on=S.view==='home'&&!S.cat&&!S.q;
+  return `<nav class="snav" aria-label="Main"><button data-a="hhome" aria-label="Home" class="${on?'on':''}">${svg('home')}</button><button data-a="bell" aria-label="Notifications">${svg('bell')}${bd(nn)}</button><button data-a="myorders" aria-label="Orders">${svg('box')}</button><button data-a="wishlist" aria-label="Wishlist">${svg('heart')}${bd(DB.wish.length)}</button><button data-a="cart" aria-label="Cart">${svg('cart')}${bd(cartCount())}</button></nav>`}
 function header(){
   const u=DB.session.user?DB.users.find(x=>x.id===DB.session.user):null;
   return `<div class="hdr"><div class="wrap"><div class="top">
-  <div class="logo" data-a="home"><img src="${LOGO_O}" width="360" height="73" alt="${esc(DB.settings.name)}"></div>
+  <button class="hamb" data-a="menu" aria-label="Menu">${svg('menu')}</button><div class="logo" data-a="home"><img src="${LOGO_O}" width="360" height="73" alt="${esc(DB.settings.name)}"></div>
   <div class="search"><input id="q" placeholder="Search products..." value="${esc(S.q)}"><button class="btn" data-a="home">Search</button><div id="sug"></div></div>
-  <button class="ico" data-a="account">👤 ${u?esc(u.name.split(' ')[0]):'Login'}</button>
-  <button class="ico" data-a="hhome">🏠 Home</button>
-  <button class="ico" data-a="bell" aria-label="Notifications">🔔${(()=>{const n=(DB.notes||[]).filter(x=>!x.read).length;return n?`<span class="badge">${n}</span>`:''})()}</button>
-  <button class="ico" data-a="myorders">📦 Orders</button>
-  <button class="ico" data-a="wishlist">♡ Wishlist${DB.wish.length?`<span class="badge">${DB.wish.length}</span>`:''}</button>
-  <button class="ico" data-a="cart">🛒 Cart${cartCount()?`<span class="badge">${cartCount()}</span>`:''}</button>
+  <button class="avt" data-a="account" aria-label="${u?'My profile':'Login'}">${avatar(u)}${u?'':(AUTHED||!(()=>{try{return localStorage.getItem('rc_in')}catch(e){return ''}})()?'<span>Login</span>':'')}</button>
   ${isApp()?'':'<button class="ico" data-a="install">📲 Install app</button>'}
   </div></div></div>`;
 }
@@ -622,7 +632,7 @@ function card(p,i){
   ${instOk(p)?'<div class="mut" style="color:var(--green)">💳 Installments available</div>':''}${p.cbEarn&&pCb(p)>0?`<div class="mut" style="color:var(--green)">🎁 ${fmt(pCb(p))} cashback</div>`:''}
   ${p.cond&&p.cond!=='Brand new'?`<div class="mut"><b>${esc(p.cond)}</b></div>`:''}${S.sort==='best'&&warMonths(p)>0?`<div class="mut" style="color:var(--green)">🛡️ ${esc(p.warranty)} warranty</div>`:''}${S.sort==='near'&&p.locState?`<div class="mut">📍 ${esc(p.locLga?p.locLga+', ':'')}${esc(p.locState)}</div>`:''}
   <div class="mut" style="${Number(p.stock)>0&&Number(p.stock)<=5?'color:#dc2626;font-weight:700':''}">In stock${Number(p.stock)>0?' · '+p.stock+' left':''}</div>
-  <button class="btn sm" data-a="add" data-id="${p.id}" ${out?'disabled':''}>Add to cart</button></div></div>`;
+  <button class="btn sm atc" data-a="add" data-id="${p.id}" ${out?'disabled':''}>Add to cart</button></div></div>`;
 }
 /* ---- smart search ---- */
 const SYN=[['generator','gen','genset','petrol','diesel','power','light'],['fridge','refrigerator','freezer','cooler'],['ac','aircon','airconditioner','air','conditioner','split','cooling'],['tv','television','smart','screen','led','display'],['phone','mobile','smartphone','handset','android','iphone','cellphone','tecno','infinix','samsung'],['laptop','notebook','computer','pc','macbook','hp','dell','lenovo'],['inverter','ups','battery','backup'],['solar','panel','sun'],['washer','washing','laundry','machine'],['microwave','oven','toaster','bake'],['fan','standing','ceiling','ventilator'],['blender','mixer','juicer','grinder'],['iron','pressing','steam'],['cooker','stove','gas','burner'],['headphone','earphone','earbud','airpod','headset'],['pump','borehole','water','pumping'],['drill','tool','grinder','welding','cutter'],['router','wifi','modem','network','mifi'],['camera','cctv','security','surveillance'],['speaker','sound','bluetooth','home theatre','soundbar']];
@@ -699,7 +709,7 @@ function renderStore(){
     const flash=DB.products.filter(p=>p.active&&p.flash);
     const feat=DB.products.filter(p=>p.active&&p.featured);
     const brands=[...new Set(DB.products.filter(p=>p.active).map(p=>p.brand))].sort();
-    main=`<div class="sorts">${[['best','🏆 Best deal'],['near','📍 Near me'],['disc','🏷️ Discount']].map(x=>`<span class="chip ${S.sort===x[0]?'on':''}" data-a="sortm" data-id="${x[0]}">${x[1]}</span>`).join('')}</div><div class="cats">
+    main=`<div class="sorts">${[['best','🏆 Best deal'],['near','📍 Near me'],['disc','🏷️ Discount']].map(x=>`<span class="chip ${S.sort===x[0]?'on':''}" data-a="sortm" data-id="${x[0]}">${x[0]==='disc'&&!firstOrderDone()?'🔒 Discount':x[1]}</span>`).join('')}</div><div class="cats">
       <a class="chip pl ${S.cat===''?'on':''}" href="/" data-a="setcat" data-id="">All</a>
       ${catsOrd().map(c=>`<a class="chip pl ${S.cat===c.id?'on':''}" href="/c/${cSlug(c)}" data-a="setcat" data-id="${c.id}">${c.icon} ${esc(c.name)}</a>`).join('')}</div>
       ${b&&!S.cat&&!S.q?`<div class="hero" id="hero" style="background:${b.img?`linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.42)),url('${b.img}') center/cover`:`linear-gradient(135deg,${b.color},#141414)`}"><div>${b.title?`<h2>${esc(b.title)}</h2>`:''}${b.sub?`<p>${esc(b.sub)}</p>`:''}${(b.btn!==undefined?b.btn:(b.cat?'Shop now':''))?`<button class="btn ghost" data-a="setcat" data-id="${b.cat||''}">${esc(b.btn!==undefined?b.btn:'Shop now')}</button>`:''}</div>${b.icon&&!b.img?`<div class="big">${b.icon}</div>`:''}</div>`:''}
@@ -733,7 +743,7 @@ function renderStore(){
   <div class="foot"><div class="wrap"><div class="row sp"><div><b style="color:#fff">${esc(s.name)}</b><br>${esc(s.tagline)}<br>${esc(s.address)}</div>
   <div>📞 ${esc(s.phone)}<br>✉️ ${esc(s.email)}<br><a href="https://wa.me/${esc(s.whatsapp)}" target="_blank" style="color:#86efac">WhatsApp us</a>${socHtml(s,'#cbd5e1')?`<div style="margin-top:4px">${socHtml(s,'#cbd5e1')}</div>`:''}</div>
   <div><a href="/policy/privacy" style="color:#cbd5e1">Privacy</a> · <a href="/policy/terms" style="color:#cbd5e1">Terms</a><br><a href="/policy/refund" style="color:#cbd5e1">Refunds</a> · <a href="/policy/delivery" style="color:#cbd5e1">Delivery</a><br><a href="#" data-a="pollist" style="color:#cbd5e1">All policies</a><br><a href="/guide" style="color:#cbd5e1">How to shop</a> · <a href="#" data-a="tour" style="color:#cbd5e1">Take the tour</a> · <a href="/blog" style="color:#cbd5e1">Blog</a> · <a href="/info/contact" style="color:#cbd5e1">Contact</a> · <a href="/info/about" style="color:#cbd5e1">About</a><br><a href="/info/buyer-protection" style="color:#cbd5e1">Buyer protection</a><br><a href="/info/dispute" style="color:#cbd5e1">Disputes</a> · <a href="/info/payment-security" style="color:#cbd5e1">Payment security</a> · <a href="/admin" style="color:#94a3b8">Admin login</a></div></div>
-  <div class="trust" style="margin-top:12px;font-size:12px;color:#cbd5e1;display:flex;gap:14px;flex-wrap:wrap">🔒 Secure Paystack payment · 🛡️ Warranty on items · 🚚 24h Lagos, 72h other states · 🏬 Free pickup in Bariga</div></div></div>`;
+  <div class="trust" style="margin-top:12px;font-size:12px;color:#cbd5e1;display:flex;gap:14px;flex-wrap:wrap">🔒 Secure Paystack payment · 🛡️ Warranty on items · 🚚 24h Lagos, 72h other states · 🏬 Free pickup in Bariga</div></div></div>${bnav()}`;
   if(S.view==='home'){renderGrid();const so=$('[data-i=sort]');if(so)so.value=S.sort;tick();const c=$('.cats');if(c){requestAnimationFrame(()=>{c.scrollLeft=CATX;const on=c.querySelector('.chip.on');if(on){const a=on.getBoundingClientRect(),b=c.getBoundingClientRect();c.scrollTo({left:c.scrollLeft+(a.left+a.width/2)-(b.left+b.width/2),behavior:'smooth'})}})}}
   urlSync();applySeo();initGA();tourAuto();
   if(S.view==='track')setTimeout(trkMaps,30);else trkStop();
@@ -754,13 +764,13 @@ function viewProduct(id){
   ${instOk(p)?(()=>{const pr=fprice(p),dp=Math.round(pr*minDep()/100),m=monthsN();return `<div style="background:#fff7ed;border:1px dashed var(--acc);border-radius:8px;padding:8px;margin:6px 0;font-size:13px">💳 <b>Pay in installments:</b> from ${fmt(dp)} (${minDep()}%) now, then ${m} × ${fmt(Math.round((pr-dp)/m))} monthly <span class="mut">(delivery and VAT added at checkout)</span></div>`})():''}
   <p style="margin:8px 0"><span class="tag ${Number(p.stock)>0&&Number(p.stock)<=5?'bad':'ok'}">In stock${Number(p.stock)>0?' · '+p.stock+' left':''}</span> <span class="tag">${esc(p.cond||'Brand new')}</span> <span class="tag">Warranty: ${esc(p.warranty||'N/A')}</span></p>
   <div class="row"><div class="qty"><button data-a="qminus">−</button><span id="pq">1</span><button data-a="qplus" data-id="${p.id}">+</button></div>
-  <button class="btn" data-a="addq" data-id="${p.id}">Add to cart</button>
+  <button class="btn atc" data-a="addq" data-id="${p.id}">Add to cart</button>
   <button class="btn dark" data-a="buynow" data-id="${p.id}">Buy now</button></div>
   <div class="row" style="margin-top:8px">${p.spin?`<button class="btn ghost sm" data-a="spin" data-id="${p.id}">🔄 360° view</button>`:''}<button class="btn ghost sm" data-a="wish" data-id="${p.id}">♡ Wishlist</button>
   <a class="btn ghost sm" target="_blank" href="https://wa.me/${esc(DB.settings.whatsapp)}?text=${encodeURIComponent('Hi, I am interested in: '+p.name)}">💬 Ask on WhatsApp</a>
   <a class="btn ghost sm" target="_blank" href="https://wa.me/?text=${encodeURIComponent(p.name+' - '+fmt(fprice(p))+' on '+DB.settings.name+': '+pLink(p))}">📤 Share</a></div></div></div>
   <h4 style="margin:14px 0 6px">Description</h4><p id="pdesc" class="${String(cleanDesc(p.desc)).length>140?'dclamp':''}" style="white-space:pre-line">${esc(cleanDesc(p.desc))}</p>${String(cleanDesc(p.desc)).length>140?'<button class="dmore" data-a="dmore">See more</button>':''}
-  ${specs.length?`<h4 style="margin:14px 0 6px">Specifications</h4><table>${specs.map(s=>`<tr><td><b>${esc(s[0])}</b></td><td>${esc(s[1])}</td></tr>`).join('')}</table>`:''}
+  ${specs.length?`<h4 style="margin:14px 0 6px">Specifications</h4><table id="spectb">${specs.map((s,i)=>`<tr${i>10?' class="sx" style="display:none"':''}><td><b>${esc(s[0])}</b></td><td>${esc(s[1])}</td></tr>`).join('')}</table>${specs.length>11?'<button class="btn ghost sm" data-a="specmore" style="margin-top:6px">See more</button>':''}`:''}
   <h4 style="margin:14px 0 6px">Reviews</h4>${revs.length?revs.map(x=>`<div style="margin-bottom:8px"><span class="stars">${stars(x.rating)}</span> <b>${esc(x.name)}</b> <span class="mut">${dstr(x.date)}</span><div>${esc(x.text)}</div></div>`).join(''):'<div class="mut">Be the first to review.</div>'}
   <form data-f="review" data-id="${p.id}" style="margin-top:8px"><div class="two"><input name="name" placeholder="Your name" required value="${esc(DB.session.user?DB.users.find(u=>u.id===DB.session.user).name:'')}"><select name="rating"><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select></div>
   <textarea name="text" placeholder="Write a review" required></textarea><button class="btn sm" style="margin-top:6px">Submit review</button></form>
@@ -859,6 +869,7 @@ function checkout(){
   const u=DB.users.find(x=>x.id===DB.session.user),sub=cartSub(),cd=couponDiscount(COUPON,sub),s=DB.settings;
   modal(`<h3>Checkout</h3><form data-f="order"><div class="two"><div><label>Full name</label><input name="name" required value="${esc(u.name)}"></div><div><label>Phone</label><input name="phone" type="tel" required value="${esc(u.phone||'')}"></div></div>
   <label>How will you pay?</label><select name="payment" data-i="chpay">${s.card?'<option value="card">Card</option>':''}${s.transfer?'<option value="transfer">Bank transfer</option>':''}${(s.card||s.transfer)&&cartLines().length&&cartLines().every(({p})=>instOk(p))?'<option value="installment">Pay in installments</option>':''}</select>
+  ${(()=>{const bad=cartLines().filter(({p})=>!instOk(p));return bad.length?`<div class="mut" style="margin:-4px 0 8px;font-size:12px">💳 Installments are off because ${bad.map(({p})=>esc(p.name)).join(', ')} ${bad.length>1?'do':'does'} not allow part payment. Buy it separately to pay in installments.</div>`:(s.card||s.transfer)?'<div class="mut" style="margin:-4px 0 8px;font-size:12px">💳 Want to pay part now? Choose “Pay in installments” above.</div>':''})()}
   <div id="depwrap" style="display:none"><label>Deposit you pay now (the rest is split monthly)</label><select name="instDep" data-i="chdep">${[...new Set([minDep(),20,30,40,50,60,70])].filter(x=>x>=minDep()&&x<=90).sort((a,b)=>a-b).map(x=>`<option value="${x}">${x}%</option>`).join('')}</select></div>
   <div id="cbbox">${cbBox()}</div>
   <div class="sumbox" id="sum">${sumHtml(sub,cd.d)}</div>
@@ -1017,19 +1028,45 @@ async function cbCredit(o){
   }catch(e){o.cbCredited=false;cbErrShow(e)}
 }
 function cbErrShow(e){console.error(e);toast('Cashback: '+(e.code==='permission-denied'?'not allowed. Publish the new Firestore rules.':e.message))}
-function profileView(){
-  const uid=DB.session.user;if(!uid)return `<div class="sec"><h3>My profile</h3><div class="empty">Please login</div><div class="row end"><button class="btn" data-a="account">Login</button></div></div>`;
+function profileBody(){
+  const uid=DB.session.user;if(!uid)return `<h3>My profile</h3><div class="empty">Please login</div><div class="row end"><button class="btn" data-a="account">Login</button></div></div>`;
   const u=DB.users.find(x=>x.id===uid)||{},w=wallet(uid),held=cbHeld(uid),av=cbAvail(uid),ad=u.addrs||[];
-  return `<div class="sec"><a href="#" data-a="home" class="back">← Back to shop</a>
-  <div class="balcard"><div class="mut" style="color:#d1fae5">My balance</div><div class="bigbal">${fmt(av)}</div><div style="font-size:12px;opacity:.85">Earned ${fmt(w.earned||0)} · Used ${fmt(w.spent||0)}${held?' · On hold '+fmt(held):''}</div><div class="row" style="margin-top:10px"><button class="btn sm" style="background:#fff;color:#166534" data-a="cashback">View history</button></div></div>
+  return `<div class="sec">  <div class="balcard"><div class="mut" style="color:#d1fae5">My balance</div><div class="bigbal">${fmt(av)}</div><div style="font-size:12px;opacity:.85">Earned ${fmt(w.earned||0)} · Used ${fmt(w.spent||0)}${held?' · On hold '+fmt(held):''}</div><div class="row" style="margin-top:10px"><button class="btn sm" style="background:#fff;color:#166534" data-a="cashback">View history</button></div></div>
   <p class="mut" style="margin:8px 0">Use your balance at checkout. Tap <b>Use my balance</b> and it comes off your order total.</p>
   <h3 style="margin-top:14px">My details</h3>
+  <div class="row" style="align-items:center;gap:12px;margin:4px 0 10px"><span style="width:64px;height:64px;display:block">${avatar(u).replace('class="avi"','class="avi" style="width:64px;height:64px"')}</span><label class="btn ghost sm" style="cursor:pointer">📷 ${u.photo?'Change':'Add'} profile photo<input type="file" accept="image/*" hidden data-upic="1"></label>${u.photo?'<button class="btn ghost sm" data-a="upicdel">Remove</button>':''}</div>
   <form data-f="profile"><div class="two"><div><label>Full name</label><input name="name" required value="${esc(u.name||'')}"></div><div><label>Phone</label><input name="phone" type="tel" value="${esc(u.phone||'')}"></div></div><label>Email</label><input value="${esc(u.email||'(you sign in with your phone number)')}" disabled>${u.email?(u.emailVerified?'<div style="margin:6px 0"><span class="tag ok">✓ Email confirmed</span></div>':'<div style="margin:6px 0"><span class="tag warn">Email not confirmed</span> <button type="button" class="btn sm" data-a="vstart">Confirm my email</button></div>'):''}
   <label>Street address</label><input name="street" value="${esc(u.street||'')}" placeholder="House number and street">
   ${aboutFields(u)}<button class="btn" style="margin-top:10px">Save details</button></form>
   <h3 style="margin-top:14px">Saved addresses</h3>${ad.length?ad.map((a,i)=>`<div class="addrbox row sp"><div>${esc(a.label||a.address)}</div><button class="btn ghost sm" data-a="deladdr" data-id="${i}">Remove</button></div>`).join(''):'<div class="mut">None yet. You can save one when you choose delivery.</div>'}
   <div class="row" style="margin-top:14px"><button class="btn" data-a="myorders">My orders</button><button class="btn ghost" data-a="track">Track delivery</button><button class="btn dark" data-a="logout">Logout</button></div>
-  <h3 style="margin-top:22px">Settings</h3><div class="addrbox row sp"><div><b>Policies</b><div class="mut">Privacy, terms, refunds, delivery and more.</div></div><button class="btn ghost sm" data-a="pollist">View</button></div><div class="addrbox row sp"><div><b>Delete my account</b><div class="mut">Permanently removes your account and cashback balance.</div></div><button class="btn ghost sm" style="color:#dc2626" data-a="delacct">Delete</button></div></div>`;
+  <h3 style="margin-top:22px">Settings</h3><div class="addrbox row sp"><div><b>Policies</b><div class="mut">Privacy, terms, refunds, delivery and more.</div></div><button class="btn ghost sm" data-a="pollist">View</button></div><div class="addrbox row sp"><div><b>Delete my account</b><div class="mut">Permanently removes your account and cashback balance.</div></div><button class="btn ghost sm" style="color:#dc2626" data-a="delacct">Delete</button></div>`;
+}
+
+const sumLine=o=>`${esc(o.id)} · ${dstr(o.date)} · ${fmt(o.total)}`;
+function profileView(){
+  const uid=DB.session.user;if(!uid)return `<div class="sec"><h3>My profile</h3><div class="empty">Please login</div><div class="row end"><button class="btn" data-a="account">Login</button></div></div>`;
+  const u=DB.users.find(x=>x.id===uid)||{},av=cbAvail(uid),ords=DB.orders.filter(o=>o.userId===uid).slice().reverse(),wl=DB.products.filter(p=>DB.wish.includes(p.id)),cl=cartLines(),tab=S.ptab||'all',act=ords.filter(o=>o.status!=='Delivered'&&o.status!=='Cancelled');
+  const tabs=[['all','All'],['wish','Wishlist'],['cart','Cart'],['orders','Orders'],['deliv','Delivery']];
+  let c='';
+  if(tab==='wish')c=wl.length?`<div class="grid">${wl.map(card).join('')}</div>`:`<div class="pf-card"><h4>Nothing saved yet</h4><p class="mut">Tap the ♡ on any product to keep it here.</p><button class="btn" data-a="home">Browse products</button></div>${recs().length?`<div class="pf-card"><h4>✨ You may like</h4><div class="grid">${recs().slice(0,4).map(card).join('')}</div></div>`:''}`;
+  else if(tab==='cart')c=cl.length?`<div class="pf-card">${cl.map(({l,p})=>`<div class="row sp" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(p.name)} ×${l.qty}</span><b>${fmt(fprice(p)*l.qty)}</b></div>`).join('')}<div class="row sp" style="margin-top:8px"><b>Total</b><b>${fmt(cartSub())}</b></div><button class="btn full" style="margin-top:10px" data-a="cart">Open cart and checkout</button></div>`:`<div class="pf-card"><h4>Your cart is empty</h4><p class="mut">Add items and they wait here.</p><button class="btn" data-a="home">Start shopping</button></div>`;
+  else if(tab==='orders')c=ords.length?ords.slice(0,15).map(o=>`<div class="pf-card"><div class="row sp"><b>${esc(o.id)}</b>${stateTag(o.status)}</div><div class="mut">${sumLine(o)} · ${stateTag(o.payStatus)}</div><div class="mut">${o.items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</div></div>`).join('')+`<button class="btn full" data-a="myorders">Open full order details</button>`:`<div class="pf-card"><h4>No orders yet</h4><p class="mut">Your first order unlocks the 🏷️ Discount sorter.</p><button class="btn" data-a="home">Start shopping</button></div>`;
+  else if(tab==='deliv')c=act.length?act.map(trkCard).join(''):`<div class="pf-card"><h4>Nothing on the way</h4><p class="mut">Lagos orders arrive in 24 hours, other states in 72 hours. Free pickup at 63 Jagunmolu Street, Somolu, Bariga, Lagos.</p>${ords.length?'<button class="btn ghost" data-a="track">See past deliveries</button>':''}</div>`;
+  else c=`<div class="pf-card"><h4>At a glance</h4>
+    <div class="row sp" style="padding:6px 0"><span>🎁 Cashback balance</span><b>${fmt(av)}</b></div>
+    <div class="row sp" style="padding:6px 0"><span>📦 Orders</span><b>${ords.length}</b></div>
+    <div class="row sp" style="padding:6px 0"><span>♡ Wishlist</span><b>${wl.length}</b></div>
+    <div class="row sp" style="padding:6px 0"><span>📍 Near me address</span><b>${u.state?esc((u.lga?u.lga+', ':'')+u.state):'Not set'}</b></div>
+    <div class="row sp" style="padding:6px 0"><span>🏷️ Discount sorter</span><b>${firstOrderDone()?'Unlocked':'Locked until first order'}</b></div></div>
+  <div class="pf-card"><h4>💳 Installments</h4><p class="mut">Pay a small deposit now and the rest monthly on products marked Installments available.</p><button class="btn ghost sm" data-a="balance">View my balance</button></div>
+  ${act.length?`<div class="pf-card"><h4>🚚 On the way</h4>${act.slice(0,2).map(o=>`<div class="row sp"><span>${esc(o.id)}</span>${stateTag(o.status)}</div>`).join('')}<button class="btn ghost sm" data-a="pftab" data-id="deliv" style="margin-top:6px">Track delivery</button></div>`:''}
+  ${recs().length?`<div class="pf-card"><h4>✨ Picked for you</h4><div class="grid">${recs().slice(0,2).map(card).join('')}</div></div>`:''}
+  <div class="pf-card"><h4>Your details</h4><div id="pform">${profileBody()}</div></div>`;
+  return `<div class="sec" style="padding:0;overflow:hidden"><div class="pf-cover"></div><div class="pf-av">${avatar(u).replace('class="avi"','class="avi" style="width:104px;height:104px"')}<label class="pf-cam" aria-label="Change photo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><input type="file" accept="image/*" hidden data-upic="1"></label></div>
+  <div style="padding:0 14px 14px"><div class="pf-name">${esc(u.name||'')}</div><div class="pf-sub">${esc(u.email||'')}</div><div class="pf-stats">${ords.length} orders · ${wl.length} wishlist · ${fmt(av)} cashback</div>
+  <div class="pf-btns"><button class="btn green" data-a="pscroll">Edit details</button><button class="btn ghost" data-a="pftab" data-id="orders">My orders</button></div>
+  <div class="pf-tabs">${tabs.map(t=>`<button class="${tab===t[0]?'on':''}" data-a="pftab" data-id="${t[0]}">${t[1]}</button>`).join('')}</div>${c}</div></div>`;
 }
 function cashbackView(){
   const u=DB.session.user;if(!u)return `<div class="sec"><h3>🎁 My cashback</h3><div class="empty">Please login to see your cashback</div><div class="row end"><button class="btn" data-a="account">Login</button></div></div>`;
@@ -1478,8 +1515,8 @@ const SOCIALS=[['facebook','Facebook'],['instagram','Instagram'],['tiktok','TikT
 const socHtml=(s,col)=>SOCIALS.filter(x=>/^https:\/\//.test(s['soc_'+x[0]]||'')).map(x=>`<a href="${esc(s['soc_'+x[0]])}" target="_blank" rel="noopener me" style="color:${col}">${x[1]}</a>`).join(' · ');
 let TOUR={i:0};
 const TSTEPS=[['#q','Search','Type what you want, like "inverter" or "phone". Results update as you type.'],['.sorts','Best deal, Near me, Discount','🏆 Best deal shows items with the longest warranty first. 📍 Near me shows items closest to your address. 🏷️ Discount shows the biggest price cuts.'],['.cats','Categories','Slide sideways and tap a category to see only those products.'],['.card','Products','Tap a picture or name to see details, photos, specs and reviews. Tap Add to cart to buy.'],['[data-a=cart]','Your cart','Your items wait here. Pay securely online with Paystack, then choose pickup or delivery.'],['[data-a=myorders]','Orders','Track your order and delivery here.'],['[data-a=account]','Your account','Log in to save your address and use Near me, earn cashback and see your orders.']];
-function tourGo(n){document.querySelectorAll('.tg').forEach(e=>e.classList.remove('tg'));let i=n;while(i<TSTEPS.length&&!document.querySelector(TSTEPS[i][0]))i++;if(i>=TSTEPS.length)return tourEnd();TOUR.i=i;const st=TSTEPS[i],el=document.querySelector(st[0]);el.classList.add('tg');el.scrollIntoView({block:'center',behavior:'smooth'});
-  let b=document.getElementById('tour');if(!b){b=document.createElement('div');b.id='tour';document.body.appendChild(b)}const last=i>=TSTEPS.length-1;b.innerHTML='<b>'+esc(st[1])+'</b><div class="mut" style="margin-top:4px">'+esc(st[2])+'</div><div class="row sp"><span class="mut">'+(i+1)+' of '+TSTEPS.length+'</span><span><button class="btn ghost sm" data-a="tourskip">Skip</button> <button class="btn sm" data-a="'+(last?'tourskip':'tournext')+'">'+(last?'Done':'Next')+'</button></span></div>'}
+function tourGo(n){document.querySelectorAll('.tg').forEach(e=>e.classList.remove('tg'));let i=n;while(i<TSTEPS.length&&!document.querySelector(TSTEPS[i][0]))i++;if(i>=TSTEPS.length)return tourEnd();TOUR.i=i;const st=TSTEPS[i],el=document.querySelector(st[0]);el.classList.add('tg');if(!el.closest('.snav')&&!el.closest('.hdr'))el.scrollIntoView({block:'center',behavior:'smooth'});
+  let b=document.getElementById('tour');if(!b){b=document.createElement('div');b.id='tour';document.body.appendChild(b)}const up=!!el.closest('.snav');b.style.top=up?'0':'';b.style.bottom=up?'auto':'';b.style.borderTop=up?'0':'';b.style.borderBottom=up?'3px solid var(--acc)':'';const last=i>=TSTEPS.length-1;b.innerHTML='<b>'+esc(st[1])+'</b><div class="mut" style="margin-top:4px">'+esc(st[2])+'</div><div class="row sp"><span class="mut">'+(i+1)+' of '+TSTEPS.length+'</span><span><button class="btn ghost sm" data-a="tourskip">Skip</button> <button class="btn sm" data-a="'+(last?'tourskip':'tournext')+'">'+(last?'Done':'Next')+'</button></span></div>'}
 function tourEnd(){document.querySelectorAll('.tg').forEach(e=>e.classList.remove('tg'));const b=document.getElementById('tour');if(b)b.remove()}
 function tourStart(){closeModal();S.view='home';if(!document.querySelector('.sorts'))renderStore();window.scrollTo(0,0);setTimeout(()=>tourGo(0),250)}
 function tourAuto(){try{if(localStorage.getItem('rc_tour'))return;if(S.view!=='home'||HV().includes('admin')||DB.session.admin)return;localStorage.setItem('rc_tour','1')}catch(e){return}setTimeout(()=>{if(READY&&!$('#modal').innerHTML&&document.querySelector('#grid .card'))tourGo(0)},2500)}
@@ -1618,6 +1655,7 @@ function vTodos(){
     o.items.forEach(it=>{const v=vOf(it.id);if(!v||v.deleted||v.archived)return;const k=o.id+':'+it.id;if(v.done&&v.done[k])return;out.push({k,o,it,v})})});
   return out.sort((a,b)=>new Date(b.o.date)-new Date(a.o.date));
 }
+function vTouch(id){const e=A.ve&&A.ve[id];if(!e)return false;e.dirty=true;const b=document.querySelector('#vr-'+id+' .vsave');if(b)b.style.display='';return true}
 function vaultTab(){
   const q=(A.vq||'').toLowerCase(),t=A.vt==='rocero'?'rocero':'vendors',arch=A.va==='archive',n=vTodos().length;
   const vend=DB.vault.filter(v=>v.kind!=='rocero'&&!v.deleted&&(v.kind==='manual'||DB.products.some(p=>p.id===v.productId))),roc=DB.vault.filter(v=>v.kind==='rocero');
@@ -1628,24 +1666,25 @@ function vaultTab(){
   const dots=v=>`<td class="vdots"><button class="dots" data-a="vmenu" data-id="${v.id}" aria-label="Options">⋮</button></td>`;
   if(t==='vendors'){
     const rows=vend.filter(v=>!!v.archived===arch).map(v=>[DB.products.find(p=>p.id===v.productId)||null,v]).filter(([p,v])=>!q||((p?p.name+' '+(p.brand||'')+' '+(p.sku||''):(v.name||''))).toLowerCase().includes(q));
-    const plus=`<tr class="vplus"><td colspan="10"><button class="vplusb" data-a="vnew"><b>+</b> Add next row</button></td></tr>`;
-    return head+`<div class="mut" style="margin-bottom:6px">Tap + at the bottom to start the next row. Type in any cell, it saves by itself. Use ⋮ on a row for more.</div><div class="vwrap"><table class="vt"><tr><th class="vn">No.</th><th class="vc1">Product</th><th>Public price</th><th>Picture</th><th class="vl">Rocero</th><th>Price</th><th>Address</th><th>Phone number</th><th>WhatsApp number</th><th></th></tr>`+
-    (rows.length?rows.map(([p,v],ri)=>{const man=!p,wa=String(v.wa||'').replace(/\D/g,'').replace(/^0/,'234'),ph=String(v.phone||'').replace(/\s/g,'');
-      return `<tr id="vr-${v.id}"><td class="vn">${ri+1}</td><td class="vc1">${man?`<textarea rows="2" data-vf="name" data-id="${v.id}" placeholder="Product name">${esc(v.name)}</textarea>`:`<b>${esc(p.name)}</b><div class="mut">${esc(p.brand||'')} ${esc(p.sku||'')}</div><a class="lnk" data-a="pedit" data-id="${p.id}">🔗 Open product</a>`}</td>
-      <td>${man?`<input type="number" min="0" step="any" data-vf="pprice" data-id="${v.id}" value="${esc(v.pprice)}" placeholder="₦">`:`<b>${fmt(fprice(p))}</b>${p.discount?`<div class="mut"><s>${fmt(p.price)}</s></div>`:''}`}</td>
-      <td><img class="vimg" ${man&&!v.pic?'style="visibility:hidden"':`src="${v.pic||(p?img(p):'')}"`} alt=""><label class="btn ghost sm vadd">📷 ${v.pic?'Change':'Add'} picture<input type="file" accept="image/*" hidden data-vpic="pic" data-id="${v.id}"></label></td>
-      <td class="vl"><img class="vimg" ${v.rpic?`src="${v.rpic}"`:'style="visibility:hidden"'} alt=""><label class="btn ghost sm vadd">📷 ${v.rpic?'Change':'Add'} picture<input type="file" accept="image/*" hidden data-vpic="rpic" data-id="${v.id}"></label></td>
-      <td><input type="number" min="0" step="any" data-vf="rprice" data-id="${v.id}" value="${esc(v.rprice)}" placeholder="₦"></td>
-      <td><textarea rows="2" data-vf="addr" data-id="${v.id}" placeholder="Vendor address">${esc(v.addr)}</textarea><div class="vloc"><select data-vloc="st" data-id="${v.id}">${stOpts(v.st,'State')}</select><select data-vloc="lga" data-id="${v.id}" ${v.st?'':'disabled'}>${lgOpts(v.st,v.lga)}</select></div></td>
-      <td><input type="tel" data-vf="phone" data-id="${v.id}" value="${esc(v.phone)}" placeholder="080...">${ph?`<a class="lnk" href="tel:${esc(ph)}">📞 Call</a>`:''}</td>
-      <td><input type="tel" data-vf="wa" data-id="${v.id}" value="${esc(v.wa)}" placeholder="080...">${wa?`<a class="lnk" target="_blank" rel="noopener" href="https://wa.me/${wa}">💬 Chat</a>`:''}</td>${dots(v)}</tr>`}).join(''):`<tr><td colspan="10" class="empty">${arch?'Nothing archived':'Nothing here yet. Tap + below to add the first row.'}</td></tr>`)+(arch?'':plus)+`</table></div>`;
+    const plus=`<tr class="vplus"><td colspan="11"><button class="vplusb" data-a="vnew"><b>+</b> Add next row</button></td></tr>`;
+    return head+`<div class="mut" style="margin-bottom:6px">Tap + at the bottom to start the next row. Type in any cell, it saves by itself. Use ⋮ on a row for more.</div><div class="vwrap"><table class="vt"><tr><th class="vn">No.</th><th class="vc1">Product</th><th>Public price</th><th>Picture</th><th class="vl">Rocero</th><th>Price</th><th>Address</th><th>Vendor name</th><th>Phone number</th><th>WhatsApp number</th><th></th></tr>`+
+    (rows.length?rows.map(([p,v],ri)=>{const ed=!!(A.ve&&A.ve[v.id]),dis=ed?'':'disabled',man=!p,wa=String(v.wa||'').replace(/\D/g,'').replace(/^0/,'234'),ph=String(v.phone||'').replace(/\s/g,'');
+      return `<tr id="vr-${v.id}" class="${ed?'ved':''}"><td class="vn">${ri+1}</td><td class="vc1">${man?`<textarea ${dis} rows="2" data-vf="name" data-id="${v.id}" placeholder="Product name">${esc(v.name)}</textarea>`:ed?`<textarea rows="2" data-vp="name" data-id="${v.id}">${esc(p.name)}</textarea><div class="mut">${esc(p.brand||'')} ${esc(p.sku||'')}</div>`:`<b>${esc(p.name)}</b><div class="mut">${esc(p.brand||'')} ${esc(p.sku||'')}</div><a class="lnk" data-a="pedit" data-id="${p.id}">🔗 Open product</a>`}${ed?`<button class="vsave" data-a="vsave" data-id="${v.id}" style="display:${A.ve[v.id].dirty?'':'none'}">💾 Save</button>`:''}</td>
+      <td>${man?`<input ${dis} type="number" min="0" step="any" data-vf="pprice" data-id="${v.id}" value="${esc(v.pprice)}" placeholder="₦">`:ed?`<input type="number" min="0" step="any" data-vp="price" data-id="${v.id}" value="${esc(p.price)}" placeholder="₦">`:`<b>${fmt(fprice(p))}</b>${p.discount?`<div class="mut"><s>${fmt(p.price)}</s></div>`:''}`}</td>
+      <td><img class="vimg" ${man&&!v.pic?'style="visibility:hidden"':`src="${v.pic||(p?img(p):'')}"`} alt=""><label class="btn ghost sm vadd">📷 ${v.pic?'Change':'Add'} picture<input ${dis} type="file" accept="image/*" hidden data-vpic="pic" data-id="${v.id}"></label></td>
+      <td class="vl"><img class="vimg" ${v.rpic?`src="${v.rpic}"`:'style="visibility:hidden"'} alt=""><label class="btn ghost sm vadd">📷 ${v.rpic?'Change':'Add'} picture<input ${dis} type="file" accept="image/*" hidden data-vpic="rpic" data-id="${v.id}"></label></td>
+      <td><input ${dis} type="number" min="0" step="any" data-vf="rprice" data-id="${v.id}" value="${esc(v.rprice)}" placeholder="₦"></td>
+      <td><textarea ${dis} rows="2" data-vf="addr" data-id="${v.id}" placeholder="Vendor address">${esc(v.addr)}</textarea><div class="vloc"><select ${dis} data-vloc="st" data-id="${v.id}">${stOpts(v.st,'State')}</select><select data-vloc="lga" data-id="${v.id}" ${v.st&&ed?'':'disabled'}>${lgOpts(v.st,v.lga)}</select></div></td>
+      <td><input ${dis} data-vf="vendor" data-id="${v.id}" value="${esc(v.vendor)}" placeholder="Vendor name"></td>
+      <td><input ${dis} type="tel" data-vf="phone" data-id="${v.id}" value="${esc(v.phone)}" placeholder="080...">${ph?`<a class="lnk" href="tel:${esc(ph)}">📞 Call</a>`:''}</td>
+      <td><input ${dis} type="tel" data-vf="wa" data-id="${v.id}" value="${esc(v.wa)}" placeholder="080...">${wa?`<a class="lnk" target="_blank" rel="noopener" href="https://wa.me/${wa}">💬 Chat</a>`:''}</td>${dots(v)}</tr>`}).join(''):`<tr><td colspan="11" class="empty">${arch?'Nothing archived':'Nothing here yet. Tap + below to add the first row.'}</td></tr>`)+(arch?'':plus)+`</table></div>`;
   }
   const rows=roc.filter(v=>!!v.archived===arch&&(!q||String(v.name||'').toLowerCase().includes(q)));
   return head+`<div class="mut" style="margin-bottom:6px">Items you sent here with ⋮ → Add item to Rocero. These are copies, so changes in the Vendors Vault do not touch them.</div><div class="vwrap rv"><table class="vt"><tr><th class="vn">No.</th><th class="vc1">Product</th><th>Picture</th><th>Price</th><th>Address</th><th></th></tr>`+
-  (rows.length?rows.map((v,ri)=>`<tr id="vr-${v.id}"><td class="vn">${ri+1}</td><td class="vc1"><textarea rows="2" data-vf="name" data-id="${v.id}" placeholder="Product name">${esc(v.name)}</textarea></td>
-    <td><img class="vimg" ${v.pic?`src="${v.pic}"`:'style="visibility:hidden"'} alt=""><label class="btn ghost sm vadd">📷 ${v.pic?'Change':'Add'} picture<input type="file" accept="image/*" hidden data-vpic="pic" data-id="${v.id}"></label></td>
-    <td><input type="number" min="0" step="any" data-vf="price" data-id="${v.id}" value="${esc(v.price)}" placeholder="₦"></td>
-    <td><textarea rows="2" data-vf="addr" data-id="${v.id}" placeholder="Address">${esc(v.addr)}</textarea><div class="vloc"><select data-vloc="st" data-id="${v.id}">${stOpts(v.st,'State')}</select><select data-vloc="lga" data-id="${v.id}" ${v.st?'':'disabled'}>${lgOpts(v.st,v.lga)}</select></div></td>${dots(v)}</tr>`).join(''):`<tr><td colspan="6" class="empty">${arch?'Nothing archived':'Empty. Tap + below, or in the Vendors Vault tap ⋮ and choose Add item to Rocero.'}</td></tr>`)+(arch?'':`<tr class="vplus"><td colspan="6"><button class="vplusb" data-a="vnew"><b>+</b> Add next row</button></td></tr>`)+`</table></div>`;
+  (rows.length?rows.map((v,ri)=>{const ed=!!(A.ve&&A.ve[v.id]),dis=ed?'':'disabled';return `<tr id="vr-${v.id}" class="${ed?'ved':''}"><td class="vn">${ri+1}</td><td class="vc1"><textarea ${dis} rows="2" data-vf="name" data-id="${v.id}" placeholder="Product name">${esc(v.name)}</textarea>${ed?`<button class="vsave" data-a="vsave" data-id="${v.id}" style="display:${A.ve[v.id].dirty?'':'none'}">💾 Save</button>`:''}</td>
+    <td><img class="vimg" ${v.pic?`src="${v.pic}"`:'style="visibility:hidden"'} alt=""><label class="btn ghost sm vadd">📷 ${v.pic?'Change':'Add'} picture<input ${dis} type="file" accept="image/*" hidden data-vpic="pic" data-id="${v.id}"></label></td>
+    <td><input ${dis} type="number" min="0" step="any" data-vf="price" data-id="${v.id}" value="${esc(v.price)}" placeholder="₦"></td>
+    <td><textarea ${dis} rows="2" data-vf="addr" data-id="${v.id}" placeholder="Address">${esc(v.addr)}</textarea><div class="vloc"><select ${dis} data-vloc="st" data-id="${v.id}">${stOpts(v.st,'State')}</select><select data-vloc="lga" data-id="${v.id}" ${v.st&&ed?'':'disabled'}>${lgOpts(v.st,v.lga)}</select></div></td>${dots(v)}</tr>`}).join(''):`<tr><td colspan="6" class="empty">${arch?'Nothing archived':'Empty. Tap + below, or in the Vendors Vault tap ⋮ and choose Add item to Rocero.'}</td></tr>`)+(arch?'':`<tr class="vplus"><td colspan="6"><button class="vplusb" data-a="vnew"><b>+</b> Add next row</button></td></tr>`)+`</table></div>`;
 }
 function vTodoModal(){
   const l=vTodos();
@@ -2065,13 +2104,24 @@ const ACT={
   bell:()=>bellModal(),
   catmv:(id,el)=>{const a=catsOrd(),i=a.findIndex(c=>c.id===id),j=i+Number(el.dataset.d);if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];a.forEach((c,k)=>c.pos=k);save();refreshAdmin()},
   dmore:(id,el)=>{const d=$('#pdesc');if(!d)return;const c=d.classList.toggle('dclamp');el.textContent=c?'See more':'See less'},
-  sortm:id=>{if(id==='near'){if(!DB.session.user){toast('Log in and set your state to see items near you',3800);ACT.account&&ACT.account();return}if(!myLoc()){toast('Set your state and local government in your profile first',4200);S.view='profile';renderStore();window.scrollTo(0,0);return}}
+  sortm:id=>{if(id==='disc'&&!firstOrderDone()){toast(DB.session.user?'🔒 Discounts unlock after your first paid order':'🔒 Log in and complete your first order to unlock Discounts',4200);return}if(id==='near'){if(!DB.session.user){toast('Log in and set your state to see items near you',3800);ACT.account&&ACT.account();return}if(!myLoc()){toast('Set your state and local government in your profile first',4200);S.view='profile';renderStore();window.scrollTo(0,0);return}}
     S.sort=id;document.querySelectorAll('.sorts .chip').forEach(c=>c.classList.toggle('on',c.dataset.id===id));const so=$('[data-i=sort]');if(so)so.value=id;if($('#grid'))renderGrid()},
   spin:async id=>{if(!fs)return;modal('<h3>360° view</h3><div id="spv"><p class="mut">Loading…</p></div><p class="mut" style="text-align:center">Drag left or right to turn it</p>');
     try{const d=await fs.collection('spin').doc(id).get(),fr=d.exists?d.data().frames:null;const b=$('#spv');if(!b)return;if(!fr||!fr.length){b.innerHTML='<p class="mut">No 360° photos yet.</p>';return}
       b.innerHTML='<img id="spi" alt="360 degree view" src="'+fr[0]+'">';let k=0,x0=null,k0=0,auto=setInterval(()=>{if(!$('#spi')){clearInterval(auto);return}k=(k+1)%fr.length;$('#spi').src=fr[k]},140);
       const st=e=>{clearInterval(auto);x0=e.clientX;k0=k},mv=e=>{if(x0===null)return;const n=fr.length,step=b.clientWidth/n;k=((k0+Math.round((e.clientX-x0)/Math.max(step,6)))%n+n)%n;$('#spi').src=fr[k]},en=()=>{x0=null};
       b.addEventListener('pointerdown',st);b.addEventListener('pointermove',mv);window.addEventListener('pointerup',en,{once:true})}catch(e){const b=$('#spv');if(b)b.innerHTML='<p class="mut">Could not load. Try again.</p>'}},
+  specmore:(id,el)=>{const t=document.getElementById('spectb'),open=el.dataset.open!=='1';t.querySelectorAll('.sx').forEach(r=>r.style.display=open?'':'none');el.dataset.open=open?'1':'';el.textContent=open?'See less':'See more'},
+  menu:()=>{const u=DB.session.user?DB.users.find(x=>x.id===DB.session.user):null,s=DB.settings,r=(a,ic,t)=>`<button class="mrow" data-a="${a}">${svg(ic)}<span>${t}</span></button>`,lk=(h,ic,t)=>`<a class="mrow" href="${h}" style="text-decoration:none">${svg(ic)}<span>${t}</span></a>`;
+    $('#drawer').innerHTML=`<div class="drawer left"><div class="hd"><span>${esc(s.name||'Rocero')}</span><button class="x" style="position:static" data-a="closedrawer">×</button></div><div class="bd">
+    <button class="mhd" data-a="account" style="background:none;border:0;border-bottom:1px solid var(--line);width:100%;text-align:left;cursor:pointer"><span style="width:48px;height:48px;display:block">${avatar(u).replace('class="avi"','class="avi" style="width:48px;height:48px"')}</span><span><b>${u?esc(u.name):'Login or sign up'}</b><br><span class="mut" style="font-size:12px">${u?'See your profile':'Tap here'}</span></span></button>
+    ${r('myorders','box','My orders')}${r('wishlist','heart','Wishlist')}${r('cart','cart','Cart')}${r('track','truck','Track delivery')}${r('balance','wallet','My balance and installments')}
+    ${lk('/guide','help','How to shop')}${r('tour','help','Take the tour')}${lk('/blog','book','Blog')}${lk('/info/buyer-protection','shield','Buyer protection')}${lk('/info/dispute','shield','Disputes')}${lk('/info/payment-security','shield','Payment security')}${lk('/info/contact','user','Contact')}${lk('/info/about','user','About')}${r('pollist','book','Privacy, terms and policies')}
+    ${isApp()?'':r('install','menu','Install app')}${s.whatsapp?lk('https://wa.me/'+esc(s.whatsapp),'help','WhatsApp us'):''}
+    ${u?r('logout','out','Log out'):''}</div></div>`;lockScroll()},
+  pftab:id=>{S.ptab=id;renderStore();window.scrollTo(0,0)},
+  pscroll:()=>{S.ptab='all';renderStore();setTimeout(()=>{const f=document.querySelector('form[data-f=profile]');if(f)f.scrollIntoView({behavior:'smooth',block:'center'})},60)},
+  upicdel:()=>{const u=DB.users.find(x=>x.id===DB.session.user);if(u){delete u.photo;save();renderStore()}},
   tour:()=>tourStart(),tournext:()=>tourGo(TOUR.i+1),tourskip:()=>tourEnd(),
   setcat:id=>{closeModal();S.view='home';S.cat=id;S.q='';if(S.sort==='rel')S.sort='best';renderStore();window.scrollTo(0,0)},
   view:id=>viewProduct(id),
@@ -2166,7 +2216,10 @@ const ACT={
   vsub:id=>{A.vt=id;refreshAdmin()},
   vtab:id=>{A.va=id;refreshAdmin()},
   vmenu:id=>{const v=DB.vault.find(x=>x.id===id);if(!v)return;const r=v.kind==='rocero',p=r?null:DB.products.find(x=>x.id===v.productId),nm=r?v.name:(p?p.name:v.name);
-    modal(`<h3>${esc(nm||'Item')}</h3><div class="opts">${r?`<button class="opt" data-a="vmove" data-id="${id}"><span class="oi">🏭</span><span><b>Move to Vendors Vault</b><small>Sends it back to its product row in Vendors Vault and removes it from here.</small></span></button>`:`<button class="opt" data-a="vadd2r" data-id="${id}"><span class="oi">🔐</span><span><b>Add item to Rocero</b><small>Copies the product name, the Rocero picture, the Rocero price and the address into Rocero's Vault.</small></span></button>`}${v.archived?`<button class="opt" data-a="vrestore" data-id="${id}"><span class="oi">♻️</span><span><b>Restore</b><small>Move it back to Active.</small></span></button>`:`<button class="opt" data-a="varch" data-id="${id}"><span class="oi">🗄</span><span><b>Archive</b><small>Move to Archive. ${r?'':"Rocero's Vault is not affected."}</small></span></button>`}<button class="opt" data-a="vdel" data-id="${id}"><span class="oi">🗑</span><span><b>Delete item</b><small>Removes this whole row. ${r?'':"Copies in Rocero's Vault stay."}</small></span></button></div>`)},
+    modal(`<h3>${esc(nm||'Item')}</h3><div class="opts">${A.ve&&A.ve[id]?`<button class="opt" data-a="vcancel" data-id="${id}"><span class="oi">✖️</span><span><b>Cancel edit</b><small>Throw away what you changed in this row.</small></span></button>`:`<button class="opt" data-a="vedit" data-id="${id}"><span class="oi">✏️</span><span><b>Edit row</b><small>Unlocks this row so you can change it. Tap the green Save when you finish.</small></span></button>`}${r?`<button class="opt" data-a="vmove" data-id="${id}"><span class="oi">🏭</span><span><b>Move to Vendors Vault</b><small>Sends it back to its product row in Vendors Vault and removes it from here.</small></span></button>`:`<button class="opt" data-a="vadd2r" data-id="${id}"><span class="oi">🔐</span><span><b>Add item to Rocero</b><small>Copies the product name, the Rocero picture, the Rocero price and the address into Rocero's Vault.</small></span></button>`}${v.archived?`<button class="opt" data-a="vrestore" data-id="${id}"><span class="oi">♻️</span><span><b>Restore</b><small>Move it back to Active.</small></span></button>`:`<button class="opt" data-a="varch" data-id="${id}"><span class="oi">🗄</span><span><b>Archive</b><small>Move to Archive. ${r?'':"Rocero's Vault is not affected."}</small></span></button>`}<button class="opt" data-a="vdel" data-id="${id}"><span class="oi">🗑</span><span><b>Delete item</b><small>Removes this whole row. ${r?'':"Copies in Rocero's Vault stay."}</small></span></button></div>`)},
+  vedit:id=>{const v=DB.vault.find(x=>x.id===id);if(!v)return;closeModal();const p=DB.products.find(x=>x.id===v.productId);A.ve=A.ve||{};A.ve[id]={v:JSON.parse(JSON.stringify(v)),p:p?JSON.parse(JSON.stringify(p)):null,dirty:false};refreshAdmin();toast('Editing. Change what you need, then tap the green Save.',3200)},
+  vsave:id=>{try{document.activeElement&&document.activeElement.blur()}catch(x){}if(A.ve)delete A.ve[id];save();refreshAdmin();toast('Saved')},
+  vcancel:id=>{try{document.activeElement&&document.activeElement.blur()}catch(x){}const e=A.ve&&A.ve[id],v=DB.vault.find(x=>x.id===id);closeModal();if(e&&v){Object.keys(v).forEach(k=>delete v[k]);Object.assign(v,e.v);if(e.p){const p=DB.products.find(x=>x.id===e.p.id);if(p){Object.keys(p).forEach(k=>delete p[k]);Object.assign(p,e.p)}}}if(A.ve)delete A.ve[id];refreshAdmin()},
   vmove:id=>{const r=DB.vault.find(x=>x.id===id);if(!r)return;
     const p=DB.products.find(x=>'v_'+x.id===r.from)||DB.products.find(x=>x.name===r.name);
     if(!p)return toast('That product is no longer in your store, so it cannot go to Vendors Vault');
@@ -2250,7 +2303,8 @@ const ACT={
   reset:()=>{if(confirm('Reset ALL data to defaults?')){localStorage.removeItem(KEY);DB=seed();DB.session.admin=true;save();refreshAdmin()}}
 };
 const el_q=()=>$('#q');
-function updateBadgesQuiet(){/* header badges refresh without closing drawer */const h=$('.hdr');if(h){const t=document.createElement('div');t.innerHTML=header();h.replaceWith(t.firstElementChild)}}
+const firstOrderDone=()=>!!DB.session.user&&DB.orders.some(o=>o.userId===DB.session.user&&o.status!=='Cancelled'&&(o.payStatus==='Paid'||o.payStatus==='Partial'||Number(o.paidTotal)>0));
+function updateBadgesQuiet(){/* header badges refresh without closing drawer */const h=$('.hdr');if(h){const t=document.createElement('div');t.innerHTML=header();h.replaceWith(t.firstElementChild)}const nb=$('.snav');if(nb){const t=document.createElement('div');t.innerHTML=bnav();nb.replaceWith(t.firstElementChild)}}
 document.addEventListener('click',e=>{
   const a=e.target.closest('[data-a]');if(!a)return;
   if(CLOUD&&!READY&&!['setcat','sortm','home','hhome','dmore','polx','pollist','pol','polov'].includes(a.dataset.a)){e.preventDefault();toast('Loading… one moment');return}
@@ -2271,11 +2325,13 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',async e=>{
   const t=e.target;
   if(t.dataset.bpic){const f=t.files&&t.files[0],i=document.querySelector('form[data-f=crud] [name=img]');if(!f||!i)return;toast('Adding picture…',1500);const d=await fastImg(f,900);if(!d)return toast('Could not read that picture');i.value=d;const p=$('#bimgp');if(p){p.src=d;p.style.display=''}return}
-  if(t.dataset.vf){const v=DB.vault.find(x=>x.id===t.dataset.id);if(v){v[t.dataset.vf]=t.value.trim();if(t.dataset.vf==='addr'){delete v.lat;delete v.lng;delete v.geo}save();toast('Saved',900);if(['phone','wa'].includes(t.dataset.vf))setTimeout(()=>{if(!busyIn('#adm'))refreshAdmin()},300)}return}
-  if(t.dataset.vpic){const f=t.files&&t.files[0],v=DB.vault.find(x=>x.id===t.dataset.id);if(!f||!v)return;toast('Adding picture…',1500);const d=await fastImg(f,640);if(!d)return toast('Could not read that picture');v[t.dataset.vpic]=d;save();refreshAdmin();toast('Picture saved');return}
-  if(t.dataset.vloc){const v=DB.vault.find(x=>x.id===t.dataset.id);if(v){if(t.dataset.vloc==='st'){v.st=t.value;v.lga='';const l=t.parentNode.querySelector('[data-vloc=lga]');l.innerHTML=lgOpts(t.value,'');l.disabled=!t.value}else v.lga=t.value;delete v.lat;delete v.lng;delete v.geo;syncLoc(v);save();toast('Saved',900)}return}
+  if(t.dataset.vf){const v=DB.vault.find(x=>x.id===t.dataset.id);if(v){v[t.dataset.vf]=t.value.trim();if(t.dataset.vf==='addr'){delete v.lat;delete v.lng;delete v.geo}if(!vTouch(v.id)){save();toast('Saved',900);if(['phone','wa'].includes(t.dataset.vf))setTimeout(()=>{if(!busyIn('#adm'))refreshAdmin()},300)}}return}
+  if(t.dataset.vp){const v=DB.vault.find(x=>x.id===t.dataset.id),p=v&&DB.products.find(x=>x.id===v.productId);if(p){p[t.dataset.vp]=t.dataset.vp==='price'?(Number(t.value)||0):t.value.trim();vTouch(v.id)}return}
+  if(t.dataset.upic){const f=t.files&&t.files[0],u=DB.users.find(x=>x.id===DB.session.user);if(!f||!u)return;const d=await fastImg(f,160);if(!d)return toast('Could not read that picture');u.photo=d;save();renderStore();toast('Photo saved');return}
+  if(t.dataset.vpic){const f=t.files&&t.files[0],v=DB.vault.find(x=>x.id===t.dataset.id);if(!f||!v)return;toast('Adding picture…',1500);const d=await fastImg(f,640);if(!d)return toast('Could not read that picture');v[t.dataset.vpic]=d;if(vTouch(v.id)){refreshAdmin()}else{save();refreshAdmin();toast('Picture saved')}return}
+  if(t.dataset.vloc){const v=DB.vault.find(x=>x.id===t.dataset.id);if(v){if(t.dataset.vloc==='st'){v.st=t.value;v.lga='';const l=t.parentNode.querySelector('[data-vloc=lga]');l.innerHTML=lgOpts(t.value,'');l.disabled=!t.value}else v.lga=t.value;delete v.lat;delete v.lng;delete v.geo;syncLoc(v);if(!vTouch(v.id)){save();toast('Saved',900)}}return}
   const i=t.dataset.i;if(!i)return;
-  if(i==='sort'){if(t.value==='near'&&!myLoc()){ACT.sortm('near');t.value=S.sort;return}S.sort=t.value;document.querySelectorAll('.sorts .chip').forEach(c=>c.classList.toggle('on',c.dataset.id===S.sort));renderGrid()}
+  if(i==='sort'){if((t.value==='near'&&!myLoc())||(t.value==='disc'&&!firstOrderDone())){ACT.sortm(t.value);t.value=S.sort;return}S.sort=t.value;document.querySelectorAll('.sorts .chip').forEach(c=>c.classList.toggle('on',c.dataset.id===S.sort));renderGrid()}
   if(i==='ustate'){const f=t.form;if(f&&f.ulga){f.ulga.innerHTML=lgOpts(t.value,'');f.ulga.disabled=!t.value}}
   if(i==='pstate'){const f=t.form;if(f&&f.locLga){f.locLga.innerHTML=lgOpts(t.value,'');f.locLga.disabled=!t.value}}
   if(i==='rate'){S.rate=t.value;renderGrid()}
