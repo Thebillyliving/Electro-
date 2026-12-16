@@ -82,7 +82,7 @@ label.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:13p
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
 th{font-size:11px;text-transform:uppercase;color:var(--mut);white-space:nowrap}
 .scroll{overflow-x:auto}.thumb{width:38px;height:38px;border-radius:6px;object-fit:cover}
-.atc{color:#4ade80!important;font-weight:800}.atc:disabled{opacity:.5}
+.atc{color:#fff!important;font-weight:800}.atc:disabled{opacity:.5}
 .hamb{background:none;border:0;padding:6px 8px 6px 0;cursor:pointer;color:var(--ink);line-height:0}
 .drawer.left{right:auto;left:0;box-shadow:4px 0 24px rgba(0,0,0,.2)}.mrow{display:flex;align-items:center;gap:14px;width:100%;background:none;border:0;padding:13px 6px;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;text-align:left;border-bottom:1px solid var(--line)}.mrow svg{flex:none}.mhd{display:flex;align-items:center;gap:12px;padding:8px 4px 14px}
 .pf-cover{height:120px;border-radius:14px 14px 0 0;background:linear-gradient(135deg,#c04a00,#f97316 55%,#15803d)}.pf-av{width:112px;height:112px;border-radius:50%;border:4px solid #fff;margin:-56px auto 0;position:relative;background:#e5e7eb}.pf-av .avi{width:104px;height:104px}.pf-av .avi svg{width:56px;height:56px}.pf-cam{position:absolute;right:0;bottom:2px;width:34px;height:34px;border-radius:50%;background:#e4e6eb;border:2px solid #fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#111}
@@ -222,6 +222,7 @@ th{background:#fafaf7}table{border-radius:10px}
 .nf-h{font-size:26px;font-weight:800;margin:4px 0 10px}.nf-s{font-weight:800;font-size:16px;margin:10px 0 4px}.nf-r{display:flex;gap:12px;align-items:center;padding:10px 8px;border-radius:12px}.nf-r.nw{background:#e7f3ec}.nf-i{width:52px;height:52px;border-radius:50%;background:#c04a00;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}.nf-i svg{width:26px;height:26px}.nf-t{flex:1;font-size:15px;line-height:1.3}.nf-m{font-size:12px;color:#15803d;font-weight:700;margin-top:2px}.nf-d{width:10px;height:10px;border-radius:50%;background:#15803d;flex:none}
 .mhd2{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}.mhd2 .mhd{flex:1;border:0!important}.nbtn{width:44px;height:44px;border-radius:50%;border:0;background:#e7f3ec;color:#15803d;font-size:22px;font-weight:800;cursor:pointer;flex:none}.mbal{background:#f4f7f5;border-radius:12px;padding:10px 12px;margin:8px 0}.mbal .row{padding:4px 0}
 .pf-cc{position:absolute;right:10px;top:10px;background:rgba(255,255,255,.92);color:#222;border-radius:99px;padding:7px 12px;font-size:13px;font-weight:700;cursor:pointer;display:flex;gap:6px;align-items:center}
+.sec.nfs{margin:0 -12px;border-radius:0;min-height:calc(100vh - 150px);padding:12px 14px 120px}
 </style>
 </head>
 <body>
@@ -743,9 +744,9 @@ function renderStore(){
   else if(S.view==='track'){main=trackView()}
   else if(S.view==='notifs'){main=notifsView()}
   else if(S.view==='cashback'){main=cashbackView()}
-  const s=DB.settings;
+  const s=DB.settings,nfv=S.view==='notifs';
   $('#app').innerHTML=header()+`<div class="wrap" role="main">${main}</div>
-  <div class="foot"><div class="wrap"><div class="row sp"><div><b style="color:#fff">${esc(s.name)}</b><br>${esc(s.tagline)}<br>${esc(s.address)}</div>
+  <div class="foot" ${nfv?'style="display:none"':''}><div class="wrap"><div class="row sp"><div><b style="color:#fff">${esc(s.name)}</b><br>${esc(s.tagline)}<br>${esc(s.address)}</div>
   <div>📞 ${esc(s.phone)}<br>✉️ ${esc(s.email)}<br><a href="https://wa.me/${esc(s.whatsapp)}" target="_blank" style="color:#86efac">WhatsApp us</a>${socHtml(s,'#cbd5e1')?`<div style="margin-top:4px">${socHtml(s,'#cbd5e1')}</div>`:''}</div>
   <div><a href="/admin" style="color:#94a3b8">Admin login</a></div></div>
   <div class="trust" style="margin-top:12px;font-size:12px;color:#cbd5e1;display:flex;gap:14px;flex-wrap:wrap">🔒 Secure Paystack payment · 🛡️ Warranty on items · 🚚 24h Lagos, 72h other states · 🏬 Free pickup in Bariga</div></div></div>${bnav()}`;
@@ -757,23 +758,23 @@ function renderStore(){
 /* product detail */
 function viewProduct(id){
   const p=DB.products.find(x=>x.id===id);if(!p)return;noteViewed(id);
-  const r=rate(p),revs=DB.reviews.filter(x=>x.pid===id&&x.approved).reverse();
+  const r=rate(p),revs=DB.reviews.filter(x=>x.pid===id&&x.approved).reverse(),dd=p.discount&&S.sort!=='best';
   const specs=(p.specs||'').split('\n').filter(Boolean).map(l=>{const i=l.indexOf(':');return i<0?[l,'']:[l.slice(0,i),l.slice(i+1)]});
   const rel=DB.products.filter(x=>x.active&&x.cat===p.cat&&x.id!==id).slice(0,4);
-  modal(`<div class="pd"><div><img id="pmain" src="${img(p)}" style="width:100%;border-radius:12px">${gallery(p)}</div><div>
+  modal(`<div class="pd"><div><img id="pmain" src="${img(p)}" style="width:100%;aspect-ratio:10/9;object-fit:cover;object-position:center;border-radius:12px">${gallery(p)}</div><div>
   <h3>${esc(p.name)}</h3><div class="mut">${esc(cat(p.cat).name)} · ${esc(p.brand)} · SKU ${esc(p.sku)}</div>
-  <div class="stars" style="margin:4px 0">${r.n?stars(r.avg)+` (${r.n})`:'No reviews yet'}</div>
-  <div class="price" style="font-size:24px">${fmt(fprice(p))}${p.discount?`<span class="old">${fmt(p.price)}</span> <span class="tag bad">-${dpct(p)}%</span>`:''}</div>
+  ${r.n?`<div class="stars" style="margin:4px 0">${stars(r.avg)} (${r.n})</div>`:''}
+  <div class="price" style="font-size:24px">${dd?fmt(fprice(p)):fmt(p.price)}${dd?`<span class="old">${fmt(p.price)}</span> <span class="tag bad">-${dpct(p)}%</span>`:''}</div>
   <div class="mut" style="margin:8px 0">🚚 Lagos: delivery within 24 hours · Other states: ${hrsText(prodHrs(p))} · 🏬 Free store pickup available</div>
   ${p.cbEarn&&pCb(p)>0?`<div style="background:#f0fdf4;border:1px dashed var(--green);border-radius:8px;padding:8px;margin:8px 0;font-size:13px">🎁 Earn <b>${fmt(pCb(p))}</b> cashback on each one after delivery.</div>`:''}
   ${instOk(p)?(()=>{const pr=fprice(p),dp=Math.round(pr*minDep()/100),m=monthsN();return `<div style="background:#fff7ed;border:1px dashed var(--acc);border-radius:8px;padding:8px;margin:6px 0;font-size:13px">💳 <b>Pay in installments:</b> from ${fmt(dp)} (${minDep()}%) now, then ${m} × ${fmt(Math.round((pr-dp)/m))} monthly <span class="mut">(delivery and VAT added at checkout)</span></div>`})():''}
-  <p style="margin:8px 0"><span class="tag ${Number(p.stock)>0&&Number(p.stock)<=5?'bad':'ok'}">In stock${Number(p.stock)>0?' · '+p.stock+' left':''}</span> <span class="tag">${esc(p.cond||'Brand new')}</span> <span class="tag">Warranty: ${esc(p.warranty||'N/A')}</span></p>
+  <p style="margin:8px 0"><span class="tag ${Number(p.stock)>0&&Number(p.stock)<=5?'bad':'ok'}">In stock${Number(p.stock)>0?' · '+p.stock+' left':''}</span> <span class="tag ok">${esc(p.cond||'Brand new')}</span> <span class="tag ok">Warranty: ${esc(p.warranty||'N/A')}</span></p>
   <div class="row"><div class="qty"><button data-a="qminus">−</button><span id="pq">1</span><button data-a="qplus" data-id="${p.id}">+</button></div>
   <button class="btn atc" data-a="addq" data-id="${p.id}">Add to cart</button>
   <button class="btn dark" data-a="buynow" data-id="${p.id}">Buy now</button></div>
-  <div class="row" style="margin-top:8px">${p.spin?`<button class="btn ghost sm" data-a="spin" data-id="${p.id}">🔄 360° view</button>`:''}<button class="btn ghost sm" data-a="wish" data-id="${p.id}">♡ Wishlist</button>
-  <a class="btn ghost sm" target="_blank" href="https://wa.me/${esc(DB.settings.whatsapp)}?text=${encodeURIComponent('Hi, I am interested in: '+p.name)}">💬 Ask on WhatsApp</a>
-  <a class="btn ghost sm" target="_blank" href="https://wa.me/?text=${encodeURIComponent(p.name+' - '+fmt(fprice(p))+' on '+DB.settings.name+': '+pLink(p))}">📤 Share</a></div></div></div>
+  <div class="row" style="margin-top:8px">${p.spin?`<button class="btn ghost sm" data-a="spin" data-id="${p.id}">🔄 360° view</button>`:''}<button class="btn sm" data-a="wish" data-id="${p.id}" style="background:#ede9fe;color:#4c1d95;border:1px solid #c4b5fd"><span style="color:#dc2626;font-size:15px">${DB.wish.includes(p.id)?'♥':'♡'}</span> Wishlist</button>
+  <a class="btn sm" target="_blank" style="background:#16a34a;color:#fff;border:0" href="https://wa.me/${esc(DB.settings.whatsapp)}?text=${encodeURIComponent('Hi, I am interested in: '+p.name)}">💬 Ask on WhatsApp</a>
+  <button class="btn sm" data-a="pshare" data-id="${p.id}" style="background:#e4e6eb;color:#050505;border:0;display:inline-flex;align-items:center;gap:6px"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M14 9V5l8 7-8 7v-4.1c-5.2 0-8.7 1.6-11.5 5.1C3.4 14.6 7 9.6 14 9z"/></svg>Share</button></div></div></div>
   <h4 style="margin:14px 0 6px">Description</h4><p id="pdesc" class="${String(cleanDesc(p.desc)).length>140?'dclamp':''}" style="white-space:pre-line">${esc(cleanDesc(p.desc))}</p>${String(cleanDesc(p.desc)).length>140?'<button class="dmore" data-a="dmore">See more</button>':''}
   ${specs.length?`<h4 style="margin:14px 0 6px">Specifications</h4><table id="spectb">${specs.map((s,i)=>`<tr${i>10?' class="sx" style="display:none"':''}><td><b>${esc(s[0])}</b></td><td>${esc(s[1])}</td></tr>`).join('')}</table>${specs.length>11?'<button class="btn ghost sm" data-a="specmore" style="margin-top:6px">See more</button>':''}`:''}
   <h4 style="margin:14px 0 6px">Reviews</h4>${revs.length?revs.map(x=>`<div style="margin-bottom:8px"><span class="stars">${stars(x.rating)}</span> <b>${esc(x.name)}</b> <span class="mut">${dstr(x.date)}</span><div>${esc(x.text)}</div></div>`).join(''):'<div class="mut">Be the first to review.</div>'}
@@ -872,7 +873,7 @@ function notifsView(){const l=(DB.notes||[]).slice().sort((a,b)=>(b.t||0)-(a.t||
   const ic=x=>/deliver|ship|rider|arriv/i.test(x)?'truck':/pay|instal|deposit|₦/i.test(x)?'wallet':/order/i.test(x)?'box':'bell';
   const row=x=>`<div class="nf-r ${nw.includes(x.id)?'nw':''}"><span class="nf-i">${svg(ic(x.text||''))}</span><div class="nf-t">${esc(x.text)}<div class="nf-m">${relT(x.t)}</div></div>${nw.includes(x.id)?'<span class="nf-d"></span>':''}</div>`;
   const n1=l.filter(x=>nw.includes(x.id)),n2=l.filter(x=>!nw.includes(x.id));
-  return `<div class="sec"><div class="nf-h">Notifications</div>${l.length?(n1.length?`<div class="nf-s">New</div>${n1.map(row).join('')}`:'')+(n2.length?`<div class="nf-s">Earlier</div>${n2.map(row).join('')}`:''):'<div class="empty">No notifications yet</div>'}</div>`}
+  return `<div class="sec nfs"><div class="nf-h">Notifications</div>${l.length?(n1.length?`<div class="nf-s">New</div>${n1.map(row).join('')}`:'')+(n2.length?`<div class="nf-s">Earlier</div>${n2.map(row).join('')}`:''):'<div class="empty">No notifications yet</div>'}</div>`}
 function checkout(){
   closeDrawer();
   if(!DB.session.user){toast('Please login or register first');return authModal('login')}
@@ -1508,7 +1509,7 @@ function authModal(mode){
 /* ============ ADMIN ============ */
 const A={tab:'dashboard',q:'',ostatus:''};
 const TABS=[['dashboard','📊 Dashboard'],['orders','🧾 Orders'],['payments','💰 Payments & Refunds'],['pickups','🏬 Pickups'],['dispatch','🛵 Dispatch'],['installments','💳 Installments'],['products','📦 Products'],['categories','🗂 Categories'],['inventory','🏭 Inventory'],['coupons','🏷 Coupons'],['banners','🖼 Banners'],['posts','✍️ Blog'],['customers','👥 Customers'],['reviews','⭐ Reviews'],['cashback','🎁 Cashback'],['seo','🔎 SEO & Pages'],['analytics','📈 Analytics'],['insights','📍 Insights'],['vault','🔐 The Vault'],['settings','⚙️ Settings']];
-const NAVG=[['Overview',['dashboard']],['Sales',['orders','dispatch','payments','pickups','installments']],['Catalog',['products','vault','categories','inventory','coupons','banners']],['Customers',['customers','reviews','cashback']],['Growth',['seo','posts','analytics','insights']],['Store',['settings']]];
+const NAVG=[['Overview',['dashboard']],['Sales',['orders','dispatch','payments','pickups','installments']],['Catalog',['products','reviews','vault','categories','inventory','coupons','banners']],['Customers',['customers','cashback']],['Growth',['seo','posts','analytics','insights']],['Store',['settings']]];
 const NAVB=[['dashboard','🏠','Home'],['orders','🧾','Orders'],['products','📦','Products'],['payments','💰','Payments']];
 const tabName=id=>(TABS.find(t=>t[0]===id)||['',id])[1];
 const tabLbl=id=>tabName(id).replace(/^\S+\s/,'');
@@ -1915,8 +1916,11 @@ function banners(){
   tbl(['Preview','Title','Links to','Status',''],DB.banners.map(b=>`<tr><td><div style="background:${b.color};color:#fff;padding:6px 10px;border-radius:8px;white-space:nowrap">${b.img?'🖼':esc(b.icon||'')} ${esc(b.title||'(no title)')}</div></td><td>${esc(b.sub)}</td><td>${b.cat?esc(cat(b.cat).name):'-'}</td><td>${b.active?'<span class="tag ok">Live</span>':'<span class="tag">Off</span>'}</td><td><button class="btn ghost sm" data-a="crudopen" data-col="banners" data-id="${b.id}">Edit</button> <button class="btn red sm" data-a="del" data-col="banners" data-id="${b.id}">Del</button></td></tr>`));
 }
 function reviews(){
-  return tbl(['Product','Reviewer','Rating','Review','Status',''],[...DB.reviews].reverse().map(r=>`<tr><td>${esc((DB.products.find(p=>p.id===r.pid)||{name:'(deleted)'}).name)}</td><td>${esc(r.name)}</td><td class="stars">${stars(r.rating)}</td><td>${esc(r.text)}</td><td>${r.approved?'<span class="tag ok">Live</span>':'<span class="tag warn">Hidden</span>'}</td><td><button class="btn ghost sm" data-a="rtoggle" data-id="${r.id}">${r.approved?'Hide':'Approve'}</button> <button class="btn red sm" data-a="del" data-col="reviews" data-id="${r.id}">Del</button></td></tr>`));
-}
+  const q=(A.rq||'').toLowerCase(),pid=A.rp,p0=pid&&DB.products.find(x=>x.id===pid);
+  if(p0){const l=DB.reviews.filter(r=>r.pid===pid).slice().reverse();
+    return `<div class="sec"><button class="btn ghost sm" data-a="rback">← All products</button><h3 style="margin-top:10px">${esc(p0.name)}</h3><div class="mut" style="margin-bottom:8px">${l.length} review${l.length===1?'':'s'}</div>${l.length?l.map(r=>`<div class="row sp" style="align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);gap:8px"><div style="flex:1"><span class="stars">${stars(r.rating)}</span> <b>${esc(r.name)}</b> <span class="mut">${dstr(r.date)}</span> ${r.approved?'<span class="tag ok">Live</span>':'<span class="tag warn">Hidden</span>'}<div style="margin-top:2px">${esc(r.text)}</div></div><button class="dots" data-a="rmenu" data-id="${r.id}" aria-label="Options">⋮</button></div>`).join(''):'<div class="empty">No reviews on this product</div>'}</div>`}
+  const rows=DB.products.filter(p=>!q||(p.name+' '+(p.brand||'')+' '+(p.sku||'')).toLowerCase().includes(q)).map(p=>({p,l:DB.reviews.filter(r=>r.pid===p.id)})).sort((a,b)=>b.l.length-a.l.length);
+  return `<div class="sec"><input id="rq" placeholder="Search products..." value="${esc(A.rq||'')}" style="max-width:340px;margin-bottom:8px">${rows.length?rows.map(({p,l})=>{const av=l.length?l.reduce((a,r)=>a+r.rating,0)/l.length:0,hid=l.filter(r=>!r.approved).length;return `<div class="row sp" data-a="rprod" data-id="${p.id}" style="padding:10px 0;border-top:1px solid var(--line);cursor:pointer;gap:8px"><b style="flex:1">${esc(p.name)}</b><span>${l.length?`<span class="stars">${stars(av)}</span> `:''}<span class="tag ${l.length?'ok':''}">${l.length} review${l.length===1?'':'s'}</span>${hid?` <span class="tag warn">${hid} hidden</span>`:''}</span></div>`}).join(''):'<div class="empty">No products match</div>'}</div>`}
 function shipping(){
   return `<div class="row end" style="margin:0 0 10px"><button class="btn" data-a="crudopen" data-col="shipping" data-id="">+ Add zone</button></div>`+
   tbl(['Zone','States','Fee','Delivery time',''],DB.shipping.map(z=>`<tr><td><b>${esc(z.name)}</b></td><td>${esc(z.states==='*'?'All other states':z.states)}</td><td>${fmt(z.fee)}</td><td>${esc(z.eta)}</td><td><button class="btn ghost sm" data-a="crudopen" data-col="shipping" data-id="${z.id}">Edit</button> <button class="btn red sm" data-a="del" data-col="shipping" data-id="${z.id}">Del</button></td></tr>`));
@@ -2092,7 +2096,7 @@ const ACT={
     const busy=DB.orders.some(o=>o.userId===uid&&o.status!=='Cancelled'&&o.status!=='Delivered'&&o.status!=='Completed');
     if(busy)return modal(`<h3>Can't delete yet</h3><p class="mut" style="margin:8px 0">You still have an order in progress. Delete your account after it is delivered or cancelled.</p><div class="row end"><button class="btn" data-a="close">OK</button></div>`);
     const u=DB.users.find(x=>x.id===uid)||{};
-    modal(`<h3>Delete your account?</h3><p class="mut" style="margin:8px 0;line-height:1.6">This permanently deletes your account, saved addresses and any cashback balance (${fmt(Math.max(0,(wallet(uid).balance||0)))}). Your past reviews stay on the products. This cannot be undone.</p><form data-f="delacct"><label>Enter your password to confirm</label><input name="pass" type="password" required autocomplete="current-password"><div class="row end" style="margin-top:12px"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn" style="background:#dc2626">Delete my account</button></div></form>`)},
+    modal(`<h3>Delete your account?</h3><p class="mut" style="margin:8px 0;line-height:1.6">This permanently deletes your account, saved addresses and any cashback balance (${fmt(Math.max(0,(wallet(uid).balance||0)))}). This cannot be undone.</p><form data-f="delacct"><label>Enter your password to confirm</label><input name="pass" type="password" required autocomplete="current-password"><div class="row end" style="margin-top:12px"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn" style="background:#dc2626">Delete my account</button></div></form>`)},
   cmenu:id=>{const p=DB.products.find(x=>x.id===id);if(!p)return;const pl=planOf(id);
     modal(`<h3>${esc(p.name)}</h3><div class="opts">${pl?`<button class="opt" data-a="scont" data-id="${pl.id}"><span class="oi">▶️</span><span><b>Continue installment</b><small>${savPct(pl)}% paid. Pay more or finish the rest.</small></span></button>`:instOk(p)?`<button class="opt" data-a="sstart" data-id="${id}"><span class="oi">💳</span><span><b>Start installment</b><small>Pay for this item bit by bit.</small></span></button>`:`<div class="mut" style="padding:6px 0">Installments are not available for this product.</div>`}<button class="opt" data-a="csel0" data-id="${id}"><span class="oi">☑️</span><span><b>Select</b><small>Choose more products together.</small></span></button></div>`)},
   sstart:id=>{const l=DB.cart.find(x=>x.id===id);if(!l)return;closeModal();instStart([l])},
@@ -2125,6 +2129,7 @@ const ACT={
     ${u?r('logout','out','Log out'):''}</div></div>`;lockScroll()},
   mbal:()=>{const b=$('#mbal');if(!b)return;if(b.style.display!=='none'){b.style.display='none';return}const uid=DB.session.user,w=wallet(uid),os=DB.orders.filter(o=>o.userId===uid&&o.status!=='Cancelled'),sp=os.reduce((a,o)=>a+(Number(o.paidTotal)>0?Number(o.paidTotal):(o.payStatus==='Paid'?Number(o.total)||0:0)),0),ow=os.reduce((a,o)=>a+(o.plan?balOf(o):0),0);
     b.innerHTML=`<div class="row sp"><span>Cashback balance</span><b>${fmt(cbAvail(uid))}</b></div><div class="row sp"><span>Cashback earned</span><b>${fmt(w.earned||0)}</b></div><div class="row sp"><span>Cashback used</span><b>${fmt(w.spent||0)}</b></div><div class="row sp"><span>Total spent</span><b>${fmt(sp)}</b></div><div class="row sp"><span>Installments left to pay</span><b>${fmt(ow)}</b></div><div class="row" style="gap:8px;margin-top:8px"><button class="btn ghost sm" data-a="cashback">History</button><button class="btn ghost sm" data-a="balance">Installments</button></div>`;b.style.display=''},
+  pshare:id=>{const p=DB.products.find(x=>x.id===id);if(!p)return;const url=pLink(p),tx=p.name+' - '+fmt(p.price)+' on '+DB.settings.name;if(navigator.share){navigator.share({title:p.name,text:tx,url}).catch(()=>{})}else window.open('https://wa.me/?text='+encodeURIComponent(tx+': '+url),'_blank')},
   pftab:id=>{S.ptab=id;renderStore();window.scrollTo(0,0)},
   pscroll:()=>{S.ptab='all';renderStore();setTimeout(()=>{const f=document.querySelector('form[data-f=profile]');if(f)f.scrollIntoView({behavior:'smooth',block:'center'})},60)},
   upicdel:()=>{const u=DB.users.find(x=>x.id===DB.session.user);if(u){delete u.photo;save();renderStore()}},
@@ -2286,7 +2291,10 @@ const ACT={
   copyaddr:id=>{const o=DB.orders.find(x=>x.id===id);if(!o)return;const t=`${o.name}, ${o.phone}${o.phone2?' / '+o.phone2:''}\n${o.address}${o.landmark?', near '+o.landmark:''}\n${o.city}, ${o.state}${o.altAddress?'\nAlternative address: '+o.altAddress:''}${o.notes?'\nNotes: '+o.notes:''}`;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Address copied')).catch(()=>toast('Could not copy'))},
   ublock:id=>{const u=DB.users.find(x=>x.id===id);u.blocked=!u.blocked;save();refreshAdmin()},
   stk:(id,el)=>{const p=DB.products.find(x=>x.id===id);p.stock=Math.max(0,p.stock+Number(el.dataset.n));save();refreshAdmin()},
-  rtoggle:id=>{const r=DB.reviews.find(x=>x.id===id);r.approved=!r.approved;save();refreshAdmin()},
+  rprod:id=>{A.rp=id;refreshAdmin();window.scrollTo(0,0)},rback:()=>{A.rp=null;refreshAdmin()},
+  rmenu:id=>{const r=DB.reviews.find(x=>x.id===id);if(!r)return;modal(`<h3>${esc(r.name)}</h3><p class="mut">${esc(r.text)}</p><div class="opts"><button class="opt" data-a="rtoggle" data-id="${id}"><span class="oi">${r.approved?'🙈':'✅'}</span><span><b>${r.approved?'Hide from customers':'Approve (show to customers)'}</b></span></button><button class="opt" data-a="rdel" data-id="${id}"><span class="oi">🗑️</span><span><b>Delete</b><small>Removes this review for good.</small></span></button></div>`)},
+  rdel:id=>{closeModal();if(!confirm('Delete this review?'))return;DB.reviews=DB.reviews.filter(x=>x.id!==id);save();refreshAdmin();toast('Review deleted')},
+  rtoggle:id=>{closeModal();const r=DB.reviews.find(x=>x.id===id);r.approved=!r.approved;save();refreshAdmin()},
   diagre:()=>{PX.diag=null;diagLoad()},
   pxreload:()=>{PX.tx=null;PX.bal=null;pxLoad();paySync(true)},
   pxconfirm:async ref=>{try{const j=await (await fetch('/api/paystack?reference='+encodeURIComponent(ref),{cache:'no-store'})).json();toast(j.status==='paid'||j.status==='already'?'Confirmed. Order marked Paid':j.status==='review'?'Needs your check: '+((j.why||[]).join('; ')||'see order note'):'Not confirmed: '+j.status+(j.detail?' ('+j.detail+')':''));await pullOrders();refreshAdmin()}catch(e){toast('Could not reach the server')}},
@@ -2326,6 +2334,7 @@ document.addEventListener('input',e=>{
   if(t.id==='vpq'){const l=$('#vpl');if(l)l.innerHTML=vaultPickList(t.value);return}
   if(t.id==='vq'){A.vq=t.value;const p=t.selectionStart;$('#adm').innerHTML=adminTab();const n=$('#vq');n.focus();n.setSelectionRange(p,p)}
   if(t.id==='oq'){A.oq=t.value;const p=t.selectionStart;$('#adm').innerHTML=adminTab();const n=$('#oq');n.focus();n.setSelectionRange(p,p)}
+  if(t.id==='rq'){A.rq=t.value;const p=t.selectionStart;$('#adm').innerHTML=adminTab();const n=$('#rq');n.focus();n.setSelectionRange(p,p);return}
   if(t.id==='aq'){A.q=t.value;const p=t.selectionStart;$('#adm').innerHTML=adminTab();const n=$('#aq');n.focus();n.setSelectionRange(p,p)}
   if(t.dataset.i==='max'){S.max=t.value;renderGrid()}
 });
