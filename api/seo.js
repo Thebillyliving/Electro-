@@ -108,6 +108,14 @@ function productGuide(s, p, c, price) {
   return `<h2>Who is the ${esc(p.name)} for?</h2><p>The ${esc(b)}${esc(p.name)} suits buyers in Nigeria who want a genuine ${esc(cn.toLowerCase())} item with a ${p.warranty ? esc(p.warranty) + ' warranty' : 'seller guarantee'}, a clear price (${money(price)}) and delivery to their door or free pickup in Lagos.</p>
 <h2>How to choose a ${esc(cn.toLowerCase())}</h2><ul><li>Check the specifications above against what you need it for.</li><li>Compare the warranty length. A longer warranty means the seller stands behind the item.</li><li>Confirm the item is brand new and from a seller with clear return and delivery policies.</li><li>Compare the final price with delivery included, not only the sticker price.</li></ul>`;
 }
+function shipLd(s) {
+  const f1 = Number(s.doorFee) || 1950, f2 = Number(s.doorFee2) || 2950;
+  const mk = (region, fee, minD, maxD) => ({ '@type': 'OfferShippingDetails', shippingRate: { '@type': 'MonetaryAmount', value: fee, currency: 'NGN' }, shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'NG', ...(region ? { addressRegion: region } : {}) }, deliveryTime: { '@type': 'ShippingDeliveryTime', handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 1, unitCode: 'DAY' }, transitTime: { '@type': 'QuantitativeValue', minValue: minD, maxValue: maxD, unitCode: 'DAY' } } });
+  return [mk('LA', f1, 0, 1), mk('', f2, 1, 3)];
+}
+function returnLd() {
+  return { '@type': 'MerchantReturnPolicy', applicableCountry: 'NG', returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: 2, returnMethod: 'https://schema.org/ReturnByMail', returnFees: 'https://schema.org/ReturnShippingFees', merchantReturnLink: 'https://www.rocero.com.ng/policy/return' };
+}
 function productPage(o, s, p, cats, prods, reviews) {
   const c = cats.find(x => x.id === p.cat) || { name: 'Products' };
   const rs = reviewStats(reviews.filter(r => r.pid === p.id));
@@ -116,7 +124,7 @@ function productPage(o, s, p, cats, prods, reviews) {
   const ld = [{
     '@context': 'https://schema.org', '@type': 'Product', name: p.name, image: [imgUrl(p, o)],
     description: p.desc || p.name, sku: p.sku || p.id, brand: { '@type': 'Brand', name: p.brand || 'Rocero' }, category: c.name,
-    offers: { '@type': 'Offer', itemCondition: ({ Refurbished: 'https://schema.org/RefurbishedCondition', Used: 'https://schema.org/UsedCondition' })[p.cond] || 'https://schema.org/NewCondition', url, priceCurrency: 'NGN', price: String(price), availability: Number(p.stock) > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', priceValidUntil: new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10), itemCondition: 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: s.name || 'Rocero' } },
+    offers: { '@type': 'Offer', itemCondition: ({ Refurbished: 'https://schema.org/RefurbishedCondition', Used: 'https://schema.org/UsedCondition' })[p.cond] || 'https://schema.org/NewCondition', url, priceCurrency: 'NGN', price: String(price), availability: Number(p.stock) > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', priceValidUntil: new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10), seller: { '@type': 'Organization', name: s.name || 'Rocero' }, shippingDetails: shipLd(s), hasMerchantReturnPolicy: returnLd() },
     ...(rs ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: rs.avg.toFixed(1), reviewCount: rs.n }, review: rs.list.slice(0, 5).map(r => ({ '@type': 'Review', author: { '@type': 'Person', name: r.name }, reviewRating: { '@type': 'Rating', ratingValue: r.rating }, reviewBody: r.text })) } : {})
   }, {
     '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
@@ -142,7 +150,7 @@ ${specs.length ? `<h2>Specifications</h2><table>${specs.map(x => `<tr><td><b>${e
 <h2>Delivery and payment</h2><p>Pay securely online, then add your delivery address. Delivery to all Nigerian states, fee shown at checkout. <a href="/policy/delivery">Delivery policy</a> · <a href="/policy/return">Returns</a></p>
 ${rs ? `<h2>Customer reviews</h2>${rs.list.slice(0, 5).map(r => `<p><b>${esc(r.name)}</b> ★${esc(r.rating)}<br>${esc(r.text)}</p>`).join('')}` : ''}
 ${productGuide(s, p, c, price)}${faqHtml(productFaq(s, p, c, price))}
-${rel.length ? `<h2>Related products</h2><div class="grid">${rel.map(x => card(x, o)).join('')}</div>` : ''}`;
+${rel.length ? `<h2>Related products</h2><div class="grid">${rel.map(x => card(x, o)).join('')}</div>` : ''}<script>try{if(!/bot|crawl|spider|slurp|google|bing|yandex|baidu|duckduck|facebookexternalhit|whatsapp|telegram|twitter|linkedin|pinterest|embedly|preview|lighthouse/i.test(navigator.userAgent))location.replace('/#p=${esc(p.id)}')}catch(e){}</script>`;
   return shell(o, s, { title: (p.seoTitle || `${p.name} price in Nigeria | ${s.name || 'Rocero'}`).slice(0, 70), desc, canonical: url, image: imgUrl(p, o), body, ld });
 }
 
