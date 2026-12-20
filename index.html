@@ -201,7 +201,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);box-sh
 .ol{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px}
 .ol .oc{cursor:pointer;margin:0;transition:transform .12s}.ol .oc:hover{transform:translateY(-2px)}.onm{font-weight:600;margin:2px 0}.oit{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:6px}
 th{background:#fafaf7}table{border-radius:10px}
-.bnav{display:none}
+.bnav{display:none}.adm{overflow-x:clip}.vwrap,.scroll,.chips,.side,.pf-tabs{overscroll-behavior-x:contain}.vwrap{-webkit-overflow-scrolling:touch}.bnav,.side{transform:translateZ(0)}.adm .live i{animation:none}
 .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 4px}
 .mbtn{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 4px;font-size:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}.mbtn span{font-size:22px}
 @media(max-width:900px){
@@ -1728,7 +1728,7 @@ function renderAdmin(){
   <div class="bnav">${navB().map(t=>`<a class="${A.tab===t[0]?'on':''}" data-a="tab" data-id="${t[0]}"><span>${t[1]}</span>${t[2]}${admBadge(t[0])}</a>`).join('')}<a class="${navB().some(t=>t[0]===A.tab)?'':'on'}" data-a="admmore"><span>☰</span>More</a></div></div>`;
   const _sn=document.querySelector('.side');if(_sn)_sn.scrollTop=_sl;
 }
-function refreshAdmin(){const y=window.scrollY;renderAdmin();window.scrollTo(0,y)}
+function refreshAdmin(){const y=window.scrollY,ap=$('#app'),h=ap?ap.offsetHeight:0;if(ap&&h)ap.style.minHeight=h+'px';renderAdmin();window.scrollTo(0,y);if(ap)requestAnimationFrame(()=>requestAnimationFrame(()=>{ap.style.minHeight=''}))}
 /* ============ r12: words, dashboard pages, inventory hub, requests, returns, stations ============ */
 function isBlk(t){const w=String(t||'').trim().toLowerCase().replace(/_/g,' ');return (DB.settings.blocked||[]).some(x=>String(x).toLowerCase()===w)}
 function blkF(m){const o={};for(const k in m)if(!isBlk(k))o[k]=m[k];return o}
@@ -1794,18 +1794,18 @@ function reqVault(){
 /* vault link picker */
 function vlList(){
   const f=document.querySelector('form[data-f=product]');if(!f)return '';
-  const pid=f.dataset.id,cur=f.vlink.value,rc=f.rlink?f.rlink.value:'',q=(A.vlq||'').trim().toLowerCase(),isV=(A.vlt||'v')==='v';
+  const pid=f.dataset.id,cur=idl(f.vlink.value),rc=f.rlink?idl(f.rlink.value):[],q=(A.vlq||'').trim().toLowerCase(),isV=(A.vlt||'v')==='v';
   const hit=(v)=>{if(!q)return true;const p=DB.products.find(x=>x.id===v.productId);return ((v.name||'')+' '+(p?p.name:'')).toLowerCase().includes(q)};
   if(isV){
-    const rows=vendActive().map((v,i)=>[v,i+1]).filter(([v])=>hit(v)).map(([v,n])=>{const p=DB.products.find(x=>x.id===v.productId),oth=v.productId&&v.productId!==pid;return '<div class="pli" '+(oth?'style="opacity:.5"':'data-a="vlset" data-id="'+v.id+'"')+'><span>'+n+'. '+esc(v.name||(p&&p.name)||'Untitled (empty row)')+(v.id===cur?' ✅':'')+(oth?' <span class="mut">(linked to '+esc(p?p.name:'another product')+')</span>':'')+'</span><span class="mut">›</span></div>'}).join('');
-    return (q?'':'<div class="pli" data-a="vlset" data-id="__new"><span>🆕 Create a new Vendors vault row for this product</span><span class="mut">›</span></div>')+(rows||'<div class="mut" style="padding:8px 0">No match</div>')+(cur?'<div class="pli" data-a="vlset" data-id="" style="color:#dc2626"><span>Remove the Vendors vault link</span><span class="mut">›</span></div>':'');
+    const rows=vendActive().map((v,i)=>[v,i+1]).filter(([v])=>hit(v)).map(([v,n])=>{const p=DB.products.find(x=>x.id===v.productId),oth=v.productId&&v.productId!==pid;return '<div class="pli" '+(oth?'style="opacity:.5"':'data-a="vlset" data-id="'+v.id+'"')+'><span>'+n+'. '+esc(v.name||(p&&p.name)||'Untitled (empty row)')+(cur.includes(v.id)?' ✅':'')+(oth?' <span class="mut">(linked to '+esc(p?p.name:'another product')+')</span>':'')+'</span><span class="mut">›</span></div>'}).join('');
+    return (q?'':'<div class="pli" data-a="vlset" data-id="__new"><span>🆕 Create a new Vendors vault row for this product'+(cur.includes('__new')?' ✅':'')+'</span><span class="mut">›</span></div>')+(rows||'<div class="mut" style="padding:8px 0">No match</div>')+(cur.length?'<div class="pli" data-a="vlset" data-id="" style="color:#dc2626"><span>Remove all Vendors vault links</span><span class="mut">›</span></div>':'');
   }
-  const rows=DB.vault.filter(v=>v.kind==='rocero'&&!v.deleted&&!v.archived).map((v,i)=>[v,i+1]).filter(([v])=>hit(v)).map(([v,n])=>{const oth=v.productId&&v.productId!==pid,p=DB.products.find(x=>x.id===v.productId);return '<div class="pli" '+(oth?'style="opacity:.5"':'data-a="vlsetr" data-id="'+v.id+'"')+'><span>'+n+'. '+esc(v.name||'Untitled')+' <span class="mut">(in stock '+(Number(v.inStock)||0)+')</span>'+(v.id===rc?' ✅':'')+(oth?' <span class="mut">(linked to '+esc(p?p.name:'another product')+')</span>':'')+'</span><span class="mut">›</span></div>'}).join('');
-  return (rows||'<div class="mut" style="padding:8px 0">'+(q?'No match':'Nothing in the Rocero warehouse vault yet.')+'</div>')+(rc?'<div class="pli" data-a="vlsetr" data-id="" style="color:#dc2626"><span>Remove the warehouse vault link</span><span class="mut">›</span></div>':'');
+  const rows=DB.vault.filter(v=>v.kind==='rocero'&&!v.deleted&&!v.archived).map((v,i)=>[v,i+1]).filter(([v])=>hit(v)).map(([v,n])=>{const oth=v.productId&&v.productId!==pid,p=DB.products.find(x=>x.id===v.productId);return '<div class="pli" '+(oth?'style="opacity:.5"':'data-a="vlsetr" data-id="'+v.id+'"')+'><span>'+n+'. '+esc(v.name||'Untitled')+' <span class="mut">(in stock '+(Number(v.inStock)||0)+')</span>'+(rc.includes(v.id)?' ✅':'')+(oth?' <span class="mut">(linked to '+esc(p?p.name:'another product')+')</span>':'')+'</span><span class="mut">›</span></div>'}).join('');
+  return (rows||'<div class="mut" style="padding:8px 0">'+(q?'No match':'Nothing in the Rocero warehouse vault yet.')+'</div>')+(rc.length?'<div class="pli" data-a="vlsetr" data-id="" style="color:#dc2626"><span>Remove all warehouse vault links</span><span class="mut">›</span></div>':'');
 }
 function vlRender(){
   const v=(A.vlt||'v')==='v';
-  polBox('<h3>Link to the Vault</h3><div class="mut" style="margin-bottom:8px">Orders for this product show in the Vault to-do.</div><div class="row" style="gap:8px;flex-wrap:nowrap"><button type="button" class="btn sm '+(v?'':'ghost')+'" data-a="vlt" data-id="v" style="flex:1">🏭 Vendors vault</button><button type="button" class="btn sm '+(v?'ghost':'')+'" data-a="vlt" data-id="r" style="flex:1">🔐 Rocero warehouse vault</button></div><input id="vlq" placeholder="Search in this vault…" value="'+esc(A.vlq||'')+'" style="margin:10px 0 6px" autocomplete="off"><div id="vll" style="max-height:48vh;overflow:auto">'+vlList()+'</div><div class="row end" style="margin-top:10px"><button class="btn ghost" data-a="polx">Cancel</button></div>');
+  polBox('<h3>Link to the Vault</h3><div class="mut" style="margin-bottom:8px">Tap to link or unlink. You can pick more than one. Orders show under the first Vendors vault row.</div><div class="row" style="gap:8px;flex-wrap:nowrap"><button type="button" class="btn sm '+(v?'':'ghost')+'" data-a="vlt" data-id="v" style="flex:1">🏭 Vendors vault</button><button type="button" class="btn sm '+(v?'ghost':'')+'" data-a="vlt" data-id="r" style="flex:1">🔐 Rocero warehouse vault</button></div><input id="vlq" placeholder="Search in this vault…" value="'+esc(A.vlq||'')+'" style="margin:10px 0 6px" autocomplete="off"><div id="vll" style="max-height:48vh;overflow:auto">'+vlList()+'</div><div class="row end" style="margin-top:10px"><button class="btn" data-a="polx">Done</button></div>');
 }
 /* returns */
 let RET=null;
@@ -1885,7 +1885,10 @@ const vendActive=()=>DB.vault.filter(v=>v.kind!=='rocero'&&!v.deleted&&!v.archiv
 const rlCur=pid=>{const v=pid&&DB.vault.find(x=>x.kind==='rocero'&&!x.deleted&&x.productId===pid);return v?v.id:''};
 function rlLabel(val){const v=val&&DB.vault.find(x=>x.id===val);return v?'✅ '+esc(v.name||'Untitled'):'Not linked to the Rocero warehouse vault'}
 const vlCur=pid=>{const v=pid&&DB.vault.find(x=>x.kind!=='rocero'&&!x.deleted&&x.productId===pid);return v?v.id:''};
-function vlBoth(v,r,pid){return '🏭 '+vlLabel(v,pid)+'<br>🔐 '+rlLabel(r)}
+const idl=x=>String(x||'').split(',').filter(Boolean);
+const vlCurs=pid=>pid?DB.vault.filter(x=>x.kind!=='rocero'&&!x.deleted&&x.productId===pid).map(x=>x.id):[];
+const rlCurs=pid=>pid?DB.vault.filter(x=>x.kind==='rocero'&&!x.deleted&&x.productId===pid).map(x=>x.id):[];
+function vlBoth(v,r,pid){const a=idl(v),b=idl(r);return '🏭 '+(a.length?a.map(x=>vlLabel(x,pid)).join('<br>'):vlLabel('',pid))+'<br>🔐 '+(b.length?b.map(x=>rlLabel(x)).join('<br>'):rlLabel(''))}
 function vlLabel(val,pid){if(val==='__new')return '🆕 A new Vault row will be created for this product';if(!val)return 'Not linked to the Vault';const l=vendActive(),i=l.findIndex(v=>v.id===val),v=l[i];if(!v)return 'Not linked to the Vault';const p=DB.products.find(x=>x.id===v.productId);return '✅ Vault row '+(i+1)+' · '+esc((v.name||(p&&p.name)||'Untitled'))}
 function dcalc(f){const e=f.querySelector('#dcalc'),p=Number(f.price.value),d=Number(f.discount.value)||0;if(e)e.textContent=d>0?'Customers see '+d+'% off':'No discount'}
 function dsync(f,src){const p=Number(f.price.value)||0;if(src==='sale'){const sl=Number(f.sale.value)||0;f.discount.value=p>0&&sl>0&&sl<p?+((p-sl)/p*100).toFixed(4):0}else{const d=Number(f.discount.value)||0;f.sale.value=p?Math.round(p*(1-d/100)*100)/100:''}dcalc(f)}
@@ -1905,7 +1908,7 @@ function productForm(id){
   <div class="two"><div><label>Units available (customers only see In stock / No units left)</label><input name="stock" type="number" min="0" value="${p.stock}"></div><div><label>SKU (made by the app)</label><input name="sku" value="${esc(p.sku)}" readonly style="background:#f3f4f6"></div></div>
   <label>Warranty / guarantee (the longest shows first in 🏆 Best deal)</label><div class="two"><div><input name="warN" type="number" min="0" step="any" placeholder="e.g. 12" value="${wp.n||''}"></div><div><select name="warU">${['days','weeks','months','years'].map(u=>`<option value="${u}" ${wp.u===u?'selected':''}>${u}</option>`).join('')}</select></div></div>
   <p class="mut" style="margin:0 0 6px">📍 Near me: the item location comes from the Vault. Link this product to a Vault row and set that row's State and Local Government.</p>
-  <label>🔐 Link to the Vault (so new orders show up in your Vault to-do)</label><div class="addrbox row sp" style="margin:0 0 8px"><div id="vlTxt" style="font-size:13px">${vlBoth(vlCur(id),rlCur(id),id)}</div><button type="button" class="btn ghost sm" data-a="vlpick">${vlCur(id)?'Change':'Link'}</button></div><input type="hidden" name="vlink" value="${vlCur(id)}"><input type="hidden" name="rlink" value="${rlCur(id)}">
+  <label>🔐 Link to the Vault (so new orders show up in your Vault to-do)</label><div class="addrbox row sp" style="margin:0 0 8px"><div id="vlTxt" style="font-size:13px">${vlBoth(vlCurs(id).join(','),rlCurs(id).join(','),id)}</div><button type="button" class="btn ghost sm" data-a="vlpick">${vlCurs(id).length||rlCurs(id).length?'Change':'Link'}</button></div><input type="hidden" name="vlink" value="${vlCurs(id).join(',')}"><input type="hidden" name="rlink" value="${rlCurs(id).join(',')}">
   <label>Search keywords (other names people use, separated by commas)</label><input name="tags" placeholder="e.g. gen, light, fridge, freezer" value="${esc(p.tags||'')}">
   <label>Google page title (optional, leave empty to auto-generate)</label><input name="seoTitle" maxlength="70" value="${esc(p.seoTitle||'')}">
   <label>Google description (optional, up to 158 letters)</label><textarea name="seoDesc" rows="2" maxlength="158">${esc(p.seoDesc||'')}</textarea>
@@ -1958,8 +1961,8 @@ function vaultTab(){
   const dots=v=>`<td class="vdots"><button class="dots" data-a="vmenu" data-id="${v.id}" aria-label="Options">⋮</button></td>`;
   if(t==='vendors'){
     const rows=vend.filter(v=>!!v.archived===arch).map(v=>[DB.products.find(p=>p.id===v.productId)||null,v]).filter(([p,v])=>!q||((p?p.name+' '+(p.brand||'')+' '+(p.sku||''):(v.name||''))).toLowerCase().includes(q));
-    const plus=`<tr class="vplus"><td colspan="9"><button class="vplusb" data-a="vnew"><b>+</b> Add next row</button></td></tr>`;
-    return head+`<div class="mut" style="margin-bottom:6px">Tap + at the bottom to start the next row. Type in any cell, it saves by itself. Use ⋮ on a row for more.</div><div class="vwrap"><table class="vt"><tr><th class="vn">No.</th><th class="vc1">Product</th><th class="vl">Rocero</th><th>Price</th><th>Address</th><th>Vendor name</th><th>Phone number</th><th>WhatsApp number</th><th></th></tr>`+
+    const plus=`<tr class="vplus"><td colspan="10"><button class="vplusb" data-a="vnew"><b>+</b> Add next row</button></td></tr>`;
+    return head+`<div class="mut" style="margin-bottom:6px">Tap + at the bottom to start the next row. Type in any cell, it saves by itself. Use ⋮ on a row for more.</div><div class="vwrap"><table class="vt"><tr><th class="vn">No.</th><th class="vc1">Product</th><th class="vl">Rocero</th><th>Price</th><th>Address</th><th>Vendor name</th><th>Phone number</th><th>WhatsApp number</th><th>Account number</th><th></th></tr>`+
     (rows.length?rows.map(([p,v],ri)=>{const ed=!!(A.ve&&A.ve[v.id]),dis=ed?'':'disabled',man=!p,wa=String(v.wa||'').replace(/\D/g,'').replace(/^0/,'234'),ph=String(v.phone||'').replace(/\s/g,'');
       return `<tr id="vr-${v.id}" class="${ed?'ved':''}"><td class="vn">${ri+1}</td><td class="vc1">${man?`<textarea ${dis} rows="2" data-vf="name" data-id="${v.id}" placeholder="Product name">${esc(v.name)}</textarea>`:ed?`<textarea rows="2" data-vp="name" data-id="${v.id}">${esc(p.name)}</textarea><div class="mut">${esc(p.brand||'')} ${esc(p.sku||'')}</div>`:`<b>${esc(p.name)}</b><div class="mut">${esc(p.brand||'')} ${esc(p.sku||'')}</div><a class="lnk" data-a="pedit" data-id="${p.id}">🔗 Open product</a>`}${ed?`<button class="vsave" data-a="vsave" data-id="${v.id}" style="display:${A.ve[v.id].dirty?'':'none'}">💾 Save</button>`:''}</td>
       <td class="vl"><img class="vimg" ${v.rpic?`src="${v.rpic}"`:'style="visibility:hidden"'} alt=""><label class="btn ghost sm vadd">📷 ${v.rpic?'Change':'Add'} picture<input ${dis} type="file" accept="image/*" hidden data-vpic="rpic" data-id="${v.id}"></label></td>
@@ -1967,7 +1970,8 @@ function vaultTab(){
       <td><textarea ${dis} rows="2" data-vf="addr" data-id="${v.id}" placeholder="Vendor address">${esc(v.addr)}</textarea><div class="vloc"><select ${dis} data-vloc="st" data-id="${v.id}">${stOpts(v.st,'State')}</select><select data-vloc="lga" data-id="${v.id}" ${v.st&&ed?'':'disabled'}>${lgOpts(v.st,v.lga)}</select></div></td>
       <td><input ${dis} data-vf="vendor" data-id="${v.id}" value="${esc(v.vendor)}" placeholder="Vendor name"></td>
       <td><input ${dis} type="tel" data-vf="phone" data-id="${v.id}" value="${esc(v.phone)}" placeholder="080...">${ph?`<a class="lnk" href="tel:${esc(ph)}">📞 Call</a>`:''}</td>
-      <td><input ${dis} type="tel" data-vf="wa" data-id="${v.id}" value="${esc(v.wa)}" placeholder="080...">${wa?`<a class="lnk" target="_blank" rel="noopener" href="https://wa.me/${wa}">💬 Chat</a>`:''}</td>${dots(v)}</tr>`}).join(''):`<tr><td colspan="9" class="empty">${arch?'Nothing archived':'Nothing here yet. Tap + below to add the first row.'}</td></tr>`)+(arch?'':plus)+`</table></div>`;
+      <td><input ${dis} type="tel" data-vf="wa" data-id="${v.id}" value="${esc(v.wa)}" placeholder="080...">${wa?`<a class="lnk" target="_blank" rel="noopener" href="https://wa.me/${wa}">💬 Chat</a>`:''}</td>
+      <td><input ${dis} type="text" inputmode="numeric" maxlength="10" data-vf="acct" data-id="${v.id}" value="${esc(v.acct)}" placeholder="10 digits"></td>${dots(v)}</tr>`}).join(''):`<tr><td colspan="10" class="empty">${arch?'Nothing archived':'Nothing here yet. Tap + below to add the first row.'}</td></tr>`)+(arch?'':plus)+`</table></div>`;
   }
   const rows=roc.filter(v=>!!v.archived===arch&&(!q||String(v.name||'').toLowerCase().includes(q)));
   return head+`<div class="mut" style="margin-bottom:6px">Items you sent here with ⋮ → Add item to Rocero. These are copies, so changes in the Vendors Vault do not touch them.</div><div class="vwrap rv"><table class="vt"><tr><th class="vn">No.</th><th class="vc1">Product</th><th>Picture</th><th>Price</th><th>In stock</th><th>Address</th><th></th></tr>`+
@@ -2631,11 +2635,11 @@ const ACT={
     A.va='active';A.vq='';save();refreshAdmin();setTimeout(()=>{const row=document.getElementById('vr-'+id);if(row){row.scrollIntoView({block:'center'});const f=row.querySelector('textarea');if(f)f.focus()}},120)},
   vlpick:()=>{if(!document.querySelector('form[data-f=product]'))return;A.vlt='v';A.vlq='';vlRender()},
   vlt:id=>{A.vlt=id;A.vlq='';vlRender()},
-  vlsetr:(id)=>{const f=document.querySelector('form[data-f=product]');if(!f)return polClose();f.rlink.value=id;const t=$('#vlTxt');if(t)t.innerHTML=vlBoth(f.vlink.value,id,f.dataset.id);polClose()},
+  vlsetr:(id)=>{const f=document.querySelector('form[data-f=product]');if(!f||!f.rlink)return polClose();let l=idl(f.rlink.value);l=!id?[]:l.includes(id)?l.filter(x=>x!==id):[...l,id];f.rlink.value=l.join(',');const t=$('#vlTxt');if(t)t.innerHTML=vlBoth(f.vlink.value,f.rlink.value,f.dataset.id);const e=$('#vll');if(e)e.innerHTML=vlList();const b=f.querySelector('[data-a=vlpick]');if(b)b.textContent=(f.vlink.value||f.rlink.value)?'Change':'Link'},
   simpick:()=>{const f=document.querySelector('form[data-f=product]');if(!f)return;const me=f.dataset.id,sel=new Set((f.similar.value||'').split(',').filter(Boolean));
     polBox('<h3>Similar products</h3><div class="mut" style="margin-bottom:6px">Tap to choose products to show under this one. Leave empty for automatic.</div><div style="max-height:55vh;overflow:auto">'+DB.products.filter(p=>p.id!==me&&!p.archived).map(p=>'<div class="pli" data-a="simtog" data-id="'+p.id+'"><span>'+esc(p.name)+'</span><span class="mut simck">'+(sel.has(p.id)?'✅':'○')+'</span></div>').join('')+'</div><div class="row end" style="margin-top:12px"><button class="btn" data-a="polx">Done</button></div>')},
   simtog:(id,el)=>{const f=document.querySelector('form[data-f=product]');if(!f)return;const sel=new Set((f.similar.value||'').split(',').filter(Boolean));if(sel.has(id))sel.delete(id);else sel.add(id);f.similar.value=[...sel].join(',');const k=el.querySelector('.simck');if(k)k.textContent=sel.has(id)?'✅':'○';const t=$('#simTxt');if(t)t.textContent=sel.size?sel.size+' chosen':'Automatic (same category)'},
-  vlset:(id)=>{const f=document.querySelector('form[data-f=product]');if(!f)return polClose();f.vlink.value=id;const t=$('#vlTxt');if(t)t.innerHTML=vlBoth(id,f.rlink?f.rlink.value:'',f.dataset.id);const b=f.querySelector('[data-a=vlpick]');if(b)b.textContent=id?'Change':'Link';polClose()},
+  vlset:(id)=>{const f=document.querySelector('form[data-f=product]');if(!f)return polClose();let l=idl(f.vlink.value);l=!id?[]:l.includes(id)?l.filter(x=>x!==id):[...l,id];f.vlink.value=l.join(',');const t=$('#vlTxt');if(t)t.innerHTML=vlBoth(f.vlink.value,f.rlink?f.rlink.value:'',f.dataset.id);const e=$('#vll');if(e)e.innerHTML=vlList();const b=f.querySelector('[data-a=vlpick]');if(b)b.textContent=(f.vlink.value||(f.rlink&&f.rlink.value))?'Change':'Link'},
   invs:id=>{A.is=id;A.ls='';if(CLOUD&&id==='ins')pullStats().then(refreshAdmin);refreshAdmin()},
   invgo:id=>{A.is=id;A.ls='';ACT.tab('pickups')},
   locs:id=>{A.ls=id;refreshAdmin();window.scrollTo(0,0)},
@@ -2753,7 +2757,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',async e=>{
   const t=e.target;
   if(t.dataset.bpic){const f=t.files&&t.files[0],i=document.querySelector('form[data-f=crud] [name=img]');if(!f||!i)return;toast('Adding picture…',1500);const d=await fastImg(f,900);if(!d)return toast('Could not read that picture');i.value=d;const p=$('#bimgp');if(p){p.src=d;p.style.display=''}return}
-  if(t.dataset.vf){const v=DB.vault.find(x=>x.id===t.dataset.id);if(v){v[t.dataset.vf]=t.value.trim();if(t.dataset.vf==='addr'){delete v.lat;delete v.lng;delete v.geo}if(!vTouch(v.id)){save();toast('Saved',900);if(['phone','wa'].includes(t.dataset.vf))setTimeout(()=>{if(!busyIn('#adm'))refreshAdmin()},300)}}return}
+  if(t.dataset.vf){const v=DB.vault.find(x=>x.id===t.dataset.id);if(v){v[t.dataset.vf]=t.dataset.vf==='acct'?t.value.replace(/\D/g,'').slice(0,10):t.value.trim();if(t.dataset.vf==='addr'){delete v.lat;delete v.lng;delete v.geo}if(!vTouch(v.id)){save();toast('Saved',900);if(['phone','wa'].includes(t.dataset.vf))setTimeout(()=>{if(!busyIn('#adm'))refreshAdmin()},300)}}return}
   if(t.dataset.vp){const v=DB.vault.find(x=>x.id===t.dataset.id),p=v&&DB.products.find(x=>x.id===v.productId);if(p){p[t.dataset.vp]=t.dataset.vp==='price'?(Number(t.value)||0):t.value.trim();vTouch(v.id)}return}
   if(t.dataset.ucov){const f=t.files&&t.files[0],u=DB.users.find(x=>x.id===DB.session.user);if(!f||!u)return;const d=await fastImg(f,900);if(!d)return toast('Could not read that picture');u.cover=d;save();renderStore();toast('Cover saved');return}
   if(t.dataset.upic){const f=t.files&&t.files[0],u=DB.users.find(x=>x.id===DB.session.user);if(!f||!u)return;const d=await fastImg(f,160);if(!d)return toast('Could not read that picture');u.photo=d;save();renderStore();toast('Photo saved');return}
@@ -2865,12 +2869,13 @@ document.addEventListener('submit',async e=>{
     if(fs){if(SPIN&&SPIN.length>=8){d.spin=SPIN.length;track(fs.collection('spin').doc(pid).set({frames:SPIN,n:SPIN.length}))}else if(f.spinDel&&f.spinDel.checked){d.spin=0;track(fs.collection('spin').doc(pid).delete())}}
     if(id)Object.assign(DB.products.find(p=>p.id===id),d);else DB.products.push({id:pid,created:new Date().toISOString(),sold:0,...d});
     const want=f.vlink?f.vlink.value:null;
-    if(want!==null&&want!==vlCur(id)){
-      DB.vault.filter(v=>v.kind!=='rocero'&&!v.deleted&&v.productId===pid).forEach(v=>{if(!v.name)v.name=d.name;v.kind='manual';v.productId=''});
-      if(want==='__new'){const old=DB.vault.find(v=>v.id==='v_'+pid);if(old){old.deleted=false;old.archived=false;old.kind='';old.productId=pid}else DB.vault.push({id:'v_'+pid,productId:pid,pic:'',rpic:'',rprice:'',addr:'',phone:'',wa:'',note:'',done:{}})}
-      else if(want){const v=DB.vault.find(x=>x.id===want);if(v){v.productId=pid;v.kind='manual'}}
-    }
-    {const rw=f.rlink?f.rlink.value:null;if(rw!==null&&rw!==rlCur(id)){DB.vault.filter(v=>v.kind==='rocero'&&v.productId===pid).forEach(v=>{v.productId=''});if(rw){const r=DB.vault.find(x=>x.id===rw);if(r)r.productId=pid}}}
+    if(want!==null){const wl=idl(want),cl=vlCurs(id);
+      if(wl.join()!==cl.join()){
+        cl.filter(x=>!wl.includes(x)).forEach(x=>{const v=DB.vault.find(y=>y.id===x);if(v){if(!v.name)v.name=d.name;v.kind='manual';v.productId=''}});
+        wl.filter(w=>!cl.includes(w)).forEach(w=>{
+          if(w==='__new'){const old=DB.vault.find(v=>v.id==='v_'+pid);if(old){old.deleted=false;old.archived=false;old.kind='';old.productId=pid}else DB.vault.push({id:'v_'+pid,productId:pid,pic:'',rpic:'',rprice:'',addr:'',phone:'',wa:'',note:'',done:{}})}
+          else{const v=DB.vault.find(x=>x.id===w);if(v){v.productId=pid;v.kind='manual'}}})}}
+    {const rw=f.rlink?idl(f.rlink.value):null,rc=rlCurs(id);if(rw!==null&&rw.join()!==rc.join()){rc.filter(x=>!rw.includes(x)).forEach(x=>{const v=DB.vault.find(y=>y.id===x);if(v)v.productId=''});rw.filter(w=>!rc.includes(w)).forEach(w=>{const r=DB.vault.find(x=>x.id===w);if(r)r.productId=pid})}}
     {const vr=DB.vault.find(x=>!x.deleted&&x.kind!=='rocero'&&x.productId===pid);if(vr&&vr.st){const pp=DB.products.find(x=>x.id===pid);pp.locState=vr.st;pp.locLga=vr.lga||''}}
     {const ix=pid;setTimeout(()=>{try{fetch('/api/seo?t=indexnow&id='+encodeURIComponent(ix),{cache:'no-store'}).catch(()=>{})}catch(e){}},6000)}
     save();closeModal();refreshAdmin();toast('Product saved'+(want?' and linked to the Vault':''));
