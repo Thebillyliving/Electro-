@@ -1,0 +1,6 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Recover</title><style>body{font-family:sans-serif;padding:20px}button{padding:14px 18px;font-size:16px;background:#e8590c;color:#fff;border:0;border-radius:8px}</style></head><body><h3>Product recovery</h3><p id="m"></p><button id="b" style="display:none">Download products file</button><script>
+var m=document.getElementById('m'),b=document.getElementById('b'),c=null;
+try{c=JSON.parse(localStorage.getItem('rc_cache')||'null')}catch(e){}
+if(c&&c.p&&c.p.length&&!/Sumec Firman 3.5KVA Petrol/.test(c.p[0].name+(c.p[1]?c.p[1].name:''))){m.textContent='Found '+c.p.length+' saved products on this device.';b.style.display='';b.onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(c)],{type:'application/json'}));a.download='rocero-products.json';a.click()}}
+else m.textContent='No saved products on this device'+(c&&c.p?' (only the demo ones).':'.');
+</script></body></html>
