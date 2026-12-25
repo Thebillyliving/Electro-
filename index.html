@@ -1715,7 +1715,7 @@ function tourAuto(){try{if(localStorage.getItem('rc_tour'))return;if(S.view!=='h
 const CONDS=['Brand new','Refurbished','Used'];
 const POSTTYPES=['Buying guide','Comparison','Problem and use-case','City page'];
 const CRUD={
-  posts:{title:'blog post',def:{title:'',slug:'',type:'Buying guide',summary:'',body:'',date:'',published:false},fields:[{k:'title',l:'Title (include the main thing people search, e.g. "Best inverter for a 2-bedroom flat in Lagos")'},{k:'slug',l:'Link ending (optional, letters and dashes)'},{k:'summary',l:'Short answer (first paragraph people and AI see, 1 to 2 sentences)',t:'textarea'},{k:'body',l:'Article. Blank line = new paragraph. "## Heading" = heading. "- item" = bullet. "[[category:Phones]]" = shows products from that category. A table: lines like "A | B | C".',t:'textarea'},{k:'date',l:'Date',t:'date'},{k:'published',l:'Published (live on /blog)',t:'checkbox'}]},
+  posts:{title:'blog post',def:{title:'',slug:'',type:'Buying guide',img:'',tags:'',reviewer:'',summary:'',body:'',date:'',published:false},fields:[{k:'title',l:'Title (include the main thing people search, e.g. "Best inverter for a 2-bedroom flat in Lagos")'},{k:'slug',l:'Link ending (optional, letters and dashes)'},{k:'img',l:'Cover picture',t:'bimg'},{k:'tags',l:'Topic tags (comma separated, e.g. Inverters, Solar)'},{k:'reviewer',l:'Reviewed by (optional)'},{k:'summary',l:'Short answer (first paragraph people and AI see, 1 to 2 sentences)',t:'textarea'},{k:'body',l:'Article. Blank line = new paragraph. "## Heading" = heading. "- item" = bullet. **text** = bold. "!! Label | Title | Text" = blue highlight box. "[[category:Phones]]" = shows products from that category. A table: lines like "A | B | C".',t:'textarea'},{k:'date',l:'Date',t:'date'},{k:'published',l:'Published (live on /blog)',t:'checkbox'}]},
   categories:{title:'category',def:{name:'',icon:'📦'},fields:[{k:'name',l:'Name'},{k:'icon',l:'Icon (emoji)'}]},
   coupons:{title:'coupon',def:{code:'',type:'percent',value:10,min:0,expires:'',active:true,used:0},fields:[{k:'code',l:'Code'},{k:'type',l:'Type',t:'select',o:['percent','fixed']},{k:'value',l:'Value (% or ₦)',t:'number'},{k:'min',l:'Minimum spend ₦',t:'number'},{k:'expires',l:'Expires',t:'date'},{k:'active',l:'Active',t:'checkbox'}]},
   banners:{title:'banner',def:{title:'',sub:'',icon:'',img:'',btn:'',color:'#ff6a00',cat:'',active:true},fields:[{k:'title',l:'Title'},{k:'sub',l:'Subtitle'},{k:'img',l:'Background picture (optional)',t:'bimg'},{k:'icon',l:'Icon (emoji, optional)'},{k:'btn',l:'Button text (empty = no button)'},{k:'color',l:'Colour',t:'color'},{k:'cat',l:'Links to category',t:'cats'},{k:'active',l:'Active',t:'checkbox'}]},
@@ -2371,9 +2371,36 @@ function coupons(){
   return `<div class="row end" style="margin:0 0 10px"><button class="btn" data-a="crudopen" data-col="coupons" data-id="">+ Add coupon</button></div>`+
   tbl(['Code','Discount','Min spend','Expires','Used','Status',''],DB.coupons.map(c=>`<tr><td><b>${esc(c.code)}</b></td><td>${c.type==='percent'?c.value+'%':fmt(c.value)}</td><td>${fmt(c.min)}</td><td>${c.expires||'Never'}</td><td>${c.used||0}</td><td>${c.active?'<span class="tag ok">Active</span>':'<span class="tag">Off</span>'}</td><td><button class="btn ghost sm" data-a="crudopen" data-col="coupons" data-id="${c.id}">Edit</button> <button class="btn red sm" data-a="del" data-col="coupons" data-id="${c.id}">Del</button></td></tr>`));
 }
+let PD=null;
+const PBT={h:['🔠','Heading'],s:['🔤','Subtopic'],p:['📝','Text'],ul:['•','List'],img:['🖼️','Picture'],prod:['🛍️','Product'],link:['🔗','Link button'],call:['💡','Highlight box']};
+function pbBody(b,i){
+  const inp=(f,ph,v,t)=>t==='ta'?`<textarea rows="${f==='text'&&b.t==='p'?6:3}" data-pb="${i}|${f}" placeholder="${ph}">${esc(v||'')}</textarea>`:`<input data-pb="${i}|${f}" placeholder="${ph}" value="${esc(v||'')}">`;
+  if(b.t==='h')return inp('text','Heading (big)',b.text);
+  if(b.t==='s')return inp('text','Subtopic (smaller heading)',b.text);
+  if(b.t==='p')return inp('text','Write here. Blank line = new paragraph. **bold**  [link text](https://...)',b.text,'ta');
+  if(b.t==='ul')return inp('text','One bullet per line. **Bold start:** rest of the sentence',b.text,'ta');
+  if(b.t==='img')return `${b.src?`<img src="${b.src}" alt="" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-bottom:6px">`:''}<label class="btn ghost sm">📷 ${b.src?'Change':'Choose'} picture<input type="file" accept="image/*" hidden data-pbimg="${i}"></label>${inp('cap','Caption (optional)',b.cap)}`;
+  if(b.t==='prod'){const p=DB.products.find(x=>x.id===b.pid);return `<select data-pb="${i}|pid"><option value="">Choose a product…</option>${DB.products.filter(x=>x.active!==false).map(x=>`<option value="${x.id}" ${x.id===b.pid?'selected':''}>${esc(x.name)}</option>`).join('')}</select>${p?`<div class="row" style="gap:8px;margin-top:6px;align-items:center"><img src="${img(p)}" alt="" style="width:46px;height:46px;border-radius:8px;object-fit:cover"><div><b>${esc(p.name)}</b><div class="mut">Shows as a product card with a link</div></div></div>`:''}`}
+  if(b.t==='link')return inp('label','Button text, e.g. Shop inverters',b.label)+inp('url','Link: https://… or /c/inverters or /p/…',b.url);
+  if(b.t==='call')return inp('label','Small label, e.g. Good to know',b.label)+inp('title','Title',b.title)+inp('text','Text',b.text,'ta');
+  return '';
+}
+function postEditor(){
+  const P=PD,bl=P.blocks||[];
+  const add=Object.keys(PBT).map(k=>`<button type="button" class="btn ghost sm" data-a="pbadd" data-id="${k}">${PBT[k][0]} ${PBT[k][1]}</button>`).join('');
+  return `<div class="sec"><div class="row sp" style="position:sticky;top:0;background:#fff;z-index:5;padding:6px 0"><a href="#" class="pback" data-a="peclose">←</a><div class="row" style="gap:6px"><label class="chk" style="margin:0"><input type="checkbox" data-pf="published" ${P.published?'checked':''}> Live</label><button class="btn green" data-a="pesave">Save</button></div></div>
+  <label>Title</label><input data-pf="title" value="${esc(P.title)}" placeholder="Article title">
+  <label>Cover picture</label><div class="row" style="align-items:center;gap:8px">${P.img?`<img src="${P.img}" alt="" style="height:54px;border-radius:8px">`:''}<label class="btn ghost sm">📷 ${P.img?'Change':'Choose'} cover<input type="file" accept="image/*" hidden data-pbcover="1"></label>${P.img?'<button type="button" class="btn ghost sm" data-a="pecoverx">Remove</button>':''}</div>
+  <div class="two"><div><label>Category</label><input data-pf="type" value="${esc(P.type)}"></div><div><label>Date</label><input type="date" data-pf="date" value="${esc(P.date)}"></div></div>
+  <label>Short answer (first paragraph people and Google see)</label><textarea rows="2" data-pf="summary">${esc(P.summary)}</textarea>
+  <label>Topic tags (comma separated)</label><input data-pf="tags" value="${esc(P.tags)}"><label>Link ending (optional, letters and dashes)</label><input data-pf="slug" value="${esc(P.slug)}"></div>
+  <div id="pbl">${bl.map((b,i)=>`<div class="sec pbk"><div class="row sp" style="margin-bottom:6px"><b>${PBT[b.t][0]} ${PBT[b.t][1]}</b><span class="row" style="gap:4px"><button type="button" class="btn ghost sm" data-a="pbup" data-id="${i}">↑</button><button type="button" class="btn ghost sm" data-a="pbdn" data-id="${i}">↓</button><button type="button" class="btn red sm" data-a="pbdel" data-id="${i}">✕</button></span></div>${pbBody(b,i)}</div>`).join('')||'<div class="empty">Empty page. Add your first block below.</div>'}</div>
+  <div class="sec"><b>+ Add</b><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${add}</div></div>`;
+}
 function blogTab(){
-  return `<div class="row end" style="margin:0 0 10px"><button class="btn" data-a="crudopen" data-col="posts" data-id="">+ New post</button></div>`+
-  tbl(['Title','Date','Status',''],[...DB.posts].reverse().map(b=>`<tr><td><b>${esc(b.title||'(no title)')}</b></td><td>${esc(b.date||'')}</td><td>${b.published?'<span class="tag ok">Live</span>':'<span class="tag">Draft</span>'}</td><td><button class="btn ghost sm" data-a="crudopen" data-col="posts" data-id="${b.id}">Edit</button> <button class="btn red sm" data-a="del" data-col="posts" data-id="${b.id}">Del</button></td></tr>`));
+  if(PD)return postEditor();
+  return `<div class="row end" style="margin:0 0 10px"><button class="btn" data-a="pnew" data-id="">+ New post</button></div>`+
+  tbl(['Title','Date','Status',''],[...DB.posts].reverse().map(b=>`<tr><td><b>${esc(b.title||'(no title)')}</b></td><td>${esc(b.date||'')}</td><td>${b.published?'<span class="tag ok">Live</span>':'<span class="tag">Draft</span>'}</td><td><button class="btn ghost sm" data-a="pnew" data-id="${b.id}">Edit</button> <button class="btn red sm" data-a="del" data-col="posts" data-id="${b.id}">Del</button></td></tr>`));
 }
 function banners(){
   return `<div class="row end" style="margin:0 0 10px"><button class="btn" data-a="crudopen" data-col="banners" data-id="">+ Add banner</button></div>`+
@@ -2705,7 +2732,7 @@ const ACT={
   vrecv:id=>{const v=DB.vault.find(x=>x.id===id);if(!v)return;const n=Math.floor(Number(prompt('How many units arrived in the warehouse?','')));if(!(n>0))return;v.inStock=(Number(v.inStock)||0)+n;v.log=[{t:Date.now(),d:n,w:'Received into warehouse'},...(v.log||[])].slice(0,60);save();refreshAdmin();toast('Stock increased by '+n)},
   vstk:id=>{const v=DB.vault.find(x=>x.id===id);if(!v)return;const r=prompt('Set the exact amount in stock now',String(Number(v.inStock)||0));if(r===null)return;const n=Math.max(0,Math.floor(Number(r)));if(!isFinite(n))return;const d=n-(Number(v.inStock)||0);v.inStock=n;v.log=[{t:Date.now(),d,w:'Stock count set'},...(v.log||[])].slice(0,60);save();refreshAdmin()},
   admmore:()=>modal(`<h3>Menu</h3>${navG().map(g=>`<div class="ng" style="color:var(--mut)">${g[0]}</div><div class="mgrid">${g[1].map(id=>`<button class="mbtn ${A.tab===id?'on':''}" data-a="tab" data-id="${id}"><span>${tabIco(id)}</span>${tabLbl(id)}</button>`).join('')}</div>`).join('')}<button class="btn dark full" data-a="admlogout" style="margin-top:14px">Logout</button>`),
-  tab:id=>{closeModal();A.tab=id;A.vp='';A.q='';renderAdmin();window.scrollTo(0,0);if(CLOUD&&['insights','suggest','pickups'].includes(id))pullStats().then(refreshAdmin);if(CLOUD&&['dashboard','orders','customers','payments','refunds','analytics','revenue','lowstock','returns','pickups'].includes(id)&&Date.now()-(window.__po||0)>60000){window.__po=Date.now();pullOrders().then(refreshAdmin).catch(cloudErr)}},
+  tab:id=>{closeModal();A.tab=id;A.vp='';PD=null;A.q='';renderAdmin();window.scrollTo(0,0);if(CLOUD&&['insights','suggest','pickups'].includes(id))pullStats().then(refreshAdmin);if(CLOUD&&['dashboard','orders','customers','payments','refunds','analytics','revenue','lowstock','returns','pickups'].includes(id)&&Date.now()-(window.__po||0)>60000){window.__po=Date.now();pullOrders().then(refreshAdmin).catch(cloudErr)}},
   cloudseed:()=>{return;if(!confirm('Upload demo products, categories, banners, coupons and shipping zones to the cloud?'))return;const d=seed();['products','categories','coupons','banners','shipping','reviews'].forEach(k=>DB[k]=d[k]);save();refreshAdmin();toast('Demo catalogue uploaded')},
   pedit:id=>productForm(id),
   deladdr:id=>{const u=DB.users.find(x=>x.id===DB.session.user);if(!u)return;u.addrs=(u.addrs||[]).filter((_,i)=>i!==Number(id));save();renderStore()},
@@ -2796,6 +2823,20 @@ const ACT={
   parch:id=>{const p=DB.products.find(x=>x.id===id);if(!p)return;p.archived=true;p.active=false;save();refreshAdmin();toast('Archived. Find it under Products → Archive.')},
   punarch:id=>{const p=DB.products.find(x=>x.id===id);if(!p)return;p.archived=false;p.active=true;save();refreshAdmin();toast('Product is active again')},
   ptoggle:id=>{const p=DB.products.find(x=>x.id===id);p.active=!p.active;save();refreshAdmin()},
+  pnew:id=>{const b=id?DB.posts.find(x=>x.id===id):null;PD=JSON.parse(JSON.stringify(b||{id:'',title:'',slug:'',type:'Buying guide',img:'',tags:'',reviewer:'',summary:'',date:new Date().toISOString().slice(0,10),published:false,blocks:[]}));
+    if(b&&!(PD.blocks&&PD.blocks.length)&&PD.body){PD.blocks=PD.body.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean).map(x=>/^##\s/.test(x)?{t:'h',text:x.slice(3)}:{t:'p',text:x})}
+    PD.blocks=PD.blocks||[];renderAdmin();window.scrollTo(0,0)},
+  peclose:()=>{if(!confirm('Close without saving?'))return;PD=null;renderAdmin()},
+  pecoverx:()=>{PD.img='';pkeep()},
+  pbadd:t=>{PD.blocks.push({t});pkeep(true)},
+  pbdel:i=>{if(!confirm('Remove this block?'))return;PD.blocks.splice(+i,1);pkeep()},
+  pbup:i=>{i=+i;if(i>0){[PD.blocks[i-1],PD.blocks[i]]=[PD.blocks[i],PD.blocks[i-1]];pkeep()}},
+  pbdn:i=>{i=+i;if(i<PD.blocks.length-1){[PD.blocks[i+1],PD.blocks[i]]=[PD.blocks[i],PD.blocks[i+1]];pkeep()}},
+  pesave:()=>{const P=PD;if(!P.title.trim())return toast('Add a title first');
+    if(JSON.stringify(P).length>950000)return toast('Too many or too large pictures. Remove some.');
+    const d={title:P.title.trim(),slug:P.slug||'',type:P.type||'',img:P.img||'',tags:P.tags||'',reviewer:P.reviewer||'',summary:P.summary||'',date:P.date||'',published:!!P.published,blocks:P.blocks.filter(b=>b.t==='prod'?b.pid:b.t==='img'?b.src:b.t==='link'?b.label:b.text||b.title),body:''};
+    if(P.id){Object.assign(DB.posts.find(x=>x.id===P.id),d)}else DB.posts.push({id:'p'+uid(),...d});
+    save();PD=null;renderAdmin();toast('Saved')},
   crudopen:(id,el)=>{const col=el.dataset.col,c=CRUD[col],it=id?DB[col].find(x=>x.id===id):{...c.def};
     modal(`<h3>${id?'Edit':'Add'} ${c.title}</h3><form data-f="crud" data-col="${col}" data-id="${id||''}">${c.fields.map(f=>fieldHtml(f,it[f.k])).join('')}<div class="row end"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn">Save</button></div></form>`)},
   del:(id,el)=>{const col=el.dataset.col;
@@ -3064,6 +3105,14 @@ async function iconApply(){const s=DB.settings||{};if(!s.appIcon192)return;try{l
   let ml=document.querySelector('link[rel=manifest]');if(!ml){ml=document.createElement('link');ml.rel='manifest';document.head.appendChild(ml)}ml.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}))}catch(e){}}
 function iconMake(file,cb){const im=new Image();im.onload=()=>{const mk=(n,t,q)=>{const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),m=Math.min(im.width,im.height);x.fillStyle='#fff';x.fillRect(0,0,n,n);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,n,n);return c.toDataURL(t,q)};cb(mk(192,'image/png'),mk(512,'image/webp',.85))};im.onerror=()=>toast('Could not read that picture');im.src=URL.createObjectURL(file)}
 setTimeout(iconApply,1500);setInterval(()=>{if(!window.__ic&&DB.settings&&DB.settings.appIcon192){window.__ic=1;iconApply()}},3000);
+function pkeep(end){const y=window.scrollY;renderAdmin();window.scrollTo(0,end?document.body.scrollHeight:y)}
+document.addEventListener('input',e=>{const t=e.target;if(!PD||!t.dataset)return;if(t.dataset.pf){PD[t.dataset.pf]=t.type==='checkbox'?t.checked:t.value}else if(t.dataset.pb){const[i,f]=t.dataset.pb.split('|');if(PD.blocks[+i]){PD.blocks[+i][f]=t.value;if(f==='pid')pkeep()}}});
+document.addEventListener('change',async e=>{const t=e.target;if(!PD||!t.dataset)return;
+  if(t.dataset.pf==='published')PD.published=t.checked;
+  if(t.dataset.pb&&t.dataset.pb.endsWith('|pid')){const[i]=t.dataset.pb.split('|');PD.blocks[+i].pid=t.value;pkeep()}
+  if(t.dataset.pbcover&&t.files[0]){toast('Adding picture…',1200);const d=await fastImg(t.files[0],1000);if(d){PD.img=d;pkeep()}}
+  if(t.dataset.pbimg!==undefined&&t.files[0]){toast('Adding picture…',1200);const d=await fastImg(t.files[0],800);if(d){PD.blocks[+t.dataset.pbimg].src=d;pkeep()}}
+});
 setInterval(()=>{tick()},1000);
 setInterval(()=>{if(HV()!=='#admin'&&S.view==='home'&&!S.cat&&!S.q&&$('#hero')&&!$('#modal').innerHTML&&!$('#drawer').innerHTML){S.banner++;const y=window.scrollY;renderStore();window.scrollTo(0,y)}},9000);
 /* Google Analytics 4: set from Admin > SEO & Pages. GA_ID is only a fallback. */
