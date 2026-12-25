@@ -252,6 +252,13 @@ html.dk{filter:invert(1) hue-rotate(180deg);background:#fff}html.dk img,html.dk 
 
 .side a.on{background:#15803d!important;color:#fff!important}.bnav a.on{color:#15803d!important}.mbtn.on{background:#15803d!important;color:#fff!important;border-color:#15803d!important}
 .vcards{display:flex;flex-direction:column;gap:10px}.vcard{display:flex;gap:10px;border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:10px;background:#fff}.vcl0{flex:none;width:92px;display:flex;flex-direction:column;gap:6px;align-items:stretch}.vcl0 .vimg{width:92px;height:92px;object-fit:cover;border-radius:10px;background:#f3f4f6}.vcr{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.vcr input:disabled,.vcr textarea:disabled,.vcr select:disabled{background:transparent;border-color:transparent;padding-left:0;color:inherit;opacity:1;-webkit-text-fill-color:currentColor;resize:none}.vcr textarea{min-height:0}.vcb{font-size:15px}.vcn{font-weight:700}.vcr label{font-size:11px;color:#6b7280;margin:2px 0 0}.vcard.ved{border-color:var(--green,#16a34a)}
+.nbk{background:#fff;min-height:70vh;padding:4px 2px}.nb{display:block;width:100%;border:0!important;outline:0;background:transparent!important;box-shadow:none!important;padding:6px 0!important;font:inherit;font-size:17px!important;line-height:1.6;resize:none;overflow:hidden;color:inherit;border-radius:0!important}.nb::placeholder{color:#c0c4cc}
+.nbt{font-size:30px!important;font-weight:800!important;line-height:1.2;margin:6px 0 14px}.nbh{font-size:25px!important;font-weight:800!important;line-height:1.25}.nbs{font-size:20px!important;font-weight:700!important}.nbl{padding-left:4px!important}.nbc{font-size:14px!important;color:#6b7280}
+.pbk{display:flex;gap:6px;align-items:flex-start;margin:2px 0}.pbc{flex:1;min-width:0}.pbx{display:flex;flex-direction:column;gap:2px;opacity:.55}.pbx button{border:0;background:transparent;font-size:13px;padding:3px 6px;line-height:1;color:#6b7280}
+.nbadd{display:inline-block;margin:8px 0;padding:8px 14px;border:1px dashed #cbd5e1;border-radius:10px;font-size:14px;color:#475569}.nbg{border:0;background:transparent;font-size:22px;padding:4px 8px}.pset{background:#f8fafc;border-radius:12px;padding:10px 12px;margin:6px 0 14px}
+.nbbar{position:fixed;left:0;right:0;bottom:0;z-index:44;background:rgba(255,255,255,.97);border-top:1px solid #e5e7eb;padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px rgba(0,0,0,.06)}@media(max-width:900px){.nbbar{bottom:calc(66px + env(safe-area-inset-bottom));padding-bottom:10px}}
+.pbm{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.pbo{border:1px solid #e5e7eb;background:#fff;border-radius:12px;padding:10px 12px;font-weight:600;font-size:14px;display:flex;gap:6px;align-items:center}.pbo span{font-size:16px}
+.pbp{width:52px;height:52px;border-radius:50%;border:0;background:#111;color:#fff;font-size:34px;font-weight:700;line-height:1;flex:none}.pbp.on{background:#6b7280}
 </style>
 </head>
 <body>
@@ -2374,28 +2381,30 @@ function coupons(){
 let PD=null;
 const PBT={h:['🔠','Heading'],s:['🔤','Subtopic'],p:['📝','Text'],ul:['•','List'],img:['🖼️','Picture'],prod:['🛍️','Product'],link:['🔗','Link button'],call:['💡','Highlight box']};
 function pbBody(b,i){
-  const inp=(f,ph,v,t)=>t==='ta'?`<textarea rows="${f==='text'&&b.t==='p'?6:3}" data-pb="${i}|${f}" placeholder="${ph}">${esc(v||'')}</textarea>`:`<input data-pb="${i}|${f}" placeholder="${ph}" value="${esc(v||'')}">`;
-  if(b.t==='h')return inp('text','Heading (big)',b.text);
-  if(b.t==='s')return inp('text','Subtopic (smaller heading)',b.text);
-  if(b.t==='p')return inp('text','Write here. Blank line = new paragraph. **bold**  [link text](https://...)',b.text,'ta');
-  if(b.t==='ul')return inp('text','One bullet per line. **Bold start:** rest of the sentence',b.text,'ta');
-  if(b.t==='img')return `${b.src?`<img src="${b.src}" alt="" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-bottom:6px">`:''}<label class="btn ghost sm">📷 ${b.src?'Change':'Choose'} picture<input type="file" accept="image/*" hidden data-pbimg="${i}"></label>${inp('cap','Caption (optional)',b.cap)}`;
-  if(b.t==='prod'){const p=DB.products.find(x=>x.id===b.pid);return `<select data-pb="${i}|pid"><option value="">Choose a product…</option>${DB.products.filter(x=>x.active!==false).map(x=>`<option value="${x.id}" ${x.id===b.pid?'selected':''}>${esc(x.name)}</option>`).join('')}</select>${p?`<div class="row" style="gap:8px;margin-top:6px;align-items:center"><img src="${img(p)}" alt="" style="width:46px;height:46px;border-radius:8px;object-fit:cover"><div><b>${esc(p.name)}</b><div class="mut">Shows as a product card with a link</div></div></div>`:''}`}
-  if(b.t==='link')return inp('label','Button text, e.g. Shop inverters',b.label)+inp('url','Link: https://… or /c/inverters or /p/…',b.url);
-  if(b.t==='call')return inp('label','Small label, e.g. Good to know',b.label)+inp('title','Title',b.title)+inp('text','Text',b.text,'ta');
+  const inp=(f,ph,v,cls)=>`<input class="nb ${cls||''}" data-pb="${i}|${f}" placeholder="${ph}" value="${esc(v||'')}">`;
+  const ta=(f,ph,v,cls)=>`<textarea rows="1" class="nb ${cls||''}" data-pb="${i}|${f}" placeholder="${ph}">${esc(v||'')}</textarea>`;
+  if(b.t==='h')return inp('text','Heading','','nbh').replace('value=""',`value="${esc(b.text||'')}"`);
+  if(b.t==='s')return inp('text','Subtopic',b.text,'nbs');
+  if(b.t==='p')return ta('text','Write here…',b.text);
+  if(b.t==='ul')return ta('text','• One item per line',b.text,'nbl');
+  if(b.t==='img')return `${b.src?`<img src="${b.src}" alt="" style="width:100%;display:block;border-radius:6px">`:''}<label class="nbadd">📷 ${b.src?'Change picture':'Choose picture'}<input type="file" accept="image/*" hidden data-pbimg="${i}"></label>${inp('cap','Caption (optional)',b.cap,'nbc')}`;
+  if(b.t==='prod'){const p=DB.products.find(x=>x.id===b.pid);return `<select class="nb" data-pb="${i}|pid"><option value="">🛍️ Choose a product…</option>${DB.products.filter(x=>x.active!==false).map(x=>`<option value="${x.id}" ${x.id===b.pid?'selected':''}>${esc(x.name)}</option>`).join('')}</select>${p?`<div class="row" style="gap:10px;margin-top:8px;align-items:center;border:1px solid #eceef1;border-radius:12px;padding:8px"><img src="${img(p)}" alt="" style="width:56px;height:56px;border-radius:8px;object-fit:cover"><b>${esc(p.name)}</b></div>`:''}`}
+  if(b.t==='link')return inp('label','🔗 Button text','' ,'nbs').replace('value=""',`value="${esc(b.label||'')}"`)+inp('url','Link: https://… or /c/inverters',b.url,'nbc');
+  if(b.t==='call')return `<div style="border-left:4px solid #0b6fd1;padding-left:12px">${inp('label','💡 Label, e.g. Good to know',b.label,'nbc')}${inp('title','Title',b.title,'nbs')}${ta('text','Text…',b.text)}</div>`;
   return '';
 }
 function postEditor(){
   const P=PD,bl=P.blocks||[];
-  const add=Object.keys(PBT).map(k=>`<button type="button" class="btn ghost sm" data-a="pbadd" data-id="${k}">${PBT[k][0]} ${PBT[k][1]}</button>`).join('');
-  return `<div class="sec"><div class="row sp" style="position:sticky;top:0;background:#fff;z-index:5;padding:6px 0"><a href="#" class="pback" data-a="peclose">←</a><div class="row" style="gap:6px"><label class="chk" style="margin:0"><input type="checkbox" data-pf="published" ${P.published?'checked':''}> Live</label><button class="btn green" data-a="pesave">Save</button></div></div>
-  <label>Title</label><input data-pf="title" value="${esc(P.title)}" placeholder="Article title">
-  <label>Cover picture</label><div class="row" style="align-items:center;gap:8px">${P.img?`<img src="${P.img}" alt="" style="height:54px;border-radius:8px">`:''}<label class="btn ghost sm">📷 ${P.img?'Change':'Choose'} cover<input type="file" accept="image/*" hidden data-pbcover="1"></label>${P.img?'<button type="button" class="btn ghost sm" data-a="pecoverx">Remove</button>':''}</div>
+  const add=Object.keys(PBT).map(k=>`<button type="button" class="pbo" data-a="pbadd" data-id="${k}"><span>${PBT[k][0]}</span>${PBT[k][1]}</button>`).join('');
+  const set=P.pset?`<div class="pset"><label>Cover picture</label><div class="row" style="align-items:center;gap:8px">${P.img?`<img src="${P.img}" alt="" style="height:54px;border-radius:8px">`:''}<label class="btn ghost sm">📷 ${P.img?'Change':'Choose'}<input type="file" accept="image/*" hidden data-pbcover="1"></label>${P.img?'<button type="button" class="btn ghost sm" data-a="pecoverx">Remove</button>':''}</div>
   <div class="two"><div><label>Category</label><input data-pf="type" value="${esc(P.type)}"></div><div><label>Date</label><input type="date" data-pf="date" value="${esc(P.date)}"></div></div>
-  <label>Short answer (first paragraph people and Google see)</label><textarea rows="2" data-pf="summary">${esc(P.summary)}</textarea>
-  <label>Topic tags (comma separated)</label><input data-pf="tags" value="${esc(P.tags)}"><label>Link ending (optional, letters and dashes)</label><input data-pf="slug" value="${esc(P.slug)}"></div>
-  <div id="pbl">${bl.map((b,i)=>`<div class="sec pbk"><div class="row sp" style="margin-bottom:6px"><b>${PBT[b.t][0]} ${PBT[b.t][1]}</b><span class="row" style="gap:4px"><button type="button" class="btn ghost sm" data-a="pbup" data-id="${i}">↑</button><button type="button" class="btn ghost sm" data-a="pbdn" data-id="${i}">↓</button><button type="button" class="btn red sm" data-a="pbdel" data-id="${i}">✕</button></span></div>${pbBody(b,i)}</div>`).join('')||'<div class="empty">Empty page. Add your first block below.</div>'}</div>
-  <div class="sec"><b>+ Add</b><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${add}</div></div>`;
+  <label>Short answer (what Google shows)</label><textarea rows="2" data-pf="summary">${esc(P.summary)}</textarea><label>Topic tags (comma separated)</label><input data-pf="tags" value="${esc(P.tags)}"><label>Link ending (optional)</label><input data-pf="slug" value="${esc(P.slug)}"><label class="chk"><input type="checkbox" data-pf="published" ${P.published?'checked':''}> Live on the blog</label></div>`:'';
+  return `<div class="nbk"><div class="row sp"><a href="#" class="pback" data-a="peclose">←</a><button type="button" class="nbg" data-a="peset" aria-label="Post settings">⚙️</button></div>${set}
+  ${P.img&&!P.pset?`<img src="${P.img}" alt="" style="width:100%;border-radius:6px;display:block;margin-bottom:10px">`:''}
+  <input class="nb nbt" data-pf="title" placeholder="Title" value="${esc(P.title)}">
+  <div id="pbl">${bl.map((b,i)=>`<div class="pbk"><div class="pbc">${pbBody(b,i)}</div><div class="pbx"><button type="button" data-a="pbup" data-id="${i}">↑</button><button type="button" data-a="pbdn" data-id="${i}">↓</button><button type="button" data-a="pbdel" data-id="${i}">✕</button></div></div>`).join('')}</div>
+  <div style="height:190px"></div></div>
+  <div class="nbbar">${P.menu?`<div class="pbm">${add}</div>`:''}<div style="display:flex;flex-wrap:nowrap;gap:10px;align-items:center"><button type="button" class="pbp ${P.menu?'on':''}" data-a="pbmenu" aria-label="Add">${P.menu?'×':'+'}</button><button class="btn green" style="flex:1;padding:14px;font-size:16px" data-a="pesave">Save${P.published?'':' (draft)'}</button></div></div>`;
 }
 function blogTab(){
   if(PD)return postEditor();
@@ -2825,10 +2834,12 @@ const ACT={
   ptoggle:id=>{const p=DB.products.find(x=>x.id===id);p.active=!p.active;save();refreshAdmin()},
   pnew:id=>{const b=id?DB.posts.find(x=>x.id===id):null;PD=JSON.parse(JSON.stringify(b||{id:'',title:'',slug:'',type:'Buying guide',img:'',tags:'',reviewer:'',summary:'',date:new Date().toISOString().slice(0,10),published:false,blocks:[]}));
     if(b&&!(PD.blocks&&PD.blocks.length)&&PD.body){PD.blocks=PD.body.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean).map(x=>/^##\s/.test(x)?{t:'h',text:x.slice(3)}:{t:'p',text:x})}
-    PD.blocks=PD.blocks||[];renderAdmin();window.scrollTo(0,0)},
+    PD.blocks=PD.blocks||[];renderAdmin();pgrow();window.scrollTo(0,0)},
   peclose:()=>{if(!confirm('Close without saving?'))return;PD=null;renderAdmin()},
   pecoverx:()=>{PD.img='';pkeep()},
-  pbadd:t=>{PD.blocks.push({t});pkeep(true)},
+  pbadd:t=>{PD.blocks.push({t});PD.menu=false;renderAdmin();pgrow();const n=PD.blocks.length-1,e=document.querySelector(`[data-pb="${n}|text"],[data-pb="${n}|label"],[data-pb="${n}|pid"]`);if(e){e.scrollIntoView({block:'center'});if(e.tagName!=='SELECT')e.focus()}},
+  pbmenu:()=>{PD.menu=!PD.menu;const y=window.scrollY;renderAdmin();pgrow();window.scrollTo(0,y)},
+  peset:()=>{PD.pset=!PD.pset;pkeep()},
   pbdel:i=>{if(!confirm('Remove this block?'))return;PD.blocks.splice(+i,1);pkeep()},
   pbup:i=>{i=+i;if(i>0){[PD.blocks[i-1],PD.blocks[i]]=[PD.blocks[i],PD.blocks[i-1]];pkeep()}},
   pbdn:i=>{i=+i;if(i<PD.blocks.length-1){[PD.blocks[i+1],PD.blocks[i]]=[PD.blocks[i],PD.blocks[i+1]];pkeep()}},
@@ -3105,8 +3116,9 @@ async function iconApply(){const s=DB.settings||{};if(!s.appIcon192)return;try{l
   let ml=document.querySelector('link[rel=manifest]');if(!ml){ml=document.createElement('link');ml.rel='manifest';document.head.appendChild(ml)}ml.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}))}catch(e){}}
 function iconMake(file,cb){const im=new Image();im.onload=()=>{const mk=(n,t,q)=>{const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),m=Math.min(im.width,im.height);x.fillStyle='#fff';x.fillRect(0,0,n,n);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,n,n);return c.toDataURL(t,q)};cb(mk(192,'image/png'),mk(512,'image/webp',.85))};im.onerror=()=>toast('Could not read that picture');im.src=URL.createObjectURL(file)}
 setTimeout(iconApply,1500);setInterval(()=>{if(!window.__ic&&DB.settings&&DB.settings.appIcon192){window.__ic=1;iconApply()}},3000);
-function pkeep(end){const y=window.scrollY;renderAdmin();window.scrollTo(0,end?document.body.scrollHeight:y)}
-document.addEventListener('input',e=>{const t=e.target;if(!PD||!t.dataset)return;if(t.dataset.pf){PD[t.dataset.pf]=t.type==='checkbox'?t.checked:t.value}else if(t.dataset.pb){const[i,f]=t.dataset.pb.split('|');if(PD.blocks[+i]){PD.blocks[+i][f]=t.value;if(f==='pid')pkeep()}}});
+function pgrow(){document.querySelectorAll('textarea.nb').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'})}
+function pkeep(end){const y=window.scrollY;renderAdmin();pgrow();window.scrollTo(0,end?document.body.scrollHeight:y)}
+document.addEventListener('input',e=>{const t=e.target;if(!PD||!t.dataset)return;if(t.classList&&t.classList.contains('nb')&&t.tagName==='TEXTAREA'){t.style.height='auto';t.style.height=t.scrollHeight+'px'}if(t.dataset.pf){PD[t.dataset.pf]=t.type==='checkbox'?t.checked:t.value}else if(t.dataset.pb){const[i,f]=t.dataset.pb.split('|');if(PD.blocks[+i]){PD.blocks[+i][f]=t.value;if(f==='pid')pkeep()}}});
 document.addEventListener('change',async e=>{const t=e.target;if(!PD||!t.dataset)return;
   if(t.dataset.pf==='published')PD.published=t.checked;
   if(t.dataset.pb&&t.dataset.pb.endsWith('|pid')){const[i]=t.dataset.pb.split('|');PD.blocks[+i].pid=t.value;pkeep()}
