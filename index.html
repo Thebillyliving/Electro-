@@ -259,6 +259,7 @@ html.dk{filter:invert(1) hue-rotate(180deg);background:#fff}html.dk img,html.dk 
 .nbbar{position:fixed;left:0;right:0;bottom:0;z-index:44;background:rgba(255,255,255,.97);border-top:1px solid #e5e7eb;padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px rgba(0,0,0,.06)}@media(max-width:900px){.nbbar{bottom:calc(66px + env(safe-area-inset-bottom));padding-bottom:10px}}
 .pbm{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.pbo{border:1px solid #e5e7eb;background:#fff;border-radius:12px;padding:10px 12px;font-weight:600;font-size:14px;display:flex;gap:6px;align-items:center}.pbo span{font-size:16px}
 .pbp{width:52px;height:52px;border-radius:50%;border:0;background:#111;color:#fff;font-size:34px;font-weight:700;line-height:1;flex:none}.pbp.on{background:#6b7280}
+.ppr{display:flex;gap:12px;align-items:center;padding:10px;border:1px solid #eceef1;border-radius:14px;margin-bottom:8px;background:#fff}.ppr img{width:54px;height:54px;border-radius:10px;object-fit:cover}.ppr.on{border-color:#16a34a;background:#f0fdf4}.ppc{width:26px;height:26px;border-radius:8px;border:2px solid #cbd5e1;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;flex:none}.ppr.on .ppc{background:#16a34a;border-color:#16a34a}
 </style>
 </head>
 <body>
@@ -2388,11 +2389,14 @@ function pbBody(b,i){
   if(b.t==='p')return ta('text','Write here…',b.text);
   if(b.t==='ul')return ta('text','• One item per line',b.text,'nbl');
   if(b.t==='img')return `${b.src?`<img src="${b.src}" alt="" style="width:100%;display:block;border-radius:6px">`:''}<label class="nbadd">📷 ${b.src?'Change picture':'Choose picture'}<input type="file" accept="image/*" hidden data-pbimg="${i}"></label>${inp('cap','Caption (optional)',b.cap,'nbc')}`;
-  if(b.t==='prod'){const p=DB.products.find(x=>x.id===b.pid);return `<select class="nb" data-pb="${i}|pid"><option value="">🛍️ Choose a product…</option>${DB.products.filter(x=>x.active!==false).map(x=>`<option value="${x.id}" ${x.id===b.pid?'selected':''}>${esc(x.name)}</option>`).join('')}</select>${p?`<div class="row" style="gap:10px;margin-top:8px;align-items:center;border:1px solid #eceef1;border-radius:12px;padding:8px"><img src="${img(p)}" alt="" style="width:56px;height:56px;border-radius:8px;object-fit:cover"><b>${esc(p.name)}</b></div>`:''}`}
+  if(b.t==='prod'){const ids=b.pids||(b.pid?[b.pid]:[]),ps=ids.map(id=>DB.products.find(x=>x.id===id)).filter(Boolean);return `${ps.map(p=>`<div class="row" style="gap:10px;margin:0 0 6px;align-items:center;border:1px solid #eceef1;border-radius:12px;padding:8px"><img src="${img(p)}" alt="" style="width:50px;height:50px;border-radius:8px;object-fit:cover"><div style="min-width:0"><b>${esc(p.name)}</b><div class="mut">${fmt(p.price)}</div></div></div>`).join('')}<button type="button" class="nbadd" data-a="ppick" data-id="${i}">🛍️ ${ps.length?'Edit products ('+ps.length+')':'Choose products'}</button>`}
   if(b.t==='link')return inp('label','🔗 Button text','' ,'nbs').replace('value=""',`value="${esc(b.label||'')}"`)+inp('url','Link: https://… or /c/inverters',b.url,'nbc');
   if(b.t==='call')return `<div style="border-left:4px solid #0b6fd1;padding-left:12px">${inp('label','💡 Label, e.g. Good to know',b.label,'nbc')}${inp('title','Title',b.title,'nbs')}${ta('text','Text…',b.text)}</div>`;
   return '';
 }
+function ppList(){const K=PD.pick,q=(K.q||'').toLowerCase().trim(),l=DB.products.filter(p=>!q||[p.name,p.brand,p.sku,p.cat].join(' ').toLowerCase().includes(q));
+  return l.map(p=>{const on=K.sel.includes(p.id);return `<div class="ppr ${on?'on':''}" data-a="ppt" data-id="${p.id}"><span class="ppc">${on?'✓':''}</span><img src="${img(p)}" alt=""><div style="min-width:0;flex:1"><b>${esc(p.name)}</b><div class="mut">${fmt(p.price)}${p.active===false?' · hidden':''}</div></div></div>`}).join('')||'<div class="empty">No products match</div>'}
+function pickerPage(){const K=PD.pick;return `<div class="nbk"><div class="row" style="gap:8px;align-items:center"><a href="#" class="pback" data-a="ppx">←</a><h3 style="margin:0">Choose products</h3></div><input id="ppq" type="search" placeholder="🔍 Search products" value="${esc(K.q)}" style="margin:10px 0;width:100%;padding:12px 14px;border-radius:12px;border:1px solid #e5e7eb"><div id="ppl">${ppList()}</div><div style="height:150px"></div></div><div class="nbbar"><button class="btn green" style="width:100%;padding:14px;font-size:16px" data-a="ppdone" id="ppd">Done (${K.sel.length} selected)</button></div>`}
 function postEditor(){
   const P=PD,bl=P.blocks||[];
   const add=Object.keys(PBT).map(k=>`<button type="button" class="pbo" data-a="pbadd" data-id="${k}"><span>${PBT[k][0]}</span>${PBT[k][1]}</button>`).join('');
@@ -2407,6 +2411,7 @@ function postEditor(){
   <div class="nbbar">${P.menu?`<div class="pbm">${add}</div>`:''}<div style="display:flex;flex-wrap:nowrap;gap:10px;align-items:center"><button type="button" class="pbp ${P.menu?'on':''}" data-a="pbmenu" aria-label="Add">${P.menu?'×':'+'}</button><button class="btn green" style="flex:1;padding:14px;font-size:16px" data-a="pesave">Save${P.published?'':' (draft)'}</button></div></div>`;
 }
 function blogTab(){
+  if(PD&&PD.pick)return pickerPage();
   if(PD)return postEditor();
   return `<div class="row end" style="margin:0 0 10px"><button class="btn" data-a="pnew" data-id="">+ New post</button></div>`+
   tbl(['Title','Date','Status',''],[...DB.posts].reverse().map(b=>`<tr><td><b>${esc(b.title||'(no title)')}</b></td><td>${esc(b.date||'')}</td><td>${b.published?'<span class="tag ok">Live</span>':'<span class="tag">Draft</span>'}</td><td><button class="btn ghost sm" data-a="pnew" data-id="${b.id}">Edit</button> <button class="btn red sm" data-a="del" data-col="posts" data-id="${b.id}">Del</button></td></tr>`));
@@ -2837,7 +2842,11 @@ const ACT={
     PD.blocks=PD.blocks||[];renderAdmin();pgrow();window.scrollTo(0,0)},
   peclose:()=>{if(!confirm('Close without saving?'))return;PD=null;renderAdmin()},
   pecoverx:()=>{PD.img='';pkeep()},
-  pbadd:t=>{PD.blocks.push({t});PD.menu=false;renderAdmin();pgrow();const n=PD.blocks.length-1,e=document.querySelector(`[data-pb="${n}|text"],[data-pb="${n}|label"],[data-pb="${n}|pid"]`);if(e){e.scrollIntoView({block:'center'});if(e.tagName!=='SELECT')e.focus()}},
+  pbadd:t=>{PD.blocks.push({t});PD.menu=false;if(t==='prod'){return ACT.ppick(PD.blocks.length-1)}renderAdmin();pgrow();const n=PD.blocks.length-1,e=document.querySelector(`[data-pb="${n}|text"],[data-pb="${n}|label"],[data-pb="${n}|pid"]`);if(e){e.scrollIntoView({block:'center'});if(e.tagName!=='SELECT')e.focus()}},
+  ppick:i=>{const b=PD.blocks[+i],ids=b.pids||(b.pid?[b.pid]:[]);PD.pick={i:+i,q:'',sel:ids.slice()};renderAdmin();window.scrollTo(0,0)},
+  ppt:id=>{const K=PD.pick,x=K.sel.indexOf(id);x<0?K.sel.push(id):K.sel.splice(x,1);const y=window.scrollY;document.getElementById('ppl').innerHTML=ppList();document.getElementById('ppd').textContent='Done ('+K.sel.length+' selected)';window.scrollTo(0,y)},
+  ppx:()=>{const b=PD.blocks[PD.pick.i];PD.pick=null;if(b&&!(b.pids||[]).length&&!b.pid)PD.blocks.splice(PD.blocks.indexOf(b),1);renderAdmin();pgrow()},
+  ppdone:()=>{const K=PD.pick,b=PD.blocks[K.i];if(b){b.pids=K.sel.slice();delete b.pid;if(!b.pids.length)PD.blocks.splice(K.i,1)}PD.pick=null;renderAdmin();pgrow()},
   pbmenu:()=>{PD.menu=!PD.menu;const y=window.scrollY;renderAdmin();pgrow();window.scrollTo(0,y)},
   peset:()=>{PD.pset=!PD.pset;pkeep()},
   pbdel:i=>{if(!confirm('Remove this block?'))return;PD.blocks.splice(+i,1);pkeep()},
@@ -2845,7 +2854,7 @@ const ACT={
   pbdn:i=>{i=+i;if(i<PD.blocks.length-1){[PD.blocks[i+1],PD.blocks[i]]=[PD.blocks[i],PD.blocks[i+1]];pkeep()}},
   pesave:()=>{const P=PD;if(!P.title.trim())return toast('Add a title first');
     if(JSON.stringify(P).length>950000)return toast('Too many or too large pictures. Remove some.');
-    const d={title:P.title.trim(),slug:P.slug||'',type:P.type||'',img:P.img||'',tags:P.tags||'',reviewer:P.reviewer||'',summary:P.summary||'',date:P.date||'',published:!!P.published,blocks:P.blocks.filter(b=>b.t==='prod'?b.pid:b.t==='img'?b.src:b.t==='link'?b.label:b.text||b.title),body:''};
+    const d={title:P.title.trim(),slug:P.slug||'',type:P.type||'',img:P.img||'',tags:P.tags||'',reviewer:P.reviewer||'',summary:P.summary||'',date:P.date||'',published:!!P.published,blocks:P.blocks.filter(b=>b.t==='prod'?((b.pids&&b.pids.length)||b.pid):b.t==='img'?b.src:b.t==='link'?b.label:b.text||b.title),body:''};
     if(P.id){Object.assign(DB.posts.find(x=>x.id===P.id),d)}else DB.posts.push({id:'p'+uid(),...d});
     save();PD=null;renderAdmin();toast('Saved')},
   crudopen:(id,el)=>{const col=el.dataset.col,c=CRUD[col],it=id?DB[col].find(x=>x.id===id):{...c.def};
@@ -3118,7 +3127,7 @@ function iconMake(file,cb){const im=new Image();im.onload=()=>{const mk=(n,t,q)=
 setTimeout(iconApply,1500);setInterval(()=>{if(!window.__ic&&DB.settings&&DB.settings.appIcon192){window.__ic=1;iconApply()}},3000);
 function pgrow(){document.querySelectorAll('textarea.nb').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'})}
 function pkeep(end){const y=window.scrollY;renderAdmin();pgrow();window.scrollTo(0,end?document.body.scrollHeight:y)}
-document.addEventListener('input',e=>{const t=e.target;if(!PD||!t.dataset)return;if(t.classList&&t.classList.contains('nb')&&t.tagName==='TEXTAREA'){t.style.height='auto';t.style.height=t.scrollHeight+'px'}if(t.dataset.pf){PD[t.dataset.pf]=t.type==='checkbox'?t.checked:t.value}else if(t.dataset.pb){const[i,f]=t.dataset.pb.split('|');if(PD.blocks[+i]){PD.blocks[+i][f]=t.value;if(f==='pid')pkeep()}}});
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='ppq'&&PD&&PD.pick){PD.pick.q=t.value;document.getElementById('ppl').innerHTML=ppList();return}if(!PD||!t.dataset)return;if(t.classList&&t.classList.contains('nb')&&t.tagName==='TEXTAREA'){t.style.height='auto';t.style.height=t.scrollHeight+'px'}if(t.dataset.pf){PD[t.dataset.pf]=t.type==='checkbox'?t.checked:t.value}else if(t.dataset.pb){const[i,f]=t.dataset.pb.split('|');if(PD.blocks[+i]){PD.blocks[+i][f]=t.value;if(f==='pid')pkeep()}}});
 document.addEventListener('change',async e=>{const t=e.target;if(!PD||!t.dataset)return;
   if(t.dataset.pf==='published')PD.published=t.checked;
   if(t.dataset.pb&&t.dataset.pb.endsWith('|pid')){const[i]=t.dataset.pb.split('|');PD.blocks[+i].pid=t.value;pkeep()}
