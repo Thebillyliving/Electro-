@@ -85,6 +85,22 @@ p{margin:0 0 12px;color:#374151}
 .meta{display:flex;gap:10px;align-items:center;color:#6b7280;font-size:13px;margin:4px 0 14px}.pill{background:#ecfdf5;color:#15803d;font-weight:700;border-radius:99px;padding:4px 11px;font-size:12px}
 .more{margin-top:22px}.more a{display:block;background:#fff;border:1px solid #eceef1;border-radius:16px;padding:14px 16px;margin-bottom:10px;text-decoration:none;font-weight:700;color:#111}
 .foot{background:#111827}.foot a{display:inline-block;margin:3px 7px}
+
+.pcr{background:#f1f2f4;margin:0 -16px;padding:12px 16px;font-size:14px;color:#1d4ed8;font-weight:600}.pcr a{text-decoration:none}.pcr i{font-style:normal;color:#6b7280;margin:0 6px}
+.phero{margin:0 -16px;aspect-ratio:16/10;background:#e5e7eb;overflow:hidden}.phero img{width:100%;height:100%;object-fit:cover;display:block}
+.pt{font-family:Georgia,'Noto Serif',serif;font-size:38px;line-height:1.12;font-weight:500;color:#14213d;margin:34px 0 18px;letter-spacing:-.01em}
+.tags{display:flex;flex-wrap:wrap;gap:6px 18px;padding:12px 0;border-top:1px solid #e5e7eb;border-bottom:1px solid #e5e7eb;margin-bottom:26px}.tags a{display:flex;align-items:center;gap:7px;color:#1d4ed8;text-decoration:none;font-size:16px}.tags a:before{content:"";width:16px;height:16px;background:#1d4ed8;clip-path:polygon(0 0,60% 0,100% 40%,100% 100%,40% 100%,0 60%);border-radius:3px}
+.pa p{font-size:19px;line-height:1.85;color:#1f2937;margin:0 0 26px}.pa h2{font-family:Georgia,'Noto Serif',serif;font-weight:500;font-size:30px;line-height:1.2;color:#1f2937;margin:44px 0 20px}
+.pa ul{list-style:none;padding:0;margin:0 0 26px}.pa li{position:relative;padding-left:34px;font-size:19px;line-height:1.75;color:#1f2937;margin-bottom:22px}.pa li:before{content:"";position:absolute;left:4px;top:10px;width:14px;height:14px;border-radius:50%;background:#0d9488}.pa li b{color:#111}
+.pa .lead{font-size:20px}
+.hatch{margin:34px 0;padding:22px;background:repeating-linear-gradient(135deg,#bfdbfe 0 2px,transparent 2px 7px),#fff}.call{background:#0b6fd1;color:#fff;padding:0 0 22px}.call .lb{display:block;background:#0a2f6b;padding:14px 18px;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;width:fit-content;margin-bottom:20px}.call h3{font-family:Georgia,serif;font-weight:500;font-size:26px;line-height:1.2;padding:0 20px;margin:0 0 14px}.call p{color:#fff;font-size:18px;line-height:1.7;margin:0;padding:0 20px}
+.rev{font-style:italic;color:#374151;margin:10px 0 0;font-size:17px}
+.cta{background:#f4f3ec;margin:40px -16px 0;padding:34px 20px;text-align:center}.cta h3{font-size:22px;margin:0 0 14px}.cta .btn{background:#c2500a;border-radius:4px;box-shadow:none;padding:16px 34px;font-size:17px}.cta p{margin:14px 0 0;font-size:16px}
+.relw{background:#f8f8f8;margin:0 -16px;padding:34px 16px}.relw h2{text-align:center;color:#14213d;font-size:24px;margin:0 0 6px;font-family:inherit;font-weight:800}.relw h2:after{content:"";display:block;width:70px;height:3px;background:#facc15;margin:14px auto 24px}
+.rc{display:block;text-decoration:none;margin-bottom:30px}.rc .im{position:relative;aspect-ratio:3/2;overflow:hidden;background:#e5e7eb}.rc .im img{width:100%;height:100%;object-fit:cover}.rc .im span{position:absolute;left:16px;bottom:16px;background:#14213d;color:#fff;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:8px 12px}.rc h3{color:#0b6fd1;font-size:22px;line-height:1.3;margin:14px 0 0;font-weight:700}
+.rtp{text-align:center;padding:34px 0 10px}.rtp h2{color:#14213d;font-size:22px;font-weight:800;margin:0}.rtp h2:after{content:"";display:block;width:70px;height:3px;background:#facc15;margin:14px auto 22px}.rtp a{display:inline-block;background:#eaf2fb;color:#0b6fd1;border-radius:14px;padding:16px 26px;margin:6px;text-decoration:none;font-size:18px}
+.fig{margin:0 0 28px}.fig img{width:100%;border-radius:6px;display:block}.fig figcaption{font-size:14px;color:#6b7280;margin-top:8px}.pa h3.sub{font-size:22px;font-weight:700;color:#14213d;margin:30px 0 14px}.pa .btn{color:#fff}
+.bc .cv img{width:100%;height:100%;object-fit:cover}
 `;
 
 let POSTS = [];
@@ -203,6 +219,22 @@ ${cats.map(c => { const l = prods.filter(p => p.cat === c.id).slice(0, 4); retur
 }
 
 const bUrl = (p, o) => `${o}/blog/${p.slug ? slugify(p.slug) : slugify(p.title)}`;
+const pImg = (p, o) => !p.img ? '' : String(p.img).startsWith('data:') ? `${o}/img/post_${p.id}` : p.img;
+const inl = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/[^\s)]*)\)/g, '<a href="$2">$1</a>');
+const okUrl = u => /^(https?:\/\/|\/)/.test(String(u || '')) ? u : '/';
+function blocksBody(p, o, prods) {
+  return (p.blocks || []).map((b, i) => {
+    if (b.t === 'h') return `<h2>${esc(b.text)}</h2>`;
+    if (b.t === 's') return `<h3 class="sub">${esc(b.text)}</h3>`;
+    if (b.t === 'p') return String(b.text || '').split(/\n\s*\n/).filter(x => x.trim()).map(x => `<p>${inl(x.trim()).replace(/\n/g, '<br>')}</p>`).join('');
+    if (b.t === 'ul') return `<ul>${String(b.text || '').split('\n').filter(x => x.trim()).map(x => `<li>${inl(x.replace(/^[-•]\s*/, ''))}</li>`).join('')}</ul>`;
+    if (b.t === 'img' && b.src) return `<figure class="fig"><img src="${String(b.src).startsWith('data:') ? `${o}/img/post_${p.id}~${i}` : esc(b.src)}" alt="${esc(b.cap || p.title)}" loading="lazy">${b.cap ? `<figcaption>${esc(b.cap)}</figcaption>` : ''}</figure>`;
+    if (b.t === 'prod') { const pr = prods.find(x => x.id === b.pid); return pr ? `<div class="grid" style="grid-template-columns:minmax(0,260px);margin:0 0 26px">${card(pr, o)}</div>` : ''; }
+    if (b.t === 'link' && b.label) return `<p><a class="btn" href="${esc(okUrl(b.url))}">${esc(b.label)} ›</a></p>`;
+    if (b.t === 'call') return `<div class="hatch"><div class="call"><span class="lb">${esc(b.label || 'Good to know')}</span><h3>${esc(b.title)}</h3><p>${inl(b.text || '')}</p></div></div>`;
+    return '';
+  }).join('');
+}
 function blogBody(txt, o, cats, prods) {
   const L = String(txt || '').split('\n'), out = []; let ul = false, tb = [];
   const cl = () => { if (ul) { out.push('</ul>'); ul = false; } if (tb.length) { out.push(`<table>${tb.map((r, i) => `<tr>${r.map(c => i === 0 ? `<th>${esc(c)}</th>` : `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`); tb = []; } };
@@ -211,10 +243,11 @@ function blogBody(txt, o, cats, prods) {
     if (!l) { cl(); continue; }
     const m = /^\[\[category:(.+?)\]\]$/i.exec(l);
     if (m) { cl(); const c = cats.find(x => x.name.toLowerCase() === m[1].trim().toLowerCase()); if (c) out.push(`<div class="grid">${prods.filter(p => p.cat === c.id).slice(0, 4).map(p => card(p, o)).join('')}</div>`); continue; }
+    if (/^!!\s/.test(l)) { cl(); const q = l.slice(3).split('|').map(x => x.trim()); const [lb, ti, tx] = q.length >= 3 ? q : ['Good to know', q[0], q[1] || '']; out.push(`<div class="hatch"><div class="call"><span class="lb">${esc(lb)}</span><h3>${esc(ti)}</h3><p>${inl(tx)}</p></div></div>`); continue; }
     if (/^##\s/.test(l)) { cl(); out.push(`<h2>${esc(l.slice(3))}</h2>`); continue; }
-    if (/^-\s/.test(l)) { if (tb.length) cl(); if (!ul) { out.push('<ul>'); ul = true; } out.push(`<li>${esc(l.slice(2))}</li>`); continue; }
+    if (/^-\s/.test(l)) { if (tb.length) cl(); if (!ul) { out.push('<ul>'); ul = true; } out.push(`<li>${inl(l.slice(2))}</li>`); continue; }
     if (l.includes(' | ')) { if (ul) cl(); tb.push(l.split('|').map(x => x.trim())); continue; }
-    cl(); out.push(`<p>${esc(l)}</p>`);
+    cl(); out.push(`<p>${inl(l)}</p>`);
   }
   cl(); return out.join('');
 }
@@ -231,7 +264,7 @@ function guidePage(o, s) {
 }
 function blogIndex(o, s, posts) {
   const n = s.name || 'Rocero';
-  const card = (p, i) => { const g = GR[(String(p.type || p.title).length + i) % GR.length], mins = Math.max(1, Math.round(String(p.body || '').split(/\s+/).length / 200)); return `<a class="bc${i === 0 ? ' feat' : ''}" href="${bUrl(p, o)}"><div class="cv" style="background:linear-gradient(135deg,${g[0]})">${g[1]}</div><div class="tx"><div class="tg">${esc(p.type || 'Guide')}<i>${esc(p.date || '')} · ${mins} min read</i></div><h3>${esc(p.title)}</h3><p>${esc(p.summary || '')}</p><span class="rd">Read article →</span></div></a>`; };
+  const card = (p, i) => { const g = GR[(String(p.type || p.title).length + i) % GR.length], mins = Math.max(1, Math.round(String(p.body || '').split(/\s+/).length / 200)); return `<a class="bc${i === 0 ? ' feat' : ''}" href="${bUrl(p, o)}"><div class="cv" style="background:linear-gradient(135deg,${g[0]})">${pImg(p, o) ? `<img src="${esc(pImg(p, o))}" alt="${esc(p.title)}" loading="lazy">` : g[1]}</div><div class="tx"><div class="tg">${esc(p.type || 'Guide')}<i>${esc(p.date || '')} · ${mins} min read</i></div><h3>${esc(p.title)}</h3><p>${esc(p.summary || '')}</p><span class="rd">Read article →</span></div></a>`; };
   const body = hero('📰', `${n} Blog`, 'Buying guides, comparisons and answers for shoppers in Nigeria.') + `<div class="bgrid">${posts.map(card).join('') || '<p>First articles coming soon.</p>'}</div>`;
   const ld = { '@context': 'https://schema.org', '@type': 'Blog', name: n + ' Blog', url: o + '/blog', blogPost: posts.slice(0, 20).map(p => ({ '@type': 'BlogPosting', headline: p.title, url: bUrl(p, o) })) };
   return shell(o, s, { title: `Blog: buying guides and tips | ${n}`, desc: `Buying guides, product comparisons and answers for shoppers in Nigeria from ${n}.`, canonical: o + '/blog', body, ld });
@@ -240,8 +273,15 @@ function postPage(o, s, p, cats, prods) {
   const url = bUrl(p, o), n = s.name || 'Rocero';
   const ld = [{ '@context': 'https://schema.org', '@type': 'Article', headline: p.title, description: p.summary || undefined, datePublished: p.date || undefined, dateModified: p.date || undefined, mainEntityOfPage: url, author: { '@type': 'Organization', name: n }, publisher: { '@type': 'Organization', name: n, logo: { '@type': 'ImageObject', url: o + '/icon-512.png' } } },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: o + '/' }, { '@type': 'ListItem', position: 2, name: 'Blog', item: o + '/blog' }, { '@type': 'ListItem', position: 3, name: p.title, item: url }] }];
-  const mins = Math.max(1, Math.round(String(p.body || '').split(/\s+/).length / 200)), rel = POSTS.filter(x => x !== p).slice(0, 3);
-  const body = `<div class="crumb"><a href="/blog">Blog</a></div><h1>${esc(p.title)}</h1><div class="meta"><span class="pill">${esc(p.type || 'Guide')}</span><span>${esc(p.date || '')} · ${mins} min read</span></div>${p.summary ? `<p style="font-size:18px;color:#4b5563">${esc(p.summary)}</p>` : ''}<div class="art">${blogBody(p.body, o, cats, prods)}<p><a class="btn" href="/">Shop now</a></p></div>${rel.length ? `<div class="more"><h2>Keep reading</h2>${rel.map(x => `<a href="${bUrl(x, o)}">${esc(x.title)} →</a>`).join('')}</div>` : ''}`;
+  const rel = POSTS.filter(x => x !== p).slice(0, 4), tags = [p.type].concat(String(p.tags || '').split(',')).map(x => String(x || '').trim()).filter(Boolean);
+  const hi = pImg(p, o), g = GR[String(p.title).length % GR.length];
+  const body = `<div class="pcr"><a href="/">Home</a><i>›</i><a href="/blog">Blog</a>${p.type ? `<i>›</i><a href="/blog">${esc(p.type)}</a>` : ''}</div>
+${hi ? `<div class="phero"><img src="${esc(hi)}" alt="${esc(p.title)}"></div>` : `<div class="phero" style="background:linear-gradient(135deg,${g[0]});display:flex;align-items:center;justify-content:center;font-size:90px">${g[1]}</div>`}
+<h1 class="pt">${esc(p.title)}</h1><div class="tags">${tags.map(t => `<a href="/blog">${esc(t)}</a>`).join('')}</div>
+<div class="pa">${p.summary ? `<p class="lead"><b>${inl(p.summary)}</b></p>` : ''}${(p.blocks && p.blocks.length) ? blocksBody(p, o, prods) : blogBody(p.body, o, cats, prods)}${p.reviewer ? `<p class="rev">Reviewed by ${esc(p.reviewer)}${p.date ? ', ' + esc(p.date) : ''}</p>` : (p.date ? `<p class="rev">Last updated ${esc(p.date)}</p>` : '')}</div>
+<div class="cta"><h3>Ready to shop?</h3><a class="btn" href="/">Shop on ${esc(n)} ›</a>${s.phone ? `<p><b>${esc(s.phone)}</b><br>Questions? Call or chat with us</p>` : ''}</div>
+${rel.length ? `<div class="relw"><h2>Related</h2>${rel.map(x => `<a class="rc" href="${bUrl(x, o)}"><div class="im">${pImg(x, o) ? `<img src="${esc(pImg(x, o))}" alt="" loading="lazy">` : `<div style="height:100%;background:linear-gradient(135deg,${GR[String(x.title).length % GR.length][0]});display:flex;align-items:center;justify-content:center;font-size:56px">${GR[String(x.title).length % GR.length][1]}</div>`}<span>${esc(x.type || 'Guide')}</span></div><h3>${esc(x.title)}</h3></a>`).join('')}</div>` : ''}
+<div class="rtp"><h2>Related Topics</h2>${tags.map(t => `<a href="/blog">${esc(t)}</a>`).join('')}</div>`;
   return shell(o, s, { title: (p.title + ' | ' + n).slice(0, 70), desc: (p.summary || p.title).slice(0, 158), canonical: url, body, ld });
 }
 function infoPage(o, s, id) {
@@ -303,8 +343,8 @@ module.exports = async (req, res) => {
   try {
     if (t === 'robots') { res.setHeader('Content-Type', 'text/plain'); res.setHeader('Cache-Control', 's-maxage=3600'); return res.end(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /orders\nDisallow: /track\nDisallow: /balance\nDisallow: /cashback\n\nUser-agent: GPTBot\nAllow: /\nUser-agent: OAI-SearchBot\nAllow: /\nUser-agent: ChatGPT-User\nAllow: /\nUser-agent: PerplexityBot\nAllow: /\nUser-agent: ClaudeBot\nAllow: /\nUser-agent: Google-Extended\nAllow: /\nUser-agent: Bingbot\nAllow: /\n\nSitemap: ${o}/sitemap.xml\n`); }
     if (t === 'img') {
-      const r = await fetch(`${BASE}/products/${encodeURIComponent(id)}`); if (!r.ok) { res.statusCode = 404; return res.end(); }
-      const p = decDoc(await r.json()), m = /^data:([^;]+);base64,(.*)$/.exec(p.image || '');
+      const isP = String(id).startsWith('post_'), bi = isP ? String(id).slice(5).split('~') : [], r = await fetch(`${BASE}/${isP ? 'posts' : 'products'}/${encodeURIComponent(isP ? bi[0] : id)}`); if (!r.ok) { res.statusCode = 404; return res.end(); }
+      const p = decDoc(await r.json()); if (isP) p.image = bi[1] !== undefined ? ((p.blocks || [])[+bi[1]] || {}).src : p.img; const m = /^data:([^;]+);base64,(.*)$/.exec(p.image || '');
       if (!m && /^https?:\/\//.test(p.image || '')) { res.statusCode = 302; res.setHeader('Location', p.image); res.setHeader('Cache-Control', 'public, s-maxage=3600'); return res.end(); }
       if (!m) { res.statusCode = 404; return res.end(); }
       res.setHeader('Content-Type', m[1]); res.setHeader('Cache-Control', 'public, s-maxage=86400, max-age=86400'); return res.end(Buffer.from(m[2], 'base64'));
