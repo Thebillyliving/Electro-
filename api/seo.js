@@ -229,7 +229,7 @@ function blocksBody(p, o, prods) {
     if (b.t === 'p') return String(b.text || '').split(/\n\s*\n/).filter(x => x.trim()).map(x => `<p>${inl(x.trim()).replace(/\n/g, '<br>')}</p>`).join('');
     if (b.t === 'ul') return `<ul>${String(b.text || '').split('\n').filter(x => x.trim()).map(x => `<li>${inl(x.replace(/^[-•]\s*/, ''))}</li>`).join('')}</ul>`;
     if (b.t === 'img' && b.src) return `<figure class="fig"><img src="${String(b.src).startsWith('data:') ? `${o}/img/post_${p.id}~${i}` : esc(b.src)}" alt="${esc(b.cap || p.title)}" loading="lazy">${b.cap ? `<figcaption>${esc(b.cap)}</figcaption>` : ''}</figure>`;
-    if (b.t === 'prod') { const pr = prods.find(x => x.id === b.pid); return pr ? `<div class="grid" style="grid-template-columns:minmax(0,260px);margin:0 0 26px">${card(pr, o)}</div>` : ''; }
+    if (b.t === 'prod') { const ps = (b.pids || (b.pid ? [b.pid] : [])).map(id => prods.find(x => x.id === id)).filter(Boolean); return ps.length ? `<div class="grid" style="margin:0 0 26px">${ps.map(pr => card(pr, o)).join('')}</div>` : ''; }
     if (b.t === 'link' && b.label) return `<p><a class="btn" href="${esc(okUrl(b.url))}">${esc(b.label)} ›</a></p>`;
     if (b.t === 'call') return `<div class="hatch"><div class="call"><span class="lb">${esc(b.label || 'Good to know')}</span><h3>${esc(b.title)}</h3><p>${inl(b.text || '')}</p></div></div>`;
     return '';
