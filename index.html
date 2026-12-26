@@ -103,7 +103,8 @@ th{font-size:11px;text-transform:uppercase;color:var(--mut);white-space:nowrap}
 .kpi{background:#fff;border-radius:12px;padding:14px}.kpi .v{font-size:22px;font-weight:800;margin-top:4px}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:900px){.adm{flex-direction:column}.side{width:100%;display:flex;overflow-x:auto;padding:8px;position:sticky;top:0;z-index:40}.side .logo{display:none}.side a{white-space:nowrap;margin:0 2px}.cols{grid-template-columns:1fr}}
-.pcard{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.pcard .thumb{width:64px;height:64px;flex-shrink:0}
+.pcard{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.pcard .thumb{width:64px;height:64px;flex-shrink:0}.pcard.pc2{padding:7px 0;gap:8px}.pcard.pc2 .thumb{width:46px;height:46px}.pc2 .pcn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;min-width:0}.pc2 .btn.sm{padding:3px 9px;font-size:12px}.pc2 .pcm{font-size:12px;color:var(--mut);margin:1px 0 4px}.vchev{display:block;margin:0 auto;background:none;border:0;font-size:26px;line-height:1;color:var(--mut);transform:rotate(90deg);padding:4px 18px;cursor:pointer}.vchev.up{transform:rotate(-90deg)}.vmore[hidden]{display:none}.sname{font-weight:700;font-size:14px;padding:6px 10px}.sxw{position:relative;display:block;min-width:0}.sxw>input{padding-right:34px!important;margin-bottom:0!important}.sxb{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;border:0;background:#d1d5db;color:#fff;font-size:13px;line-height:24px;padding:0;cursor:pointer;display:none;text-align:center}.sxw.has .sxb{display:block}.dgh{font-weight:800;margin:14px 0 6px;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+
 .empty{text-align:center;color:var(--mut);padding:30px}
 .tl{display:flex;gap:4px;margin:8px 0}.tl i{flex:1;height:5px;border-radius:3px;background:#e5e7eb}.tl i.on{background:var(--ok)}
 .login{max-width:360px;margin:12vh auto;background:#fff;padding:24px;border-radius:14px}
@@ -550,9 +551,11 @@ function pill(){
 }
 function track(p,undo){PEND++;pill();return p.then(()=>{PEND--;pill()},e=>{PEND--;if(undo)undo();SERR=e.code==='permission-denied'?'not allowed. Log in again as admin':(e.message||'error');cloudErr(e);pill()})}
 window.addEventListener('beforeunload',e=>{if(PEND){e.preventDefault();e.returnValue=''}});
+async function stockTake(id){try{const t=await au.currentUser.getIdToken();await fetch('/api/stock',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({id})})}catch(e){}}
 function cloudPush(){
   if(!fs||!READY)return;
   COLS.forEach(c=>{
+    if(!DB.session.admin&&(c==='products'||c==='coupons'))return;
     SNAP[c]=SNAP[c]||{};const cur={};(DB[c]||[]).forEach(x=>cur[x.id]=x);
     for(const id in cur){const j=JSON.stringify(cur[id]);if(SNAP[c][id]!==j){const prev=SNAP[c][id];SNAP[c][id]=j;track(fs.collection(c).doc(id).set(clean(cur[id])),()=>{if(prev===undefined)delete SNAP[c][id];else SNAP[c][id]=prev})}}
     if(DB.session.admin)for(const id in SNAP[c])if(!cur[id]){const old=SNAP[c][id];delete SNAP[c][id];track(fs.collection(c).doc(id).delete(),()=>{SNAP[c][id]=old})}
@@ -567,10 +570,10 @@ async function onAuth(u){
     let prof=null,adm=false;
     let perr=false;for(let k=0;k<3&&!prof;k++){try{const d=await fs.doc('users/'+u.uid).get();perr=false;if(d.exists)prof={...d.data(),id:u.uid};break}catch(e){perr=true;await new Promise(r=>setTimeout(r,700))}}
     if(!prof&&perr&&AUTHTRY<4){AUTHTRY++;setTimeout(()=>{if(au.currentUser)onAuth(au.currentUser).then(()=>{if(S.view!=='admin')renderStore()})},4000)}
-    try{adm=(await fs.doc('admins/'+u.uid).get()).exists}catch(e){}
-    let stf=null;if(!adm){try{const sd=await fs.doc('staff/'+u.uid).get();if(sd.exists&&sd.data().active!==false)stf={...sd.data(),id:u.uid,tabs:sd.data().tabs||[]}}catch(e){}}
-    if(prof&&prof.blocked&&!adm&&!stf){toast('Account blocked. Contact support.');await au.signOut();return}
-    DB.session.admin=adm||!!stf;DB.session.staff=stf;DB.session.user=prof?u.uid:null;
+    for(let k=0;k<3;k++){try{adm=(await fs.doc('admins/'+u.uid).get()).exists;break}catch(e){await new Promise(r=>setTimeout(r,500))}}
+    let stf=null,rev=false;if(!adm){for(let k=0;k<3;k++){try{const sd=await fs.doc('staff/'+u.uid).get();if(sd.exists){if(sd.data().active!==false&&!sd.data().removed)stf={...sd.data(),id:u.uid,tabs:sd.data().tabs||[]};else rev=true}break}catch(e){await new Promise(r=>setTimeout(r,500))}}}
+    if(prof&&prof.blocked&&!adm&&!stf&&!rev){toast('Account blocked. Contact support.');await au.signOut();return}
+    DB.session.admin=adm||!!stf;DB.session.staff=stf;DB.session.revoked=rev&&!adm&&!stf;DB.session.user=prof?u.uid:null;
     if(prof){DB.users=[prof];SNAP.users=snapOf(DB.users)}
     try{await pullOrders()}catch(e){cloudErr(e)}
     try{await pullSav()}catch(e){}
@@ -587,6 +590,9 @@ async function boot(){
     await sdk;
     await Promise.all([...PUB.map(c=>pull(c).catch(()=>{DB[c]=[];SNAP[c]={}})),pullSettings().catch(()=>{})]);
     READY=true;
+    {const ml=/^\/s\/([\w-]+)$/.exec(location.pathname);if(ml){let r=null;try{r=await (await fetch('/api/stafflink',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'open',k:ml[1]})})).json()}catch(e){}
+      try{history.replaceState(null,'','/admin')}catch(e){}
+      if(r&&r.ok){try{if(au.currentUser)await au.signOut();await au.signInWithEmailAndPassword(r.e,r.p)}catch(e){setTimeout(()=>toast('This link no longer works. Ask the admin for a new one.',6000),800)}}else setTimeout(()=>toast('This link is not valid. Ask the admin for a new one.',6000),800)}}
     au.onAuthStateChanged(async u=>{await onAuth(u);AUTHED=true;try{localStorage.setItem('rc_in',u?'1':'')}catch(e){}route()});
   }catch(e){document.body.innerHTML='<div class="empty">Could not connect to Firebase: '+esc(e.message)+'</div>'}
 }
@@ -674,7 +680,7 @@ function stateTag(s){return `<span class="tag ${{Pending:'warn',Processing:'blue
 
 /* ============ STORE ============ */
 const S={view:'home',cat:'',q:'',sort:'best',max:'',brand:'',stock:false,rate:'',banner:0};
-function route(){closeModal();closeDrawer();{const k=Object.keys(PATHH).find(x=>PATHH[x]===location.hash);if(k&&k==='/admin'){try{history.replaceState(null,'',k)}catch(e){}}}if(HV()==='#admin'){renderAdmin();return}
+function route(){closeModal();closeDrawer();{const k=Object.keys(PATHH).find(x=>PATHH[x]===location.hash);if(k&&k==='/admin'){try{history.replaceState(null,'',k)}catch(e){}}}if(HV()==='#admin'||(STF()&&!/^#rider\//.test(HV()))){renderAdmin();return}
   {const rm=/^#rider\/(ORD-[A-Z0-9]+)\/([a-z0-9]{8,})$/.exec(HV());if(rm){renderRider(rm[1],rm[2]);return}}
   if(HV()==='#balance'){S.view='balance'}
   if(HV()==='#track'){S.view='track'}
@@ -864,7 +870,7 @@ function renderStore(){
       ${Number(o.cbUsed)>0?`<div class="mut" style="color:var(--green)">🎁 Cashback used: ${fmt(o.cbUsed)}</div>`:''}${o.cbCredited&&o.cbEarned>0?`<div class="mut" style="color:var(--green)">🎁 Cashback earned: ${fmt(o.cbEarned)}</div>`:''}
       <div class="tl">${STATUSES.map((s,i)=>`<i class="${i<=idx?'on':''}"></i>`).join('')}</div>
       <div class="mut">${o.items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</div>${o.items.some(i=>(i.units||[]).length)?`<div class="mut" style="font-size:11px;margin-top:2px">Item ID: ${o.items.flatMap(i=>i.units||[]).map(esc).join(' · ')}</div>`:''}
-      ${o.riderUid&&o.status!=='Cancelled'&&o.status!=='Delivered'?`<div style="margin-top:8px"><button class="btn sm" data-a="ochat" data-id="${o.id}">💬 Chat with ${esc(o.riderName||'your rider')}</button></div>`:''}${o.quotePending&&o.status!=='Cancelled'?'<div style="margin-top:8px"><span class="tag warn">Delivery fee coming within 1 hour</span></div>':''}${o.payment==='installment'&&o.plan&&!o.quotePending?instBlock(o):!o.quotePending&&o.payStatus==='Pending'&&o.status!=='Cancelled'?(paidLocal().includes(o.id)?'<div style="margin-top:8px"><span class="tag warn">Payment received, confirming</span></div>':`<div style="margin-top:8px"><div class="mut">Delivery ${fmt(o.shipping)} · <b>Total to pay ${fmt(o.total)}</b></div><button class="btn sm green" style="margin-right:6px" data-a="paynow" data-id="${o.id}">Pay now</button></div>`):''}${o.status!=='Cancelled'?`<button class="btn ghost sm" style="margin-top:8px;margin-right:6px" data-a="track">🚚 Track delivery</button>`:''}${o.detailsPending&&o.status!=='Cancelled'?`<button class="btn sm" style="margin-top:8px;margin-right:6px" data-a="adddetails" data-id="${o.id}">Add delivery address</button>`:''}${o.status==='Pending'&&!(o.plan&&paidAmt(o)>0)?`<button class="btn sm red" style="margin-top:8px" data-a="cancelmine" data-id="${o.id}">Cancel order</button>`:''}</div>`};return (act.length?'<h4 style="margin:10px 0 6px">Current orders</h4>'+act.map(one).join(''):'')+(old.length?'<h4 style="margin:14px 0 6px">Past orders</h4>'+old.map(one).join(''):'')})():'<div class="empty">No orders yet</div>'}</div>`;
+      ${addrBlock(o)}${o.riderUid&&o.status!=='Cancelled'&&o.status!=='Delivered'?`<div style="margin-top:8px"><button class="btn sm" data-a="ochat" data-id="${o.id}">💬 Chat with ${esc(o.riderName||'your rider')}</button></div>`:''}${o.quotePending&&o.status!=='Cancelled'?'<div style="margin-top:8px"><span class="tag warn">Delivery fee coming within 1 hour</span></div>':''}${o.payment==='installment'&&o.plan&&!o.quotePending?instBlock(o):!o.quotePending&&o.payStatus==='Pending'&&o.status!=='Cancelled'?(paidLocal().includes(o.id)?'<div style="margin-top:8px"><span class="tag warn">Payment received, confirming</span></div>':`<div style="margin-top:8px"><div class="mut">Delivery ${fmt(o.shipping)} · <b>Total to pay ${fmt(o.total)}</b></div><button class="btn sm green" style="margin-right:6px" data-a="paynow" data-id="${o.id}">Pay now</button></div>`):''}${o.status!=='Cancelled'?`<button class="btn ghost sm" style="margin-top:8px;margin-right:6px" data-a="track">🚚 Track delivery</button>`:''}${o.detailsPending&&o.status!=='Cancelled'?`<button class="btn sm" style="margin-top:8px;margin-right:6px" data-a="adddetails" data-id="${o.id}">Add delivery address</button>`:''}${o.status==='Pending'&&!(o.plan&&paidAmt(o)>0)?`<button class="btn sm red" style="margin-top:8px" data-a="cancelmine" data-id="${o.id}">Cancel order</button>`:''}</div>`};return (act.length?'<h4 style="margin:10px 0 6px">Current orders</h4>'+act.map(one).join(''):'')+(old.length?'<h4 style="margin:14px 0 6px">Past orders</h4>'+old.map(one).join(''):'')})():'<div class="empty">No orders yet</div>'}</div>`;
   }else if(S.view==='balance'){main=balanceView()}
   else if(S.view==='profile'){main=profileView()}
   else if(S.view==='details'){main=detailsView()}
@@ -913,7 +919,7 @@ function productPage(){
   <h4 style="margin:18px 0 6px">Delivery &amp; Returns</h4>
   <label>Choose location</label><select data-i="pdstate">${STATES.map(x=>`<option ${x===st?'selected':''}>${x}</option>`).join('')}</select>
   <select data-i="pdlga" style="margin-top:8px">${lgOpts(st,lg)}</select>
-  <div class="dl"><span class="dli">${svg('box')}</span><div><b>Pickup Station</b><div>Delivery fee: <b>Free</b></div><div class="mut">Collect at ${esc(pickAddr())}. Ready within 24 hours of your order.</div></div></div>
+  <div class="dl"><span class="dli">${svg('box')}</span><div><b>Pickup Station</b><div>Delivery fee: <b>Free</b></div><div class="mut">Collect at ${esc(pickAddr())}. Open ${esc(pickHrs())}. Ready within 24 hours of your order.</div></div></div>
   <div class="dl"><span class="dli">${svg('truck')}</span><div><b>Door Delivery</b><div>Delivery fee: <b>${fmt(DOORFEE(lag))}</b></div><div class="mut">To ${esc((lg?lg+', ':'')+st)}: ${lag?'within 24 hours':hrsText(prodHrs(p))} of your order.</div></div></div>
   <div class="dl"><span class="dli">${svg('shield')}</span><div><b>Return Policy</b><div class="mut">Report a problem within 48 hours of delivery for a return or exchange. <a href="#" data-a="pol" data-id="refund" style="color:var(--acc);font-weight:700">Details</a></div></div></div>
   <h4 style="margin:14px 0 6px">Reviews</h4>${revs.length?revs.map(x=>`<div style="margin-bottom:8px"><span class="stars">${stars(x.rating)}</span> <b>${esc(x.name)}</b> <span class="mut">${dstr(x.date)}</span><div>${esc(x.text)}</div></div>`).join(''):'<div class="mut">Be the first to review.</div>'}
@@ -1089,7 +1095,7 @@ function placeOrder(f){
   if(plan){o.plan=plan;o.paidTotal=0}
   ls.forEach(({l,p})=>{p.stock=Math.max(0,p.stock-l.qty);p.sold=(p.sold||0)+l.qty});
   if(cd.c)cd.c.used=(cd.c.used||0)+1;
-  DB.orders.push(o);DB.cart=[];COUPON='';save();
+  DB.orders.push(o);DB.cart=[];COUPON='';save();if(CLOUD)stockTake(o.id);
   startPayment(o);
   updateBadges();
 }
@@ -1256,6 +1262,8 @@ function cashbackTab(){
 }
 /* ============ DELIVERY, PICKUP, LATE CASHBACK ============ */
 const pickAddr=()=>DB.settings.pickupAddr||'63 Jagunmolu Street, Somolu, Bariga, Lagos';
+const PDAYS={'mon-sat':'Monday to Saturday','mon-fri':'Monday to Friday',all:'Every day'},h12=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||'');if(!m)return t;const h=+m[1];return((h+11)%12+1)+(m[2]==='00'?'':':'+m[2])+(h<12?' AM':' PM')};
+const pickHrs=()=>{const x=DB.settings;return (PDAYS[x.pickupDays]||PDAYS['mon-sat'])+', '+h12(x.pickupOpen||'09:00')+' to '+h12(x.pickupClose||'18:00')};
 const lateAmt=()=>{const v=DB.settings.lateCb;return v==null||v===''?200:(Number(v)||0)};
 const defHrs=()=>72;
 const hrsText=h=>'within '+h+' hours';
@@ -1306,7 +1314,7 @@ async function afterDelivered(o){await cbCredit(o);await lateCredit(o)}
 function pickBlock(o){
   if(!o.pickup)return '';
   const paid=o.plan?!unpaid(o).length:(o.payStatus==='Paid'||paidLocal().includes(o.id));
-  return `<div class="pickbox"><b>🏬 Store pickup</b><div class="paddr">${esc(pickAddr())}</div>
+  return `<div class="pickbox"><b>🏬 Store pickup</b><div class="paddr">${esc(pickAddr())}</div><div class="mut">Open ${esc(pickHrs())}</div>
   ${paid?`<div class="mut">Your pickup serial code</div><div class="pcode">${esc(o.pickCode)}</div><div class="mut">Show this code at the store.${o.status==='Shipped'?' <b>Your order is ready for pickup.</b>':''}${o.status==='Delivered'?' <b>Collected.</b>':''}</div>`:`<div class="mut">${o.plan?'Your serial code appears once the full amount is paid.':'Your serial code appears once your payment is confirmed.'}</div>`}
   <a class="btn ghost sm" style="margin-top:8px" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(pickAddr())}">📍 Open in Maps</a></div>`;
 }
@@ -1314,6 +1322,17 @@ function pickupModal(o){
   modal(`<h3>🏬 Store pickup</h3><p class="mut">Order ${o.id}</p>${pickBlock(o)}<p class="mut" style="margin-top:8px">${NOCASH}</p><div class="row end"><button class="btn" data-a="myorders">My orders</button></div>`);
 }
 /* ---- step 3 for the customer: choose pickup or delivery after paying ---- */
+let PINTMP=null;
+function addrBlock(o){
+  if(o.pickup||o.fulfil!=='delivery'||!o.address||o.status==='Cancelled'||o.status==='Delivered')return '';
+  const st=o.addrStatus;
+  if(st==='Sent')return `<div class="note warn" style="margin-top:8px"><b>📍 Please confirm your delivery location</b>${o.addrNote?`<div style="margin:4px 0">${esc(o.addrNote)}</div>`:''}${(o.addrShots||[]).filter(safeImg).map(x=>`<img src="${x}" style="width:100%;border-radius:8px;margin-top:6px" alt="">`).join('')}<div class="row" style="gap:6px;margin-top:8px"><button class="btn green sm" data-a="addrok" data-id="${o.id}">✓ Yes, this is my place</button><button class="btn ghost sm" data-a="addrno" data-id="${o.id}">✎ Needs a change</button></div></div>`;
+  if(st==='Confirmed')return '<div class="mut" style="color:var(--green);margin-top:6px">✅ Delivery location confirmed</div>';
+  if(st==='Changes')return '<div class="mut" style="margin-top:6px">⏳ We got your correction. We will send a new map soon.</div>';
+  return `<div style="margin-top:6px"><button class="btn ghost sm" data-a="addrpin" data-id="${o.id}">📍 ${o.addrGeo?'Update':'Pin'} my exact location</button></div>`;
+}
+const geoOf=o=>{const g=o&&o.addrGeo;if(!g)return null;const a=Number(g.lat),b=Number(g.lng);return isFinite(a)&&isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180?{lat:a,lng:b}:null},safeImg=x=>/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(String(x||''))?x:'';
+const gmDest=o=>geoOf(o)?geoOf(o).lat+','+geoOf(o).lng:encodeURIComponent([o.address,o.landmark,o.city,o.state,'Nigeria'].filter(Boolean).join(', '));
 async function custPatch(o,f){
   const bak={};Object.keys(f).forEach(k=>bak[k]=o[k]);Object.assign(o,f);
   if(!CLOUD){save();return true}
@@ -1560,7 +1579,7 @@ async function renderRider(id,k){
   const rd=$('#rd');if(!rd)return;
   if(!j.ok){rd.innerHTML='<h3>Link not valid</h3><p class="mut">'+({bad_link:'This link is wrong or was replaced. Ask the shop for a new one.',not_deliverable:'This order is not a delivery order or was cancelled.',not_configured:'The shop has not finished setting up.'}[j.status]||'Could not load. Check your connection.'+(j.status==='error'?' (Shop server error: '+(j.detail||'')+')':''))+'</p>';return}
   rd.innerHTML=`<h3>Order ${esc(id)}</h3><div><b>${esc(j.name)}</b> · <a href="tel:${esc(j.phone)}">${esc(j.phone)}</a></div><div style="margin:6px 0">${esc(j.address||'(address not added yet)')}${j.landmark?', near '+esc(j.landmark):''}</div><div class="mut">${esc(j.city||'')} ${esc(j.state||'')} · ${j.items} item(s)${j.notes?' · Note: '+esc(j.notes):''}</div>
-  <a class="btn ghost sm" style="margin:8px 0" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent([j.address,j.city,j.state,'Nigeria'].filter(Boolean).join(', '))}">Navigate in Google Maps</a>
+  <a class="btn ghost sm" style="margin:8px 0" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=${j.geo&&j.geo.lat!=null?j.geo.lat+','+j.geo.lng:encodeURIComponent([j.address,j.landmark,j.city,j.state,'Nigeria'].filter(Boolean).join(', '))}">Navigate in Google Maps</a>
   ${j.status!=='Shipped'?'<p style="color:var(--bad)"><b>The shop has not marked this order as Shipped yet. Sharing will not start until they do.</b></p>':''}
   <div id="rs" class="mut" style="margin:10px 0">Not sharing.</div><button class="btn full green" id="rgo">Start sharing my location</button><p class="mut" style="margin-top:10px">Keep this page open and the screen on until you deliver. Your location is shared only with the customer of this order.</p>
   <details style="margin-top:8px"><summary class="mut" style="cursor:pointer">Phone locks or screen goes off?</summary><div class="mut" style="margin-top:6px">Install the free <b>Traccar Client</b> app (Play Store). Set <b>Device identifier</b>: <b>${esc(id+'_'+k)}</b> · <b>Server URL</b>: <b>${esc(location.origin+'/api/rider')}</b> · Frequency: 20 seconds. Switch Service status ON. It keeps sharing with the screen off.</div></details>`;
@@ -1590,7 +1609,7 @@ function trkCard(o){
   <div class="tl">${steps.map((x,i)=>`<i class="${i<=idx?'on':''}"></i>`).join('')}</div>
   <div class="row sp mut" style="font-size:11px">${steps.map(x=>`<span>${x}</span>`).join('')}</div>
   ${!o.pickup&&(o.trackNo||o.courier||o.eta)?`<div style="margin:10px 0;padding:10px;background:var(--bg);border-radius:8px"><div>Courier: <b>${esc(o.courier||'Rocero Dispatch')}</b></div>${o.trackNo?`<div>Tracking no: <b>${esc(o.trackNo)}</b></div>`:''}${o.eta?`<div>Expected delivery: <b>${dstr(o.eta)}</b></div>`:''}</div>`:''}
-  ${trkMapBox(o)}
+  ${trkMapBox(o)}${addrBlock(o)}
   ${o.pickup?pickBlock(o):dueBy(o)&&o.status!=='Delivered'?`<div class="mut" style="margin:6px 0">🚚 Delivery due by <b>${tstr(dueBy(o))}</b></div>`:o.promiseHrs&&o.status!=='Delivered'?`<div class="mut" style="margin:6px 0">🚚 Delivery ${hrsText(o.promiseHrs)} after payment</div>`:FLOW2(o)&&o.fulfil==='delivery'&&delDue(o)?`<div style="margin:6px 0"><span class="tag warn">Pay your delivery fee ${fmt(o.delFee)}</span> <button class="btn sm green" data-a="paydel" data-id="${o.id}">Pay</button></div>`:''}
   ${o.pickup?'':FLOW2(o)&&!o.fulfil?`<div style="margin:8px 0"><span class="tag warn">${payRecv(o)?'One last step':'Pay first, then choose pickup or delivery'}</span> ${payRecv(o)?`<button class="btn sm green" data-a="fulfil" data-id="${o.id}">Choose pickup or delivery</button>`:''}</div>`:o.detailsPending?`<div style="margin:8px 0"><span class="tag warn">Add your delivery address so we can ship</span> <button class="btn sm" data-a="adddetails" data-id="${o.id}">Add address</button></div>`:`<div class="mut" style="margin:6px 0">Delivering to: ${esc(o.address)}, ${esc(o.city)}, ${esc(o.state)}</div>`}
   <div style="margin-top:8px">${trkEvents(o).map((e,i)=>`<div style="display:flex;gap:10px;padding:6px 0"><div style="width:10px;height:10px;border-radius:50%;margin-top:5px;flex:none;background:${i===0?'var(--ok)':'#cbd5e1'}"></div><div><b>${esc(e.s)}</b>${e.loc?` · ${esc(e.loc)}`:''}<div class="mut">${tstr(e.t)}${e.note?' · '+esc(e.note):''}</div></div></div>`).join('')}</div>
@@ -1646,10 +1665,14 @@ function instAdmin(o){
 }
 function installments(){return installments0()}
 function installments0(){
-  const os=DB.orders.filter(o=>o.plan&&o.status!=='Cancelled'),by={};
+  const t=A.int||'prog',f=A.inf||'recent',os=DB.orders.filter(o=>o.plan&&o.status!=='Cancelled'),by={};
   os.forEach(o=>{const k=o.userId||('p'+o.phone);(by[k]=by[k]||{k,u:DB.users.find(x=>x.id===o.userId),name:o.name,l:[]}).l.push(o)});
-  const od=g=>g.l.some(o=>unpaid(o).some(x=>instState(x)==='Overdue')),rows=Object.values(by).sort((a,b)=>(od(b)?1:0)-(od(a)?1:0));
-  return rows.length?`<div class="ol">${rows.map(g=>{const run=g.l.filter(o=>balOf(o)>0).length,left=g.l.reduce((a,o)=>a+balOf(o),0);return `<div class="oc" data-a="instcust" data-id="${esc(g.k)}" style="cursor:pointer"><div class="row" style="gap:12px;flex-wrap:nowrap;align-items:center"><span style="width:46px;height:46px;display:block;flex:none">${avatar(g.u).replace('class="avi"','class="avi" style="width:46px;height:46px"')}</span><div style="flex:1;min-width:0"><b>${esc((g.u&&g.u.name)||g.name)}</b><div class="mut">${run} installment${run===1?'':'s'} running · ${fmt(left)} left</div></div>${od(g)?'<span class="tag bad">Overdue</span>':'<span class="mut" style="font-size:22px">›</span>'}</div></div>`}).join('')}</div>`:'<div class="sec empty">No installments yet</div>';
+  const od=g=>g.l.some(o=>unpaid(o).some(x=>instState(x)==='Overdue')),run=g=>g.l.filter(o=>balOf(o)>0),np=o=>o.plan.schedule.filter(x=>x.status==='Paid').length,lvl=g=>Math.max(0,...run(g).map(np)),last=g=>g.l.reduce((a,o)=>Math.max(a,new Date(o.date).getTime()||0),0);
+  const all=Object.values(by),prog=all.filter(g=>run(g).length),done=all.filter(g=>!run(g).length);
+  let rows=(t==='prog'?prog:done).slice().sort(t==='prog'&&f==='high'?(a,b)=>lvl(b)-lvl(a)||last(b)-last(a):t==='prog'&&f==='low'?(a,b)=>lvl(a)-lvl(b)||last(b)-last(a):(a,b)=>last(b)-last(a));
+  const fl={recent:'Recent',high:'Highest level',low:'Lowest level'}[f];
+  const chips=`<div class="chips"><span class="chip ${t==='prog'?'on':''}" data-a="intt" data-id="prog">Progressive${prog.length?` <b class="cnt">${prog.length}</b>`:''}</span><span class="chip ${t==='done'?'on':''}" data-a="intt" data-id="done">Progressed</span>${t==='prog'?`<span class="chip" data-a="instf" style="margin-left:auto">⚙ ${fl}</span>`:''}</div>`;
+  return chips+(rows.length?`<div class="ol">${rows.map(g=>{const rn=run(g),left=g.l.reduce((a,o)=>a+balOf(o),0),tot=Math.max(0,...rn.map(o=>o.plan.schedule.length));return `<div class="oc" data-a="instcust" data-id="${esc(g.k)}" style="cursor:pointer"><div class="row" style="gap:12px;flex-wrap:nowrap;align-items:center"><span style="width:46px;height:46px;display:block;flex:none">${avatar(g.u).replace('class="avi"','class="avi" style="width:46px;height:46px"')}</span><div style="flex:1;min-width:0"><b>${esc((g.u&&g.u.name)||g.name)}</b><div class="mut">${t==='prog'?`${rn.length} installment${rn.length===1?'':'s'} running · ${fmt(left)} left<br>Level: ${lvl(g)} of ${tot} paid`:`${g.l.length} installment order${g.l.length===1?'':'s'} fully paid`}</div></div>${od(g)&&t==='prog'?'<span class="tag bad">Overdue</span>':'<span class="mut" style="font-size:22px">›</span>'}</div></div>`}).join('')}</div>`:`<div class="sec empty">${t==='prog'?'No installments running':'None fully paid yet'}</div>`);
 }
 function instCustModal(k){
   const os=DB.orders.filter(o=>o.plan&&o.status!=='Cancelled'&&(o.userId||('p'+o.phone))===k).reverse(),u=DB.users.find(x=>x.id===k);if(!os.length)return;
@@ -1698,15 +1721,25 @@ function authModal(mode){
 
 /* ============ ADMIN ============ */
 const A={tab:'dashboard',q:'',ostatus:''};
-const TABS=[['dashboard','📊 Dashboard'],['revenue','💵 Revenue'],['lowstock','⚠️ Low stock'],['returns','📮 Returns'],['orders','🧾 Orders'],['payments','💰 Payments'],['refunds','↩️ Refunds'],['pickups','🔎 Inventory'],['dispatch','🛵 Dispatch'],['installments','💳 Installments'],['products','📦 Products'],['categories','🗂 Categories'],['coupons','🏷 Coupons'],['banners','🖼 Banners'],['posts','✍️ Blog'],['customers','👥 Customers'],['reviews','⭐ Reviews'],['similar','🔗 Similar products'],['reports','📣 Reports'],['cashback','🎁 Cashback'],['seo','🔎 SEO & Pages'],['analytics','📈 Analytics'],['insights','📍 Insights'],['suggest','💡 Search suggestions'],['announce','📢 Announcements'],['vault','🔐 Vault'],['keeper','🏢 Rocero warehouse keeper dashboard'],['vmanager','🗃 Vault manager'],['requests','📨 Stock requests'],['rider','🛵 Rider'],['staff','👤 Staff accounts'],['settings','⚙️ Settings']];
-const NAVG=[['Overview',['dashboard','revenue','lowstock']],['Sales',['orders','dispatch','payments','returns','refunds','pickups','installments']],['Catalog',['products','similar','reviews','vault','categories','coupons','banners']],['Customers',['cashback','reports']],['Growth',['seo','posts','analytics','suggest','announce']],['Warehouse',['keeper','vmanager','requests']],['Team',['rider','staff']],['Store',['settings']]];
+const TABS=[['dashboard','📊 Dashboard'],['revenue','💵 Revenue'],['lowstock','⚠️ Low stock'],['returns','📮 Returns'],['orders','🧾 Orders'],['payments','💰 Payments'],['refunds','↩️ Refunds'],['pickups','🔎 Inventory'],['dispatch','🛵 Dispatch'],['installments','💳 Installments'],['products','📦 Products'],['categories','🗂 Categories'],['coupons','🏷 Coupons'],['banners','🖼 Banners'],['posts','✍️ Blog'],['customers','👥 Customers'],['reviews','⭐ Reviews'],['similar','🔗 Similar products'],['reports','📣 Reports'],['cashback','🎁 Cashback'],['seo','🔎 SEO & Pages'],['analytics','📈 Analytics'],['insights','📍 Insights'],['suggest','💡 Search suggestions'],['announce','📢 Announcements'],['vault','🔐 Vault'],['keeper','🏢 Rocero warehouse keeper dashboard'],['vmanager','🗃 Vault manager'],['vminc','📥 Incoming (Vault manager)'],['requests','📨 Stock requests'],['rider','🛵 Rider'],['staff','👤 Staff accounts'],['settings','⚙️ Settings']];
+const NAVG=[['Overview',['dashboard','revenue','lowstock']],['Sales',['orders','dispatch','payments','returns','refunds','pickups','installments']],['Catalog',['products','similar','reviews','vault','categories','coupons','banners']],['Customers',['cashback','reports']],['Growth',['seo','posts','analytics','suggest','announce']],['Warehouse',['keeper','vmanager','vminc','requests']],['Team',['rider','staff']],['Store',['settings']]];
 const NAVB0=[['dashboard','🏠','Home'],['orders','🧾','Orders'],['products','📦','Products'],['payments','💰','Payments'],['rider','🛵','Deliveries'],['keeper','🏢','Keeper'],['requests','📨','Requests']];
 const STF=()=>DB.session&&DB.session.staff;
 const stHas=t=>{const x=STF();return !x||(x.tabs||[]).includes(t)};
 const stOrdAll=()=>['orders','pickups','dispatch','payments','refunds','installments'].some(stHas);
-const tabOk=id=>!STF()||(id!=='staff'&&(stHas(id)||(id==='pickups'&&(stHas('customers')||stHas('insights')))));
+const tabOk=id=>!STF()||(id!=='staff'&&(stHas(id)||(id==='vminc'&&stHas('vmanager'))||(id==='pickups'&&(stHas('customers')||stHas('insights')))));
 const navG=()=>NAVG.map(g=>[g[0],g[1].filter(tabOk)]).filter(g=>g[1].length);
-const navB=()=>{const l=NAVB0.filter(t=>tabOk(t[0])&&(!!STF()||['dashboard','orders','products','payments'].includes(t[0])));return l.slice(0,4)};
+async function staffLink(email,pw,name){
+  modal('<h3>🔗 Creating link…</h3>');
+  try{const t=await au.currentUser.getIdToken(),r=await (await fetch('/api/stafflink',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({action:'make',email,password:pw})})).json();
+    if(!r.ok)return modal(`<h3>Could not create the link</h3><p class="mut">${({not_configured:'The server is missing LINK_SECRET. Add it in Vercel, then redeploy.',bad_password:'That password is wrong for this account.',not_staff:'This account is not an active staff account.',not_admin:'Only the admin can create links.'}[r.status])||'Something went wrong. Try again.'}</p>`);
+    modal(`<h3>🔗 Login link${name?' for '+esc(name):''}</h3><p class="mut">Share it privately. When they tap it, they are signed in. It does not show the email or password.</p><input id="stl" readonly value="${esc(r.link)}" style="font-size:12px"><div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn" data-a="stcopy">Copy link</button><a class="btn green" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Tap to open your Rocero staff app: '+r.link)}">Share on WhatsApp</a></div>`)}
+  catch(e){modal('<h3>Could not create the link</h3><p class="mut">Check your internet and try again.</p>')}
+}
+const NSH={lowstock:'Stock',vault:'Vault',vmanager:'Vault mgr',vminc:'Incoming',returns:'Returns',similar:'Similar',dispatch:'Dispatch',refunds:'Refunds',installments:'Instalments',keeper:'Keeper',requests:'Requests',rider:'Deliveries'};
+const navB=()=>{const l=NAVB0.filter(t=>tabOk(t[0])&&(!!STF()||['dashboard','orders','products','payments'].includes(t[0])));
+  if(l.length<4)navG().forEach(g=>g[1].forEach(id=>{if(l.length<4&&!l.some(t=>t[0]===id))l.push([id,tabIco(id),NSH[id]||tabLbl(id).slice(0,10)])}));
+  return l.slice(0,4)};
 const firstTab=()=>{const g=navG();return g.length?g[0][1][0]:'dashboard'};
 const tabName=id=>(TABS.find(t=>t[0]===id)||['',id])[1];
 const tabLbl=id=>tabName(id).replace(/^\S+\s/,'');
@@ -1748,7 +1781,7 @@ const short=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?Math.round(n/1e3)+'k':Math.r
 
 /* ===== Staff accounts, rider, chat, stock requests, warehouse keeper ===== */
 const riderStaff=()=>(DB.staff||[]).filter(x=>x.active!==false&&(x.tabs||[]).includes('rider'));
-const TPRESET={desk:['dashboard','orders','refunds','dispatch','vault','returns','payments','installments'],keeper:['dashboard','dispatch','vault','returns','keeper','requests'],rider:['dashboard','rider'],vmanager:['dashboard','lowstock','products','vault','vmanager','similar'],station:['requests','returns']};
+const TPRESET={desk:['dashboard','orders','refunds','dispatch','vault','returns','payments','installments'],keeper:['dashboard','dispatch','vault','returns','keeper'],rider:['dashboard','rider'],vmanager:['dashboard','lowstock','products','vault','vmanager','vminc','similar'],station:['requests','returns']};
 function tabBoxes(sel){return `<div class="chkgrid">${TABS.filter(t=>t[0]!=='staff').map(t=>`<label class="chk"><input type="checkbox" name="tb" value="${t[0]}" ${(sel||[]).includes(t[0])?'checked':''}>${esc(t[1])}</label>`).join('')}</div>`}
 
 function presetBar(cur){const b=(id,t)=>`<button type="button" class="btn ${cur===id?'':'ghost'} sm" data-a="stpreset" data-id="${id}">${t}</button>`;return `<div class="mut" style="margin-top:6px"><b>Who are they?</b></div><input type="hidden" name="role" value="${esc(cur||'')}"><div class="row" id="rolebar" style="gap:6px;flex-wrap:wrap;margin:6px 0">${b('desk','1 · Admin')}${b('keeper','2 · Warehouse admin')}${b('rider','3 · Delivery admin')}${b('vmanager','4 · Vault manager')}</div>`}
@@ -1769,34 +1802,36 @@ function chatOpen(id){
 function riderTab(){
   const st=STF(),l=DB.orders.filter(o=>o.riderUid&&(!st||o.riderUid===st.id)&&o.status!=='Cancelled').reverse(),act=l.filter(o=>o.status!=='Delivered'),done=l.filter(o=>o.status==='Delivered').slice(0,15);
   const card=(o,d)=>`<div class="oc"><div class="row sp"><b>${o.id}</b>${stateTag(o.status)}</div>${!st?`<div class="mut">🛵 ${esc(o.riderName||'')}</div>`:''}<div class="onm">${esc(o.buyerName||o.name)}</div><div class="mut">📍 ${esc([o.address,o.landmark?'near '+o.landmark:'',o.city,o.state].filter(Boolean).join(', '))}</div><div class="mut oit">${(o.items||[]).map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</div>
-  <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><a class="btn ghost sm" href="tel:${esc(o.phone||o.buyerPhone||'')}">📞 Call</a><a class="btn ghost sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([o.address,o.city,o.state].filter(Boolean).join(', '))}">🗺 Map</a><button class="btn ghost sm" data-a="ochat" data-id="${o.id}">💬 Chat</button>${d?'':(o.status!=='Shipped'?`<button class="btn sm" data-a="rset" data-id="${o.id}" data-s="Shipped">🛵 Out for delivery</button>`:`<button class="btn green sm" data-a="rset" data-id="${o.id}" data-s="Delivered">✓ Delivered</button>`)}</div></div>`;
+  <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><a class="btn ghost sm" href="tel:${esc(o.phone||o.buyerPhone||'')}">📞 Call</a><a class="btn ghost sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${gmDest(o)}">🗺 Navigate</a><button class="btn ghost sm" data-a="ochat" data-id="${o.id}">💬 Chat</button>${d?'':(o.status!=='Shipped'?`<button class="btn sm" data-a="rset" data-id="${o.id}" data-s="Shipped">🛵 Out for delivery</button>`:`<button class="btn green sm" data-a="rset" data-id="${o.id}" data-s="Delivered">✓ Delivered</button>`)}</div></div>`;
   return `<div class="sec"><h3>To deliver <span class="tag blue">${act.length}</span></h3>${act.length?`<div class="ol">${act.map(o=>card(o,false)).join('')}</div>`:'<div class="empty">No delivery assigned to you yet</div>'}</div>${done.length?`<div class="sec"><h3>Done</h3><div class="ol">${done.map(o=>card(o,true)).join('')}</div></div>`:''}`;
 }
 /* station requests */
 
 const hasVM=()=>!!(DB.settings&&DB.settings.vmOn);
 const incVis=x=>{const st=STF();return !(st&&!(st.tabs||[]).includes('vmanager')&&hasVM()&&!x.mgrOk)};
-function incomingView(){
-  const st=STF(),vmOnly=st&&(st.tabs||[]).includes('vmanager')&&!(st.tabs||[]).includes('keeper');
-  const l=(DB.incoming||[]).filter(incVis).slice().sort((a,b)=>String(b.created).localeCompare(String(a.created))),ex=l.filter(x=>x.status==='Expected'),dn=l.filter(x=>x.status==='Received').slice(0,25);
+function incomingView(noNew){
+  const st=STF(),vmOnly=st&&(st.tabs||[]).includes('vmanager')&&!(st.tabs||[]).includes('keeper'),iq=(A.iq||'').trim().toLowerCase();
+  const l=(DB.incoming||[]).filter(incVis).filter(x=>!iq||(String(x.name||'')+' '+String(x.ref||'')).toLowerCase().includes(iq)).slice().sort((a,b)=>String(b.created).localeCompare(String(a.created))),ex=l.filter(x=>x.status==='Expected'),dn=l.filter(x=>x.status==='Received').slice(0,25);
   const card=(x,d)=>`<div class="oc"><div class="row sp"><b>${x.kind==='return'?'↩️ Return':'🚚 New shipment'}</b><span class="tag ${d?'ok':'warn'}">${d?'Received':(hasVM()&&!x.mgrOk?'Waiting for Vault manager':'Expected')}</span></div><div style="font-size:16px;margin:2px 0"><b>${esc(x.name)}</b> ×${x.qty}</div><div class="mut">${x.ref?(x.kind==='return'?'Order ':'')+esc(x.ref)+' · ':''}${dstr(d?x.receivedAt:x.created)}</div>${d?'':vmOnly?(x.mgrOk?'<div class="mut">✓ Sent to the warehouse keeper</div>':`<div class="row" style="gap:6px;margin-top:6px"><button class="btn green sm" data-a="incsend" data-id="${x.id}">📤 Send to warehouse keeper</button></div>`):`<div class="row" style="gap:6px;margin-top:6px">${hasVM()&&!x.mgrOk&&!st?`<button class="btn ghost sm" data-a="incsend" data-id="${x.id}">📤 Send to keeper</button>`:''}<button class="btn green sm" data-a="incok" data-id="${x.id}">✓ Received (add ${x.qty} to stock)</button><button class="btn ghost sm" data-a="incno" data-id="${x.id}">Remove</button></div>`}</div>`;
-  return `<div class="row sp" style="margin-bottom:10px"><div class="mut">Returns appear here by themselves when an order that already left is cancelled. Tap Received and stock goes up automatically.</div><button class="btn sm" style="flex:none" data-a="incnew">+ Expect shipment</button></div><div class="sec"><h3>Incoming</h3>${ex.length?`<div class="ol">${ex.map(x=>card(x,false)).join('')}</div>`:'<div class="empty">Nothing is on its way in</div>'}</div>${dn.length?`<div class="sec"><h3>Received</h3><div class="ol">${dn.map(x=>card(x,true)).join('')}</div></div>`:''}`;
+  return `<div class="row sp" style="margin-bottom:10px;flex-wrap:nowrap;gap:8px"><input id="iq" placeholder="Search incoming…" value="${esc(A.iq||'')}" style="flex:1;min-width:0">${noNew?'':'<button class="btn sm" style="flex:none" data-a="incnew">+ Expect shipment</button>'}</div><div class="mut" style="margin-bottom:8px">Returns appear here by themselves when an order that already left is cancelled. Tap Received and stock goes up automatically.</div><div class="sec"><h3>Incoming</h3>${ex.length?`<div class="ol">${ex.map(x=>card(x,false)).join('')}</div>`:'<div class="empty">Nothing is on its way in</div>'}</div>${dn.length?`<div class="sec"><h3>Received</h3><div class="ol">${dn.map(x=>card(x,true)).join('')}</div></div>`:''}`;
+}
+const incPriv=x=>{const r=x.vid&&DB.vault.find(v=>v.id===x.vid&&!v.deleted);return r||null};
+function vmIncTab(){
+  const iq=(A.iq||'').trim().toLowerCase(),l=(DB.incoming||[]).filter(x=>!iq||(String(x.name||'')+' '+String(x.ref||'')).toLowerCase().includes(iq)).slice().sort((a,b)=>String(b.created).localeCompare(String(a.created))),
+  wait=l.filter(x=>x.status==='Expected'&&!x.mgrOk),sent=l.filter(x=>x.status==='Expected'&&x.mgrOk),dn=l.filter(x=>x.status==='Received').slice(0,25);
+  const card=(x,k)=>`<div class="oc"><div class="row sp"><b>${x.kind==='return'?'↩️ Return':'🚚 New shipment'}</b><span class="tag ${k==='dn'?'ok':k==='sent'?'blue':'warn'}">${k==='dn'?'Received':k==='sent'?'With the warehouse keeper':'Needs you'}</span></div><div style="font-size:16px;margin:2px 0"><b>${esc(x.name)}</b> ×${x.qty}</div><div class="mut">${x.ref?(x.kind==='return'?'Order ':'')+esc(x.ref)+' · ':''}${dstr(k==='dn'?x.receivedAt:x.created)}</div>${k==='dn'?'':`<div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">${incPriv(x)?'<span class="tag ok">✓ In Private vault</span>':`<button class="btn ghost sm" data-a="incpriv" data-id="${x.id}">🔐 Add to Private vault</button>`}${k==='wait'?`<button class="btn green sm" data-a="incsend" data-id="${x.id}">📤 Send to warehouse keeper</button>`:''}</div>`}</div>`;
+  const sec=(h,a,k,em)=>`<div class="sec"><h3>${h}</h3>${a.length?`<div class="ol">${a.map(x=>card(x,k)).join('')}</div>`:`<div class="empty">${em}</div>`}</div>`;
+  return `<div class="row sp" style="margin-bottom:10px;flex-wrap:nowrap;gap:8px"><input id="iq" placeholder="Search incoming…" value="${esc(A.iq||'')}" style="flex:1;min-width:0"><button class="btn sm" style="flex:none" data-a="incnew">+ Expect shipment</button></div><div class="mut" style="margin-bottom:8px">Add each incoming product to the Private vault, then send it to the warehouse keeper. The keeper marks it received.</div>`+sec('Needs you',wait,'wait','Nothing is waiting for you')+sec('With the warehouse keeper',sent,'sent','Nothing sent yet')+(dn.length?sec('Received',dn,'dn',''):'');
 }
 function keeperTab(){
-  const t=A.kt||'req',reqs=DB.stationReqs||[],np=reqs.filter(r=>r.status==='Pending').length,nInc=(DB.incoming||[]).filter(x=>x.status==='Expected'&&incVis(x)).length;
-  const chips=`<div class="chips"><span class="chip ${t==='req'?'on':''}" data-a="kt" data-id="req">📨 Station requests${np?` <b class="cnt">${np}</b>`:''}</span><span class="chip ${t==='inc'?'on':''}" data-a="kt" data-id="inc">📥 Incoming${nInc?` <b class="cnt">${nInc}</b>`:''}</span><span class="chip ${t==='vault'?'on':''}" data-a="kt" data-id="vault">🔐 Vaults</span></div>`;
-  if(t==='inc')return chips+incomingView();
-  if(t==='vault')return chips+vaultTab();
-  const by={};reqs.forEach(r=>{(by[r.stationUid]=by[r.stationUid]||{id:r.stationUid,name:r.stationName||'Station',l:[]}).l.push(r)});
-  const sel=A.ks&&by[A.ks];
-  if(sel){const l=sel.l.sort((a,b)=>String(b.created).localeCompare(String(a.created)));
-    return chips+`<div class="sec"><a href="#" class="pback" data-a="kback">←</a><h3>${esc(sel.name)}</h3>${l.map(r=>`<div class="oc"><div class="row sp"><b>${esc(r.name||'')} ×${r.qty}</b><span class="tag ${r.status==='Pending'?'warn':r.status==='Declined'?'bad':'ok'}">${esc(r.status)}</span></div><div class="mut">${dstr(r.created)}${r.note?' · '+esc(r.note):''}</div><div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">${['Ready','Handed over','Declined'].filter(x=>x!==r.status).map(x=>`<button class="btn ${x==='Declined'?'red':x==='Ready'?'ghost':'green'} sm" data-a="kreq" data-id="${r.id}" data-s="${x}">${x==='Ready'?'Mark ready':x==='Handed over'?'✓ Handed over':'Decline'}</button>`).join('')}</div></div>`).join('')}</div>`}
-  const st=Object.values(by);
-  return chips+`<div class="sec"><h3>Stations</h3><div class="mut" style="margin-bottom:8px">Tap a station to see what it asked for.</div>${st.length?`<div class="ol">${st.map(x=>{const n=x.l.filter(r=>r.status==='Pending').length;return `<div class="oc" data-a="kstation" data-id="${esc(x.id)}" style="cursor:pointer"><div class="row sp"><b>🏬 ${esc(x.name)}</b>${n?`<span class="tag warn">${n} pending</span>`:'<span class="tag ok">All handled</span>'}</div><div class="mut">${x.l.length} request(s)</div></div>`}).join('')}</div>`:'<div class="empty">No station has asked for a product yet</div>'}</div>`;
+  const t=A.kt==='vault'?'vault':'inc',nInc=(DB.incoming||[]).filter(x=>x.status==='Expected'&&incVis(x)).length;
+  const chips=`<div class="chips"><span class="chip ${t==='inc'?'on':''}" data-a="kt" data-id="inc">📥 Incoming${nInc?` <b class="cnt">${nInc}</b>`:''}</span><span class="chip ${t==='vault'?'on':''}" data-a="kt" data-id="vault">🔐 Vaults</span></div>`;
+  return t==='vault'?chips+vaultTab():chips+incomingView(true);
 }
-
 function renderAdmin(){
   if(DB.session.admin&&!tabOk(A.tab))A.tab=firstTab();
+  if(!DB.session.admin&&DB.session.revoked){$('#app').innerHTML=`<div class="login" style="text-align:center"><div class="logo" style="margin:0 auto 12px;width:fit-content"><img src="${LOGO_O}" width="360" height="73" alt="Rocero"></div><div style="font-size:42px">🔒</div><h2 style="margin:8px 0">Access code expired</h2><p class="mut">Your staff access has been removed. Ask the admin if you need it again.</p><button class="btn full" style="margin-top:14px" data-a="admlogout">Log out</button></div>`;return}
+  if(!DB.session.admin&&CLOUD&&!AUTHED){$('#app').innerHTML='<div class="empty" style="padding:60px 0">Loading…</div>';return}
   if(!DB.session.admin){
     $('#app').innerHTML=`<div class="login"><div class="logo" style="margin:0 auto 12px;width:fit-content"><img src="${LOGO_O}" width="360" height="73" alt="Rocero"><div style="text-align:center;font-size:12px;font-weight:700;margin-top:4px">ADMIN</div></div><form data-f="admlogin"><label>Email</label><input name="email" type="email" required><label>Password</label><input name="pass" type="password" required>
     <button class="btn full" style="margin-top:12px">Login</button></form><p class="mut" style="text-align:center;margin-top:10px"><a href="#" data-a="tostore">←</a></p></div>`;return;
@@ -1804,7 +1839,7 @@ function renderAdmin(){
   const _sd=document.querySelector('.side'),_sl=_sd?_sd.scrollTop:0;
   const warn=(SYNC.err||(PX.diag&&PX.diag.bad))&&A.tab!=='payments'?`<div class="note warn" data-a="tab" data-id="payments" style="cursor:pointer">⚠ Automatic payment confirmation needs attention. Tap here to fix it.</div>`:'';
   $('#app').innerHTML=`<div class="adm"><div class="side"><div class="logo"><img src="${LOGO_W}" width="360" height="73" alt="Rocero"> <span style="font-size:11px;opacity:.7;letter-spacing:1px">ADMIN</span></div>${navG().map(g=>`<div class="ng">${g[0]}</div>${g[1].map(id=>`<a class="${A.tab===id?'on':''}" data-a="tab" data-id="${id}"><span class="ni">${tabIco(id)}</span>${tabLbl(id)}${admBadge(id)}</a>`).join('')}`).join('')}</div>
-  <div class="main"><div class="bar"><div class="row"><h2>${tabLbl(A.tab)}</h2><span class="live" title="Updates appear instantly"><i></i>Live</span></div><div class="row"><button class="swb" style="margin:0" data-a="tostore">⇄ Store</button></div></div>${warn}<div id="adm">${adminTab()}</div></div>
+  <div class="main"><div class="bar"><div class="row"><h2>${tabLbl(A.tab)}</h2><span class="live" title="Updates appear instantly"><i></i>Live</span></div><div class="row">${STF()?`<span class="sname">👤 ${esc(STF().name||'')}</span>`:'<button class="swb" style="margin:0" data-a="tostore">⇄ Store</button>'}</div></div>${warn}<div id="adm">${adminTab()}</div></div>
   <div class="bnav">${navB().map(t=>`<a class="${A.tab===t[0]?'on':''}" data-a="tab" data-id="${t[0]}"><span>${t[1]}</span>${t[2]}${admBadge(t[0])}</a>`).join('')}<a class="${navB().some(t=>t[0]===A.tab)?'':'on'}" data-a="admmore"><span>☰</span>More</a></div></div>`;
   const _sn=document.querySelector('.side');if(_sn)_sn.scrollTop=_sl;
 }
@@ -1834,7 +1869,7 @@ function dashboard(){
   if(has('vault'))T.push(tile('Vault to-do','vault',vTodos().length));
   if(has('returns'))T.push(tile('Returns','returns',ret.filter(r=>r.status==='Awaiting drop-off'||r.status==='Received').length));
   if(has('keeper'))T.push(tile('Keeper','keeper',(DB.incoming||[]).filter(x=>x.status==='Expected'&&incVis(x)).length));
-  if(has('requests'))T.push(tile('Stock requests','requests',(DB.stationReqs||[]).filter(r=>r.status==='Pending').length));
+  if(has('requests')&&!has('keeper'))T.push(tile('Stock requests','requests',(DB.stationReqs||[]).filter(r=>r.status==='Pending').length));
   if(has('rider'))T.push(tile('My deliveries','rider',o.filter(x=>x.riderUid===st.id&&x.status!=='Delivered'&&x.status!=='Cancelled').length));
   if(has('lowstock')){const n=lowItems().w.length;T.push(tile('Low stock','lowstock',n,n?'var(--bad)':''))}
   if(has('products'))T.push(tile('Products','products',DB.products.length));
@@ -1932,10 +1967,10 @@ function retForm(){
   <form data-f="retsub"><label>What is wrong?</label><input name="reason" required placeholder="e.g. damaged, not working, wrong item"><div class="mut" style="margin:12px 0 0"><b>Where should we send your refund?</b></div><label>Bank name</label><input name="bank" required><label>Account number</label><input name="acct" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 digits"><label>Account name</label><input name="aname" required value="${esc(u.name||'')}"><button class="btn full" style="margin-top:12px">I will drop the items off. Submit return</button></form>`,true);
 }
 function returnsTab(){
-  const t=A.rtt||'in',l=(DB.returns||[]).slice().sort((a,b)=>String(b.created).localeCompare(String(a.created))),inc=l.filter(r=>r.status==='Awaiting drop-off'),old=l.filter(r=>r.status!=='Awaiting drop-off');
+  const t=A.rtt||'in',rq=(A.rtq||'').trim().toLowerCase(),l=(DB.returns||[]).filter(r=>!rq||(r.id+' '+r.name+' '+(r.phone||'')+' '+r.orderId+' '+(r.items||[]).map(i=>i.name).join(' ')).toLowerCase().includes(rq)).sort((a,b)=>String(b.created).localeCompare(String(a.created))),inc=l.filter(r=>r.status==='Awaiting drop-off'),old=l.filter(r=>r.status!=='Awaiting drop-off');
   const card=r=>`<div class="oc" data-a="retv" data-id="${r.id}" style="cursor:pointer"><div class="row sp"><b>${esc(r.id)}</b>${retTag(r.status)}</div><div>${esc(r.name)} <span class="mut">· ${esc(r.phone||'')}</span></div><div class="mut oit">Order ${esc(r.orderId)} · ${(r.items||[]).map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</div><div class="row sp"><b>${fmt(r.total)}</b><span class="mut">${dstr(r.created)}</span></div>${r.status==='Awaiting drop-off'?`<div class="row" style="gap:6px;margin-top:6px"><button class="btn green sm" data-a="retok" data-id="${r.id}">✓ Confirm received</button></div>`:''}</div>`;
   const chips=`<div class="chips"><span class="chip ${t==='in'?'on':''}" data-a="rtt" data-id="in">📥 Incoming returns${inc.length?` <b class="cnt">${inc.length}</b>`:''}</span><span class="chip ${t==='old'?'on':''}" data-a="rtt" data-id="old">🗂 Old returns</span></div>`;
-  return chips+(t==='in'?`<div class="sec"><div class="mut" style="margin-bottom:8px">Customers who are bringing items back. Tap Confirm received when the items arrive. The refund then becomes due.</div>${inc.length?`<div class="ol">${inc.map(card).join('')}</div>`:'<div class="empty">No return is on its way</div>'}</div>`:`<div class="sec">${old.length?`<div class="ol">${old.map(card).join('')}</div>`:'<div class="empty">No old returns yet</div>'}</div>`);
+  return chips+`<input id="rtq" placeholder="Search returns…" value="${esc(A.rtq||'')}" style="margin-bottom:8px">`+(t==='in'?`<div class="sec"><div class="mut" style="margin-bottom:8px">Customers who are bringing items back. Tap Confirm received when the items arrive. The refund then becomes due.</div>${inc.length?`<div class="ol">${inc.map(card).join('')}</div>`:'<div class="empty">No return is on its way</div>'}</div>`:`<div class="sec">${old.length?`<div class="ol">${old.map(card).join('')}</div>`:'<div class="empty">No old returns yet</div>'}</div>`);
 }
 function retDetail(id){
   const r=(DB.returns||[]).find(x=>x.id===id);if(!r)return;
@@ -1949,13 +1984,14 @@ function retDetail(id){
 function refunds(){
   const due=DB.orders.filter(dueRefund),done=DB.orders.filter(o=>o.payStatus==='Refunded').reverse().slice(0,40),R=DB.returns||[],dr=R.filter(r=>r.status==='Received').sort((a,b)=>String(b.receivedAt).localeCompare(String(a.receivedAt))),rd=R.filter(r=>r.status==='Refunded').sort((a,b)=>String(b.refundedAt).localeCompare(String(a.refundedAt))).slice(0,40);
   const rc=r=>`<div class="oc" data-a="retv" data-id="${r.id}" style="cursor:pointer"><div class="row sp"><b>${esc(r.id)}</b>${retTag(r.status)}</div><div>${esc(r.name)} <span class="mut">· Order ${esc(r.orderId)}</span></div><div class="row sp"><b>${fmt(r.total)}</b><span class="mut">${dstr(r.status==='Refunded'?r.refundedAt:r.receivedAt)} ›</span></div></div>`;
-  return `<div class="sec"><h3>Due refunds</h3>${dr.length?`<div class="ol">${dr.map(rc).join('')}</div>`:''}${due.length?tbl(['Order','Customer','Amount','Action'],due.map(o=>`<tr><td><b>${o.id}</b></td><td>${esc(o.name)}<div class="mut">${esc(o.phone)}</div></td><td><b>${fmt(paidAmt(o))}</b></td><td><div class="row">${o.payRef?`<button class="btn sm" data-a="pxrefund" data-id="${esc(o.payRef)}" data-amt="${paidAmt(o)}" data-order="${o.id}">Refund</button>`:''}<button class="btn ghost sm" data-a="markrefunded" data-id="${o.id}">Mark refunded</button></div></td></tr>`)):''}${!dr.length&&!due.length?'<div class="empty">No refunds due</div>':''}</div>`+
-  `<div class="sec"><h3>Refunded</h3>${rd.length?`<div class="ol">${rd.map(rc).join('')}</div>`:''}${done.length?tbl(['Order','Customer','Date'],done.map(o=>`<tr><td><b>${o.id}</b></td><td>${esc(o.name)}</td><td>${dstr(o.refundedAt||o.date)}</td></tr>`)):''}${!rd.length&&!done.length?'<div class="empty">Nothing refunded yet</div>':''}</div>`;
+  const rt=A.rft||'pend',chp=`<div class="chips"><span class="chip ${rt==='pend'?'on':''}" data-a="rft" data-id="pend">Pending refunds${dr.length+due.length?` <b class="cnt">${dr.length+due.length}</b>`:''}</span><span class="chip ${rt==='done'?'on':''}" data-a="rft" data-id="done">Refunds</span></div>`;
+  if(rt==='pend')return chp+`<div class="sec"><h3>Pending refunds</h3>${dr.length?`<div class="ol">${dr.map(rc).join('')}</div>`:''}${due.length?tbl(['Order','Customer','Amount','Action'],due.map(o=>`<tr><td><b>${o.id}</b></td><td>${esc(o.name)}<div class="mut">${esc(o.phone)}</div></td><td><b>${fmt(paidAmt(o))}</b></td><td><div class="row">${o.payRef?`<button class="btn sm" data-a="pxrefund" data-id="${esc(o.payRef)}" data-amt="${paidAmt(o)}" data-order="${o.id}">Refund</button>`:''}<button class="btn ghost sm" data-a="markrefunded" data-id="${o.id}">Mark refunded</button></div></td></tr>`)):''}${!dr.length&&!due.length?'<div class="empty">No refunds due</div>':''}</div>`;
+  return chp+`<div class="sec"><h3>Refunds</h3>${rd.length?`<div class="ol">${rd.map(rc).join('')}</div>`:''}${done.length?tbl(['Order','Customer','Date'],done.map(o=>`<tr><td><b>${o.id}</b></td><td>${esc(o.name)}</td><td>${dstr(o.refundedAt||o.date)}</td></tr>`)):''}${!rd.length&&!done.length?'<div class="empty">Nothing refunded yet</div>':''}</div>`;
 }
 /* stations + staff */
 function staffTab(){
-  const l=DB.staff||[],sts=DB.settings.stations||[],sel=A.stn||'';
-  const sc=x=>`<div class="oc"><div class="row sp"><b>${esc(x.name)}</b><span class="tag ${x.active===false?'bad':'ok'}">${x.active===false?'Disabled':'Active'}</span></div><div class="mut">${esc(x.email)}</div><div class="row" style="gap:4px;margin:6px 0">${(x.tabs||[]).map(t=>`<span class="tag blue">${esc(tabLbl(t))}</span>`).join('')||'<span class="mut">No tabs yet</span>'}</div><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn ghost sm" data-a="stedit" data-id="${x.id}">✎ Tabs</button><button class="btn ghost sm" data-a="streset" data-id="${x.id}">🔑 Reset password</button><button class="btn ghost sm" data-a="stactive" data-id="${x.id}">${x.active===false?'Enable':'Disable'}</button><button class="btn red sm" data-a="stdel" data-id="${x.id}">🗑</button></div></div>`;
+  const l=(DB.staff||[]).filter(x=>!x.removed),sts=DB.settings.stations||[],sel=A.stn||'';
+  const sc=x=>`<div class="oc"><div class="row sp"><b>${esc(x.name)}</b><span class="tag ${x.active===false?'bad':'ok'}">${x.active===false?'Disabled':'Active'}</span></div><div class="mut">${esc(x.email)}</div><div class="row" style="gap:4px;margin:6px 0">${(x.tabs||[]).map(t=>`<span class="tag blue">${esc(tabLbl(t))}</span>`).join('')||'<span class="mut">No tabs yet</span>'}</div><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn ghost sm" data-a="stedit" data-id="${x.id}">✎ Tabs</button><button class="btn ghost sm" data-a="stlink" data-id="${x.id}">🔗 Login link</button><button class="btn ghost sm" data-a="streset" data-id="${x.id}">🔑 Reset password</button><button class="btn ghost sm" data-a="stactive" data-id="${x.id}">${x.active===false?'Enable':'Disable'}</button><button class="btn red sm" data-a="stdel" data-id="${x.id}">🗑</button></div></div>`;
   const inSt=(x,id)=>id==='__none'?(!x.station||!sts.some(s=>s.id===x.station)):x.station===id;
   const s=sel==='__none'?{id:'__none',name:'Staff without a station',address:''}:sts.find(x=>x.id===sel);
   if(sel&&s){const m=l.filter(x=>inSt(x,sel));
@@ -1970,14 +2006,14 @@ function stationModal(id){
   modal(`<h3>${x?'Edit':'Add'} station</h3><form data-f="stnform" data-id="${x?esc(x.id):''}"><label>Station name</label><input name="name" required value="${esc(x?x.name:'')}" placeholder="e.g. Bariga station"><label>Address</label><input name="address" required value="${esc(x?x.address:'')}" placeholder="Street, area, city"><button class="btn full" style="margin-top:10px">Save station</button></form>`);
 }
 
-function adminTab(){return ({reports:reportsTab,vmanager:vmanagerTab,dashboard,products,seo:seoTab,categories,orders,pickups:invHub,revenue,lowstock,returns:returnsTab,installments,cashback:cashbackTab,customers,coupons,banners,posts:blogTab,reviews,shipping,payments,analytics,refunds,insights,similar:similarTab,suggest:suggestTab,announce:announceTab,vault:vaultTab,dispatch:dispatchTab,keeper:keeperTab,requests:requestsTab,rider:riderTab,staff:staffTab,settings})[tabOk(A.tab)?A.tab:firstTab()]()}
+function adminTab(){return ({reports:reportsTab,vmanager:vmanagerTab,vminc:vmIncTab,dashboard,products,seo:seoTab,categories,orders,pickups:invHub,revenue,lowstock,returns:returnsTab,installments,cashback:cashbackTab,customers,coupons,banners,posts:blogTab,reviews,shipping,payments,analytics,refunds,insights,similar:similarTab,suggest:suggestTab,announce:announceTab,vault:vaultTab,dispatch:dispatchTab,keeper:keeperTab,requests:requestsTab,rider:riderTab,staff:staffTab,settings})[tabOk(A.tab)?A.tab:firstTab()]()}
 
 
 function products(){
   const q=A.q.toLowerCase(),arch=A.pt==='archive',all=DB.products.filter(p=>!q||(p.name+p.brand+p.sku).toLowerCase().includes(q)),nA=DB.products.filter(p=>!p.archived).length,nR=DB.products.filter(p=>p.archived).length,l=all.filter(p=>!!p.archived===arch);
   return `<div class="row sp" style="margin-bottom:10px"><input id="aq" placeholder="Search products..." value="${esc(A.q)}" style="max-width:300px"><div class="row"><button class="btn" data-a="pedit" data-id="">+ Add product</button></div></div>
   <div class="chips"><span class="chip ${arch?'':'on'}" data-a="ptab" data-id="active">Active <b class="cnt" style="background:#6b7280">${nA}</b></span><span class="chip ${arch?'on':''}" data-a="ptab" data-id="archive">🗄 Archive <b class="cnt" style="background:#6b7280">${nR}</b></span></div>`+
-  `<div class="sec">${l.length?l.map(p=>`<div class="pcard"><img class="thumb" loading="lazy" src="${img(p)}"><div style="flex:1;min-width:0"><b>${esc(p.name)}</b><div class="mut">${esc(cat(p.cat).name)} · ${esc(p.sku)}</div><div>${fmt(fprice(p))}${p.discount?` <span class="mut"><s>${fmt(p.price)}</s> -${p.discount}%</span>`:''} · <b style="${p.stock>0?'color:#16a34a':'color:#dc2626'}">${p.stock>0?'In stock':'No units left'}</b></div><div style="margin:4px 0">${arch?'<span class="tag">Archived</span>':p.active?'<span class="tag ok">Active</span>':'<span class="tag">Hidden</span>'}${p.flash?' <span class="tag bad">Flash</span>':''}${p.featured?' <span class="tag blue">Featured</span>':''}</div><div class="row">${arch?`<button class="btn green sm" data-a="punarch" data-id="${p.id}">Activate</button><button class="btn red sm" data-a="del" data-col="products" data-id="${p.id}">Delete</button>`:`<button class="btn sm" data-a="pedit" data-id="${p.id}">Edit</button><button class="btn ghost sm" data-a="ptoggle" data-id="${p.id}">${p.active?'Hide':'Show'}</button><button class="btn ghost sm" data-a="parch" data-id="${p.id}">🗄 Archive</button>`}</div></div></div>`).join(''):`<div class="empty">${arch?'Nothing archived. Use the Archive button on a product to put it away without deleting it.':'No products yet'}</div>`}</div>`;
+  `<div class="sec">${l.length?l.map(p=>`<div class="pcard pc2"><img class="thumb" loading="lazy" src="${img(p)}"><div style="flex:1;min-width:0"><div class="row sp" style="flex-wrap:nowrap;gap:6px"><b class="pcn">${esc(p.name)}</b><span style="flex:none;font-weight:700">${fmt(fprice(p))}</span></div><div class="pcm">${esc(cat(p.cat).name)} · ${esc(p.sku)} · <b style="${p.stock>0?'color:#16a34a':'color:#dc2626'}">${p.stock>0?'In stock':'No units left'}</b> · ${arch?'Archived':p.active?'Active':'Hidden'}${p.flash?' · Flash':''}${p.featured?' · Featured':''}</div><div class="row" style="gap:4px">${arch?`<button class="btn green sm" data-a="punarch" data-id="${p.id}">Activate</button><button class="btn red sm" data-a="del" data-col="products" data-id="${p.id}">Delete</button>`:`<button class="btn sm" data-a="pedit" data-id="${p.id}">Edit</button><button class="btn ghost sm" data-a="ptoggle" data-id="${p.id}">${p.active?'Hide':'Show'}</button><button class="btn ghost sm" data-a="parch" data-id="${p.id}">🗄</button>`}</div></div></div>`).join(''):`<div class="empty">${arch?'Nothing archived. Use the Archive button on a product to put it away without deleting it.':'No products yet'}</div>`}</div>`;
 }
 const vendActive=()=>DB.vault.filter(v=>v.kind!=='rocero'&&!v.deleted&&!v.archived&&(v.kind==='manual'||DB.products.some(p=>p.id===v.productId)));
 const rlCur=pid=>{const v=pid&&DB.vault.find(x=>x.kind==='rocero'&&!x.deleted&&x.productId===pid);return v?v.id:''};
@@ -2073,26 +2109,27 @@ function vmanagerTab(){
   if(t==='prod')return chips+`<div class="sec"><h3>Add a new product</h3><div class="mut" style="margin-bottom:8px">It is saved hidden, without a price. The admin sets the price and publishes it from Products.</div><form data-f="vmprod"><label>Product name</label><input name="name" required><label>Category</label><select name="cat">${catsOrd().map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select><label>Brand</label><input name="brand"><label>Description</label><textarea name="desc" rows="3"></textarea><button class="btn full" style="margin-top:10px">Save product</button></form></div>`;
   return chips+vaultTab();
 }
+const roH=()=>(!!STF()&&A.tab!=='vmanager')||A.tab==='keeper';
 function vaultTab(){
   if(A.vp)return vItemPage();
-  const kp=A.tab==='keeper',q=(A.vq||'').toLowerCase(),t=(kp||A.vt==='rocero')?'rocero':'vendors',arch=A.va==='archive',n=vTodos().length;
+  const kp=A.tab==='keeper',q=(A.vq||'').toLowerCase(),t=(kp||A.vt==='rocero')?'rocero':'vendors',arch=A.va==='archive',n=kp?(DB.stationReqs||[]).filter(r=>r.status==='Pending').length:vTodos().length;
   const vend=DB.vault.filter(v=>v.kind!=='rocero'&&!v.deleted&&(v.kind==='manual'||DB.products.some(p=>p.id===v.productId))),roc=DB.vault.filter(v=>v.kind==='rocero');
   const list=t==='vendors'?vend:roc,nA=list.filter(v=>!v.archived).length,nR=list.filter(v=>v.archived).length;
-  const head=`<div class="row sp" style="margin-bottom:10px;flex-wrap:nowrap"><input id="vq" placeholder="Search the vault..." value="${esc(A.vq||'')}" style="max-width:300px;flex:1;min-width:0"><button class="btn sm" style="flex:none" data-a="vnew">+ Add row</button><button class="btn ${n?'':'ghost'} vtodo" style="flex:none" data-a="vtodo">🔔 To-do${n?` <b class="cnt">${n}</b>`:''}</button></div>
+  const head=`<div class="row sp" style="margin-bottom:10px;flex-wrap:nowrap"><input id="vq" placeholder="Search the vault..." value="${esc(A.vq||'')}" style="max-width:300px;flex:1;min-width:0">${roH()?'':'<button class="btn sm" style="flex:none" data-a="vnew">+ Add row</button>'}<button class="btn ${n?'':'ghost'} vtodo" style="flex:none" data-a="vtodo">🔔 To-do${n?` <b class="cnt">${n}</b>`:''}</button></div>
   ${kp?'':`<div class="chips"><span class="chip ${t==='vendors'?'on':''}" data-a="vsub" data-id="vendors">🏭 Rocero's Vendors Vault</span><span class="chip ${t==='rocero'?'on':''}" data-a="vsub" data-id="rocero">🔐 Private vault</span></div>`}
   <div class="chips"><span class="chip ${arch?'':'on'}" data-a="vtab" data-id="active">Active <b class="cnt" style="background:#6b7280">${nA}</b></span><span class="chip ${arch?'on':''}" data-a="vtab" data-id="archive">🗄 Archive <b class="cnt" style="background:#6b7280">${nR}</b></span></div>`;
   const dots=v=>`<td class="vdots"><button class="dots" data-a="vmenu" data-id="${v.id}" aria-label="Options">⋮</button></td>`;
   if(t==='vendors'){
     const rows=vend.filter(v=>!!v.archived===arch).map(v=>[DB.products.find(p=>p.id===v.productId)||null,v]).filter(([p,v])=>!q||((p?p.name+' '+(p.brand||'')+' '+(p.sku||''):(v.name||''))).toLowerCase().includes(q));
-    return head+`<div class="mut" style="margin-bottom:6px">Tap + at the bottom to start the next row. Use ⋮ on a card for more.</div><div class="vcards">`+
-    (rows.length?rows.map(([p,v],ri)=>vCard(v,p,'v',ri)).join(''):`<div class="empty">${arch?'Nothing archived':'Nothing here yet. Tap + below to add the first row.'}</div>`)+(arch?'':`<button class="vplusb" data-a="vnew"><b>+</b> Add next row</button>`)+`</div>`;
+    return head+`${roH()?'':'<div class="mut" style="margin-bottom:6px">Tap + at the bottom to start the next row. Use ⋮ on a card for more.</div>'}<div class="vcards">`+
+    (rows.length?rows.map(([p,v],ri)=>vCard(v,p,'v',ri)).join(''):`<div class="empty">${arch?'Nothing archived':'Nothing here yet. Tap + below to add the first row.'}</div>`)+(arch||roH()?'':`<button class="vplusb" data-a="vnew"><b>+</b> Add next row</button>`)+`</div>`;
   }
   const rows=roc.filter(v=>!!v.archived===arch&&(!q||String(v.name||'').toLowerCase().includes(q)));
-  return head+`<div class="mut" style="margin-bottom:6px">Items you sent here with ⋮ → Add item to Private vault. Use ⋮ on a card for more.</div><div class="vcards">`+
-  (rows.length?rows.map((v,ri)=>vCard(v,null,'r',ri)).join(''):`<div class="empty">${arch?'Nothing archived':'Empty. Tap + below.'}</div>`)+(arch?'':`<button class="vplusb" data-a="vnew"><b>+</b> Add next row</button>`)+`</div>`;
+  return head+`${roH()?'':'<div class="mut" style="margin-bottom:6px">Items you sent here with ⋮ → Add item to Private vault. Use ⋮ on a card for more.</div>'}<div class="vcards">`+
+  (rows.length?rows.map((v,ri)=>vCard(v,null,'r',ri)).join(''):`<div class="empty">${arch?'Nothing archived':'Empty. Tap + below.'}</div>`)+(arch||roH()?'':`<button class="vplusb" data-a="vnew"><b>+</b> Add next row</button>`)+`</div>`;
 }
 function vCard(v,p,t,ri){
-  const ed=!!(A.ve&&A.ve[v.id]),dis=ed?'':'disabled',nop=A.tab==='vmanager',man=!p,r=t==='r';
+  const ed=!!(A.ve&&A.ve[v.id]),open=ed||!!(A.vx&&A.vx[v.id]),dis=ed?'':'disabled',nop=A.tab==='vmanager',man=!p,r=t==='r';
   const pic=r?v.pic:v.rpic,pk=r?'pic':'rpic',wa=String(v.wa||'').replace(/\D/g,'').replace(/^0/,'234'),ph=String(v.phone||'').replace(/\s/g,'');
   const nm=r||man?`<textarea ${dis} rows="2" class="vcn" data-vf="name" data-id="${v.id}" placeholder="Product name">${esc(v.name)}</textarea>`:ed?`<textarea rows="2" class="vcn" data-vp="name" data-id="${v.id}">${esc(p.name)}</textarea>`:`<b class="vcb">${esc(p.name)}</b>`;
   const stk=r?`<div class="vstk row" style="gap:6px;align-items:center;margin-top:6px"><b style="font-size:18px;color:${(Number(v.inStock)||0)<=0?'var(--bad)':'inherit'}">${Number(v.inStock)||0}</b><span class="mut">in stock${v.archived&&v.autoArch?' · auto-archived':''}</span><button class="btn green sm" data-a="vrecv" data-id="${v.id}">＋ Received</button><button class="btn ghost sm" data-a="vstk" data-id="${v.id}">Set</button></div>${(v.log&&v.log[0])?`<div class="mut">${v.log[0].d>0?'+':''}${v.log[0].d} · ${esc(v.log[0].w||'')}${v.log[0].ref?' '+esc(v.log[0].ref):''}</div>`:''}`:'';
@@ -2100,10 +2137,12 @@ function vCard(v,p,t,ri){
   const vend=r?'':`<input ${dis} class="vcl" data-vf="vendor" data-id="${v.id}" value="${esc(v.vendor)}" placeholder="Vendor name">`;
   const cont=r?'':`<div class="two"><div><label>Phone</label><input ${dis} type="tel" data-vf="phone" data-id="${v.id}" value="${esc(v.phone)}" placeholder="080...">${ph?`<a class="lnk" href="tel:${esc(ph)}">📞 Call</a>`:''}</div><div><label>WhatsApp</label><input ${dis} type="tel" data-vf="wa" data-id="${v.id}" value="${esc(v.wa)}" placeholder="080...">${wa?`<a class="lnk" target="_blank" rel="noopener" href="https://wa.me/${wa}">💬 Chat</a>`:''}</div></div><label>Account number</label><input ${dis} type="text" inputmode="numeric" maxlength="10" data-vf="acct" data-id="${v.id}" value="${esc(v.acct)}" placeholder="10 digits">`;
   return `<div id="vr-${v.id}" class="vcard ${ed?'ved':''}"><div class="vcl0"><img class="vimg" ${pic?`src="${pic}"`:'style="visibility:hidden"'} alt=""><label class="btn ghost sm vadd">📷 ${pic?'Change':'Add'}<input ${dis} type="file" accept="image/*" hidden data-vpic="${pk}" data-id="${v.id}"></label></div>
-  <div class="vcr"><div class="row sp" style="align-items:flex-start;flex-wrap:nowrap"><div style="flex:1;min-width:0">${nm}</div><button class="dots" data-a="vmenu" data-id="${v.id}" aria-label="Options">⋮</button></div>${!r&&p?`<a class="lnk" data-a="pedit" data-id="${p.id}">🔗 Open product</a>`:''}${vend}
-  <textarea ${dis} rows="2" data-vf="addr" data-id="${v.id}" placeholder="Address">${esc(v.addr)}</textarea><div class="vloc"><select ${dis} data-vloc="st" data-id="${v.id}">${stOpts(v.st,'State')}</select><select data-vloc="lga" data-id="${v.id}" ${v.st&&ed?'':'disabled'}>${lgOpts(v.st,v.lga)}</select></div>${stk}${cont}${pr}${ed?`<button class="vsave" data-a="vsave" data-id="${v.id}" style="display:${A.ve[v.id].dirty?'':'none'}">💾 Save</button>`:''}</div></div>`;
+  <div class="vcr"><div class="row sp" style="align-items:flex-start;flex-wrap:nowrap"><div style="flex:1;min-width:0">${nm}</div>${roH()?'':`<button class="dots" data-a="vmenu" data-id="${v.id}" aria-label="Options">⋮</button>`}</div>${vend}
+  <textarea ${dis} rows="2" data-vf="addr" data-id="${v.id}" placeholder="Address">${esc(v.addr)}</textarea><button class="vchev ${open?'up':''}" data-a="vchev" data-id="${v.id}" aria-label="More">›</button><div class="vmore" ${open?'':'hidden'}>${!r&&p?`<a class="lnk" data-a="pedit" data-id="${p.id}">🔗 Open product</a>`:''}<div class="vloc"><select ${dis} data-vloc="st" data-id="${v.id}">${stOpts(v.st,'State')}</select><select data-vloc="lga" data-id="${v.id}" ${v.st&&ed?'':'disabled'}>${lgOpts(v.st,v.lga)}</select></div>${stk}${cont}${pr}${ed?`<button class="vsave" data-a="vsave" data-id="${v.id}" style="display:${A.ve[v.id].dirty?'':'none'}">💾 Save</button>`:''}</div></div></div>`;
 }
 function vTodoModal(){
+  if(A.tab==='keeper'){const q=(DB.stationReqs||[]).filter(r=>r.status==='Pending'||r.status==='Ready').sort((a,b)=>String(b.created).localeCompare(String(a.created)));
+    return modal(`<h3>🔔 To send to a station</h3><div class="mut" style="margin-bottom:8px">Items stations asked for, one under the other.</div>`+(q.length?q.map(r=>`<div class="oc"><div class="row sp"><b>${esc(r.name||'')} ×${r.qty}</b><span class="tag ${r.status==='Ready'?'blue':'warn'}">${esc(r.status)}</span></div><div class="mut">🏬 ${esc(r.stationName||'Station')} · ${dstr(r.created)}${r.note?' · '+esc(r.note):''}</div><div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">${r.status==='Pending'?`<button class="btn ghost sm" data-a="kreqm" data-id="${r.id}" data-s="Ready">Mark ready</button>`:''}<button class="btn green sm" data-a="kreqm" data-id="${r.id}" data-s="Handed over">✓ Handed over</button><button class="btn red sm" data-a="kreqm" data-id="${r.id}" data-s="Declined">Decline</button></div></div>`).join(''):'<div class="empty">Nothing to send right now</div>'))}
   const l=vTodos();
   modal(`<h3>🔔 Vault to-do</h3><div class="mut" style="margin-bottom:8px">Products from new orders that you need to source. Tap one to open its page.</div>`+(l.length?l.map(x=>`<div class="oc vti" data-a="vitem" data-id="${esc(x.k)}"><div class="row sp"><b>${esc(x.it.name)} ×${x.it.qty}</b><span class="tag ${gotPay(x.o)?'ok':'warn'}">${gotPay(x.o)?'Paid':'Unpaid'}</span></div><div class="mut">${x.o.id} · ${esc(x.o.buyerName||x.o.name)} · ${dstr(x.o.date)}</div><div class="row end"><button class="btn green sm" data-a="vdone" data-id="${esc(x.k)}">✓ Done</button></div></div>`).join(''):'<div class="empty">Nothing to do. New orders for vault products show up here.</div>'));
 }
@@ -2221,7 +2260,25 @@ function dMount(){
   w.appendChild(DM.root);dmDraw();dRefresh();
 }
 const GQ={};
+const addrNeed=o=>o.fulfil==='delivery'&&!o.pickup&&o.address&&o.status!=='Delivered'&&o.status!=='Cancelled';
+function addrList(){
+  const l=DB.orders.filter(addrNeed).sort((a,b)=>{const r=x=>x.addrStatus==='Confirmed'?1:0;return r(a)-r(b)||String(b.date).localeCompare(String(a.date))}),tg=o=>({Sent:'<span class="tag blue">Waiting for customer</span>',Confirmed:'<span class="tag ok">Confirmed</span>',Changes:'<span class="tag bad">Customer wants a change</span>',Pending:'<span class="tag warn">Customer pinned</span>'}[o.addrStatus]||'<span class="tag warn">To confirm</span>');
+  return l.length?`<div class="ol">${l.map(o=>`<div class="oc" data-a="addrview" data-id="${o.id}" style="cursor:pointer"><div class="row sp"><b>${o.id}</b>${tg(o)}</div><div class="onm">${esc(o.buyerName||o.name)}</div><div class="mut">📍 ${esc([o.address,o.landmark?'near '+o.landmark:'',o.city,o.state].filter(Boolean).join(', '))}</div>${o.addrGeo?'<div class="mut">📌 Pinned by customer</div>':''}</div>`).join('')}</div>`:'<div class="empty">No delivery address to confirm</div>';
+}
+function addrModal(id){
+  const o=DB.orders.find(x=>x.id===id);if(!o)return;const g=geoOf(o),addr=[o.address,o.landmark,o.city,o.state,'Nigeria'].filter(Boolean).join(', '),q=g?g.lat+','+g.lng:encodeURIComponent(addr);
+  modal(`<h3>📍 Confirm address · ${o.id}</h3><div><b>${esc(o.name)}</b> · ${esc(o.phone||'')}</div><div style="margin:6px 0">${esc(addr)}</div>${o.notes?`<div class="mut">Note: ${esc(o.notes)}</div>`:''}${g?`<div class="mut">📌 Customer pin: ${g.lat}, ${g.lng}</div>`:''}${o.addrAck?`<div class="note warn">Customer says: ${esc(o.addrAck)}</div>`:''}
+  <div class="row" style="gap:6px;flex-wrap:wrap;margin:8px 0"><a class="btn ghost sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${q}">🗺 Google Maps</a>${g?`<a class="btn ghost sm" target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${g.lat},${g.lng}">🏠 Street View</a>`:''}</div>
+  ${safeImg(o.addrGate)?`<div class="mut">Customer gate photo</div><img src="${safeImg(o.addrGate)}" style="width:100%;border-radius:8px;margin-bottom:8px" alt="">`:''}${(o.addrShots||[]).length?`<div class="mut">Already sent</div>${o.addrShots.filter(safeImg).map(x=>`<img src="${x}" style="width:100%;border-radius:8px;margin-bottom:6px" alt="">`).join('')}`:''}
+  <label>Screenshots to send (up to 3: map, street, gate)</label><input id="ashot" type="file" accept="image/*" multiple><label>Message to customer</label><textarea id="anote" rows="2" placeholder="Is this your place?">${esc(o.addrNote||'')}</textarea>
+  <div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn green" data-a="addrsend" data-id="${o.id}">📤 Send to customer</button>${o.addrStatus!=='Confirmed'?`<button class="btn ghost" data-a="addrdone" data-id="${o.id}">✓ Confirmed by phone</button>`:''}</div>`,true);
+}
 function dProg(){
+  const t=A.dpt||'road',na=DB.orders.filter(o=>addrNeed(o)&&o.addrStatus!=='Confirmed'&&o.addrStatus!=='Sent').length,ch=`<div class="chips"><span class="chip ${t==='road'?'on':''}" data-a="dpt" data-id="road">🚚 Delivery in progress</span><span class="chip ${t==='addr'?'on':''}" data-a="dpt" data-id="addr">📍 Address confirmation${na?` <b class="cnt">${na}</b>`:''}</span></div>`;
+  if(t==='addr')return ch+`<div class="sec">${addrList()}</div>`;
+  return ch+dProg0();
+}
+function dProg0(){
   const l=DB.orders.filter(o=>o.status==='Shipped'&&!o.pickup&&o.fulfil!=='pickup');
   return `<div class="sec"><h3>🚚 Delivery in progress <span class="tag blue">${l.length}</span></h3>`+(l.length?l.map(o=>{let g=null;try{g=JSON.parse(localStorage.getItem('electro_geo_'+o.id)||'null')}catch(e){}
     if(!g&&o.loc&&!GQ[o.id]){GQ[o.id]=1;geoDest(o).then(()=>{const e=document.getElementById('dprog');if(e)e.innerHTML=dProg()}).catch(()=>{})}
@@ -2481,10 +2538,12 @@ function payments(){
   if(PX.tx===null&&!PX.busy&&CLOUD)setTimeout(()=>{pxLoad();paySync(true)},0);
   if(!PX.diag&&CLOUD)setTimeout(diagLoad,0);
   const q=(A.pq||'').trim().toLowerCase(),due=DB.orders.filter(dueRefund),
-  ps=[...DB.orders].reverse().filter(o=>!o.station&&(o.status!=='Cancelled'||paidAmt(o)>0)&&(!q||(o.id+' '+o.name+' '+o.phone).toLowerCase().includes(q)));
+  dl=o=>{const d=new Date(o.date);return isNaN(d)?'':dstr(o.date)+' '+String(o.date).slice(0,10)+' '+d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})},
+  ps=[...DB.orders].reverse().filter(o=>!o.station&&(o.status!=='Cancelled'||paidAmt(o)>0)&&(!q||(o.id+' '+o.name+' '+o.phone+' '+dl(o)).toLowerCase().includes(q))),pg=[];
+  ps.forEach(o=>{const k=isNaN(new Date(o.date))?'Earlier':dstr(o.date);let g=pg[pg.length-1];if(!g||g.k!==k){g={k,l:[]};pg.push(g)}g.l.push(o)});
   return `${PX.diag&&PX.diag.bad?PX.diag.msgs.map(m=>`<div class="note warn">${esc(m)}</div>`).join(''):''}
-  <div class="sec"><h3>Client payments</h3><input id="pq" placeholder="Search order, name, phone…" value="${esc(A.pq||'')}" style="max-width:320px;margin-bottom:8px">`+
-  (ps.length?`<div class="ol">${ps.map(o=>`<div class="oc"><div class="row sp"><b>${o.id}</b>${stateTag(o.payStatus)}</div><div>${esc(o.name)} <span class="mut">· ${esc(o.payment)}</span></div><div class="row sp"><span>${fmt(paidAmt(o))} <span class="mut">of ${fmt(o.total)}</span></span>${o.payStatus!=='Paid'&&o.status!=='Cancelled'&&!o.plan?`<button class="btn sm" data-a="markpaid" data-id="${o.id}">Mark paid</button>`:''}</div></div>`).join('')}</div>`:'<div class="empty">Nothing here yet</div>')+`</div>`;
+  <div class="sec"><h3>Client payments</h3><input id="pq" placeholder="Search order, name, phone or date…" value="${esc(A.pq||'')}" style="max-width:320px;margin-bottom:8px">`+
+  (ps.length?pg.map(g=>`<div class="dgh">${g.k}</div><div class="ol">${g.l.map(o=>`<div class="oc"><div class="row sp"><b>${o.id}</b>${stateTag(o.payStatus)}</div><div>${esc(o.name)} <span class="mut">· ${esc(o.payment)}</span></div><div class="row sp"><span>${fmt(paidAmt(o))} <span class="mut">of ${fmt(o.total)}</span></span>${o.payStatus!=='Paid'&&o.status!=='Cancelled'&&!o.plan?`<button class="btn sm" data-a="markpaid" data-id="${o.id}">Mark paid</button>`:''}</div></div>`).join('')}</div>`).join(''):'<div class="empty">Nothing here yet</div>')+`</div>`;
 }
 function analytics(){
   const ro=DB.orders.filter(o=>o.status!=='Cancelled'),byCat={};
@@ -2577,7 +2636,8 @@ function settings(){
   ${CLOUD?'':`<div><label>Admin email</label><input name="adminEmail" value="${esc(s.adminEmail)}"></div><div><label>Admin password</label><input name="adminPass" value="${esc(s.adminPass)}"></div>`}</div>
   <p class="mut" style="margin:6px 0">Delivery time is fixed: Lagos 24 hours, other states 72 hours. You set the delivery price on each order (Admin → Orders → open the order).</p>
 <div class="two"><div><label>Installments: minimum deposit %</label><input name="instMin" type="number" min="1" max="90" value="${minDep()}"></div><div><label>Installments: months after deposit</label><input name="instMonths" type="number" min="1" max="24" value="${monthsN()}"></div></div>
-  <div class="two"><div><label>Store pickup address</label><input name="pickupAddr" value="${esc(pickAddr())}"></div><div><label>Late delivery cashback ₦</label><input name="lateCb" type="number" min="0" value="${lateAmt()}"></div></div>
+  <label>Store pickup address</label><input name="pickupAddr" value="${esc(pickAddr())}"><div class="two"><div><label>Pickup days</label><select name="pickupDays">${Object.entries(PDAYS).map(([k,v])=>`<option value="${k}" ${(DB.settings.pickupDays||'mon-sat')===k?'selected':''}>${v}</option>`).join('')}</select></div><div><label>Opens</label><input name="pickupOpen" type="time" value="${esc(DB.settings.pickupOpen||'09:00')}"></div></div><div class="two"><div><label>Closes</label><input name="pickupClose" type="time" value="${esc(DB.settings.pickupClose||'18:00')}"></div></div>
+  <div class="two"><div><label>Late delivery cashback ₦</label><input name="lateCb" type="number" min="0" value="${lateAmt()}"></div></div>
   <label>Bank transfer details</label><textarea name="bank">${esc(s.bank)}</textarea>
   <label class="chk"><input type="checkbox" name="card" ${s.card?'checked':''}>Accept card payments</label><label class="chk"><input type="checkbox" name="transfer" ${s.transfer?'checked':''}>Accept bank transfer</label>
   <label class="chk"><input type="checkbox" name="autoApprove" ${s.autoApprove?'checked':''}>Auto-approve customer reviews</label>
@@ -2700,6 +2760,15 @@ const ACT={
     window.open('https://wa.me/'+o.phone.replace(/\D/g,'').replace(/^0/,'234')+'?text='+encodeURIComponent(msg),'_blank')},
   paynow:id=>payOrder(id),
   adddetails:id=>detailsForm(id),
+  addrpin:id=>{PINTMP=null;modal(`<h3>📍 Pin my exact location</h3><p class="mut">Stand at your gate or home and tap the button. This helps our rider find you. A photo of your gate is optional.</p><button class="btn full" data-a="geopin">📍 Use my current location</button><div id="pinst" class="mut" style="margin:8px 0">${(DB.orders.find(x=>x.id===id)||{}).addrGeo?'A pin is saved. Tap to replace it.':'Not pinned yet.'}</div><label>Photo of your gate (optional)</label><input id="agate" type="file" accept="image/*"><button class="btn full green" style="margin-top:12px" data-a="addrsave" data-id="${id}">Save</button>`)},
+  geopin:()=>{const e=$('#pinst');if(!navigator.geolocation){if(e)e.textContent='This phone cannot share its location.';return}if(e)e.textContent='Finding you…';navigator.geolocation.getCurrentPosition(p=>{PINTMP={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6)};if(e)e.textContent='✅ Location found (accuracy about '+Math.round(p.coords.accuracy)+' m)'},()=>{if(e)e.textContent='Could not get your location. Allow location for this site and try again.'},{enableHighAccuracy:true,timeout:20000})},
+  addrsave:async id=>{const o=DB.orders.find(x=>x.id===id);if(!o)return;const fl=$('#agate')&&$('#agate').files[0],f={addrStatus:'Pending'};if(PINTMP)f.addrGeo=PINTMP;if(fl){const d=await fastImg(fl,700);if(d)f.addrGate=d}if(!f.addrGeo&&!f.addrGate)return toast('Pin your location or add a photo first');const ok=await custPatch(o,f);if(!ok)return;closeModal();toast('Saved. We will confirm your location.');if(S.view==='orders'||S.view==='track')renderStore()},
+  addrok:async id=>{const o=DB.orders.find(x=>x.id===id);if(!o)return;if(await custPatch(o,{addrStatus:'Confirmed'})){toast('Thank you. Location confirmed.');renderStore()}},
+  addrno:id=>modal(`<h3>What should we change?</h3><form data-f="addrno" data-id="${id}"><textarea name="t" rows="3" required placeholder="Tell us the correct place, gate colour, landmark…"></textarea><button class="btn full" style="margin-top:10px">Send</button></form>`),
+  dpt:id=>{A.dpt=id;const e=$('#dprog');if(e)e.innerHTML=dProg()},
+  addrview:id=>addrModal(id),
+  addrsend:async id=>{const o=DB.orders.find(x=>x.id===id);if(!o)return;const fs2=[...(($('#ashot')||{}).files||[])].slice(0,3),sh=[];for(const f of fs2){const d=await fastImg(f,800);if(d)sh.push(d)}if(sh.length)o.addrShots=sh;if(!(o.addrShots||[]).length)return toast('Add at least one screenshot');o.addrNote=($('#anote')||{value:''}).value.trim();o.addrStatus='Sent';o.addrAt=new Date().toISOString();save();closeModal();refreshAdmin();toast('Sent to the customer')},
+  addrdone:id=>{const o=DB.orders.find(x=>x.id===id);if(!o)return;o.addrStatus='Confirmed';save();closeModal();refreshAdmin();toast('Marked confirmed')},
   fulfil:(id,el,e)=>{if(e&&e.preventDefault)e.preventDefault();fulfilModal(id)},
   fulpick:async id=>{const o=DB.orders.find(x=>x.id===id);if(!o)return;const ok=await custPatch(o,{fulfil:'pickup',pickup:true,pickCode:o.pickCode||newCode(),address:'Store pickup: '+pickAddr(),landmark:'',city:'Bariga',state:'Lagos',detailsPending:false});if(ok){pickupModal(o);if(S.view==='orders')renderStore()}},
   fuldeliv:id=>delivModal(id),
@@ -2724,11 +2793,11 @@ const ACT={
   mclose:()=>closeModal(),
   logout2:()=>{if(CLOUD){au.signOut();closeModal();S.view='home';return}DB.session.user=null;save();closeModal();S.view='home';renderStore()},
   cancelmine:id=>{const o=DB.orders.find(x=>x.id===id);if(o&&o.status==='Pending'&&confirm('Cancel this order?')){if(CLOUD){o.status='Cancelled';SNAP.orders=SNAP.orders||{};SNAP.orders[o.id]=JSON.stringify(o);track(fs.collection('orders').doc(id).update({status:'Cancelled'}),()=>{o.status='Pending';SNAP.orders[o.id]=JSON.stringify(o)})}else{setOrderStatus(o,'Cancelled');save()}renderStore()}},
-  tostore:()=>{try{history.pushState(null,'','/')}catch(e){location.hash=''}S.view='home';route()},
+  tostore:()=>{if(STF())return;try{history.pushState(null,'','/')}catch(e){location.hash=''}S.view='home';route()},
   admlogout:()=>{if(CLOUD){au.signOut();return}DB.session.admin=false;save();renderAdmin()},
   otype:id=>{A.ot=id;refreshAdmin()},ocomp:id=>{A.oc=id;refreshAdmin()},
   instcust:id=>instCustModal(id),cust:id=>custModal(id),
-  gotoadmin:()=>{location.href='/admin'},
+  gotoadmin:()=>{try{history.pushState(null,'','/admin')}catch(e){location.href='/admin';return}route()},
   ncta:id=>{if(ACT[id])ACT[id]()},
   annadd:()=>modal(`<h3>New announcement</h3><form data-f="annadd"><label>Title</label><input name="title" required maxlength="60" placeholder="e.g. New arrivals"><label>Message</label><textarea name="text" rows="3" maxlength="200" placeholder="What should customers know?"></textarea><label>Button (optional)</label><select name="act"><option value="">No button</option><option value="home|Shop now">Shop now</option><option value="myorders|View my orders">View my orders</option><option value="cashback|View cashback">View cashback</option><option value="wishlist|View wishlist">View wishlist</option></select><button class="btn full" style="margin-top:10px">Send to all customers</button></form>`),
   anndel:id=>{DB.settings.ann=(DB.settings.ann||[]).filter(x=>x.id!==id);save();refreshAdmin()},
@@ -2740,6 +2809,7 @@ const ACT={
   sugdel:id=>{(DB.settings.sugg=DB.settings.sugg||[]).splice(Number(id),1);save();refreshAdmin()},
   sugacc:id=>{DB.settings.sugg=DB.settings.sugg||[];if(!DB.settings.sugg.some(x=>x.toLowerCase()===id.toLowerCase()))DB.settings.sugg.push(id);save();refreshAdmin();toast('Added to suggestions')},
   incok:id=>{const x=(DB.incoming||[]).find(q=>q.id===id);if(!x||x.status!=='Expected')return;const r=DB.vault.find(v=>v.id===x.vid)||whRow({id:x.pid||'',name:x.name});if(r){r.inStock=(Number(r.inStock)||0)+x.qty;r.log=[{t:Date.now(),d:x.qty,ref:x.ref||'',w:x.kind==='return'?'Return received':'Shipment received'},...(r.log||[])].slice(0,60)}x.status='Received';x.receivedAt=new Date().toISOString();save();refreshAdmin();toast(r?'Received. Stock +'+x.qty:'Marked received (no vault row matched, add it to the Private vault)',3500)},
+  incpriv:id=>{const x=(DB.incoming||[]).find(q=>q.id===id);if(!x)return;let r=x.vid&&DB.vault.find(v=>v.id===x.vid&&!v.deleted);if(!r)r=DB.vault.find(v=>v.kind==='rocero'&&!v.deleted&&((x.pid&&v.productId===x.pid)||String(v.name||'').trim().toLowerCase()===String(x.name||'').trim().toLowerCase()));if(!r){r={id:'r_'+uid(),kind:'rocero',productId:x.pid||'',name:x.name||'',vendor:'',addr:'',st:'',lga:'',phone:'',wa:'',acct:'',price:'',rprice:'',pic:'',rpic:'',inStock:0,log:[],archived:false,created:new Date().toISOString()};DB.vault.push(r)}x.vid=r.id;save();refreshAdmin();toast('Added to the Private vault')},
   incsend:id=>{const x=(DB.incoming||[]).find(q=>q.id===id);if(!x)return;x.mgrOk=true;x.mgrAt=Date.now();save();refreshAdmin();toast('Sent to the warehouse keeper')},
   incno:id=>{const x=(DB.incoming||[]).find(q=>q.id===id);if(!x||!confirm('Remove this expected item?'))return;DB.incoming=DB.incoming.filter(q=>q.id!==id);save();refreshAdmin()},
   incnew:()=>{const rl=DB.vault.filter(v=>v.kind==='rocero'&&!v.deleted&&!v.archived);if(!rl.length)return toast('Add the product to the Private vault first');modal(`<h3>Expect a shipment</h3><form data-f="incnew"><label>Product (Private vault)</label><select name="vid">${rl.map(v=>`<option value="${v.id}">${esc(v.name||'Untitled')}</option>`).join('')}</select><div class="two"><div><label>Quantity coming</label><input name="qty" type="number" min="1" value="1" required></div><div><label>From (vendor / note)</label><input name="note" placeholder="optional"></div></div><div class="mut" style="margin-top:6px">When it arrives, tap Received and the stock goes up by this amount automatically.</div><button class="btn full" style="margin-top:10px">Save</button></form>`)},
@@ -2747,11 +2817,13 @@ const ACT={
   stpreset:(id)=>{const f=document.querySelector('#modal form');if(!f)return;const set=TPRESET[id]||[];f.querySelectorAll('input[name=tb]').forEach(c=>c.checked=set.includes(c.value));if(f.role)f.role.value=id;f.querySelectorAll('#rolebar button').forEach(b=>b.classList.toggle('ghost',b.dataset.id!==id))},
   stedit:id=>{const x=(DB.staff||[]).find(q=>q.id===id);if(!x)return;modal(`<h3>${esc(x.name)}</h3><div class="mut">${esc(x.email)}</div><form data-f="staffedit" data-id="${x.id}"><label>Name</label><input name="name" value="${esc(x.name)}" required><label>Station</label><select name="station"><option value="">No station</option>${(DB.settings.stations||[]).map(s=>`<option value="${esc(s.id)}" ${x.station===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select><div class="mut" style="margin-top:8px"><b>Tabs they can open</b></div>${presetBar(x.role||'')}${tabBoxes(x.tabs)}<button class="btn full" style="margin-top:10px">Save</button></form>`)},
   stactive:id=>{const x=(DB.staff||[]).find(q=>q.id===id);if(!x)return;x.active=x.active===false;save();refreshAdmin();toast(x.active?'Enabled':'Disabled. They can no longer use the admin')},
-  stdel:id=>{const x=(DB.staff||[]).find(q=>q.id===id);if(!x||!confirm('Remove '+x.name+' from staff? They lose all access.'))return;DB.staff=DB.staff.filter(q=>q.id!==id);save();refreshAdmin();toast('Removed')},
+  stdel:id=>{const x=(DB.staff||[]).find(q=>q.id===id);if(!x||!confirm('Remove '+x.name+' from staff? They lose all access.'))return;x.removed=true;x.active=false;x.removedAt=new Date().toISOString();save();refreshAdmin();toast('Removed')},
+  stlink:id=>{const x=(DB.staff||[]).find(q=>q.id===id);if(!x)return;modal(`<h3>🔗 Login link for ${esc(x.name)}</h3><p class="mut">Type this person's current password. The link will not show it.</p><form data-f="stlink" data-id="${x.id}"><input name="pw" type="password" required placeholder="Password" autocomplete="off"><button class="btn full" style="margin-top:10px">Create link</button></form>`)},
+  stcopy:()=>{const v=($('#stl')||{}).value||'';try{navigator.clipboard.writeText(v).then(()=>toast('Link copied'))}catch(e){$('#stl').select();document.execCommand('copy');toast('Link copied')}},
   streset:id=>{const x=(DB.staff||[]).find(q=>q.id===id);if(!x||!CLOUD)return;au.sendPasswordResetEmail(x.email).then(()=>toast('Reset link sent to '+x.email)).catch(e=>toast(authMsg(e)))},
   ochat:id=>chatOpen(id),
   rset:(id,el)=>{const o=DB.orders.find(x=>x.id===id),s=el.dataset.s;if(!o)return;if(s==='Delivered'&&!confirm('Confirm this order was delivered to the customer?'))return;setOrderStatus(o,s);save();refreshAdmin();toast(s==='Delivered'?'Marked delivered':'Marked out for delivery')},
-  kt:id=>{A.kt=id;A.ks='';refreshAdmin()},kstation:id=>{A.ks=id;refreshAdmin();window.scrollTo(0,0)},kback:()=>{A.ks='';refreshAdmin()},
+  kt:id=>{A.kt=id;A.ks='';refreshAdmin()},kreqm:(id,el)=>{ACT.kreq(id,el);vTodoModal()},vchev:id=>{A.vx=A.vx||{};A.vx[id]=!A.vx[id];const c=document.getElementById('vr-'+id);if(c){const m=c.querySelector('.vmore'),b=c.querySelector('.vchev');if(m)m.hidden=!A.vx[id];if(b)b.classList.toggle('up',!!A.vx[id])}},intt:id=>{A.int=id;refreshAdmin()},rft:id=>{A.rft=id;refreshAdmin()},instf:()=>modal(`<h3>Filter</h3><div class="ol">${[['recent','Recent'],['high','Highest level of payment (most installments paid)'],['low','Lowest level of payment (fewest installments paid)']].map(x=>`<div class="oc" data-a="instfs" data-id="${x[0]}" style="cursor:pointer"><b>${(A.inf||'recent')===x[0]?'✓ ':''}${x[1]}</b></div>`).join('')}</div>`),instfs:id=>{A.inf=id;closeModal();refreshAdmin()},kstation:id=>{A.ks=id;refreshAdmin();window.scrollTo(0,0)},kback:()=>{A.ks='';refreshAdmin()},
   kreq:(id,el)=>{const r=(DB.stationReqs||[]).find(x=>x.id===id);if(!r)return;r.status=el.dataset.s;r.upd=new Date().toISOString();save();refreshAdmin()},
   sreqx:id=>{const r=(DB.stationReqs||[]).find(x=>x.id===id);if(!r||!confirm('Cancel this request?'))return;DB.stationReqs=DB.stationReqs.filter(x=>x.id!==id);save();refreshAdmin()},
   vrecv:id=>{const v=DB.vault.find(x=>x.id===id);if(!v)return;const n=Math.floor(Number(prompt('How many units arrived in the warehouse?','')));if(!(n>0))return;v.inStock=(Number(v.inStock)||0)+n;v.log=[{t:Date.now(),d:n,w:'Received into warehouse'},...(v.log||[])].slice(0,60);save();refreshAdmin();toast('Stock increased by '+n)},
@@ -2949,7 +3021,7 @@ document.addEventListener('input',e=>{
   if(t.id==='samt'){IS.amt=Math.round(Number(t.value)||0);instPrev();return}
   if(t.id==='vpq'){const l=$('#vpl');if(l)l.innerHTML=vaultPickList(t.value);return}
   if(t.id==='vq'){A.vq=t.value;const p=t.selectionStart;$('#adm').innerHTML=adminTab();const n=$('#vq');n.focus();n.setSelectionRange(p,p)}
-  if(t.id==='rpq'||t.id==='rvq'){A[t.id]=t.value;const p=t.selectionStart;$('#adm').innerHTML=adminTab();const n=$('#'+t.id);n.focus();n.setSelectionRange(p,p);return}
+  if(t.id==='rpq'||t.id==='rvq'||t.id==='iq'||t.id==='rtq'){A[t.id]=t.value;const p=t.selectionStart;$('#adm').innerHTML=adminTab();const n=$('#'+t.id);n.focus();n.setSelectionRange(p,p);return}
   if(t.id==='vlq'){A.vlq=t.value;const l=$('#vll');if(l)l.innerHTML=vlList();return}
   if(t.id==='cq'||t.id==='sq'){A[t.id]=t.value;const p=t.selectionStart;$('#adm').innerHTML=adminTab();const n=$('#'+t.id);n.focus();n.setSelectionRange(p,p);return}
   if(t.id==='oq'){A.oq=t.value;const p=t.selectionStart;$('#adm').innerHTML=adminTab();const n=$('#oq');n.focus();n.setSelectionRange(p,p)}
@@ -3024,7 +3096,9 @@ document.addEventListener('submit',async e=>{
   if(k==='about'){const u=DB.users.find(x=>x.id===DB.session.user);if(u){aboutSave(u,f);save()}toast('Thank you');return afterAbout()}
   if(k==='vcode'){const code=f.code.value.replace(/\D/g,'');if(code.length!==6)return toast('Enter the 6-digit code');const b=f.querySelector('button');b.disabled=true;const r=await vcall({action:'check',code});b.disabled=false;if(!r.ok)return toast(r.error||'Could not confirm');const u=DB.users.find(x=>x.id===DB.session.user);if(u)u.emailVerified=true;closeModal();renderStore();toast('Email confirmed');return}
   if(k==='order')placeOrder(f);
-  if(k==='review'){if(CLOUD&&!DB.session.user)return toast('Please login to leave a review');DB.reviews.push({id:'r'+uid(),pid:f.dataset.id,name:f.name.value,rating:Number(f.rating.value),text:f.text.value,date:new Date().toISOString(),approved:DB.settings.autoApprove});save();toast(DB.settings.autoApprove?'Review posted':'Review submitted for approval');viewProduct(f.dataset.id,true)}
+  if(k==='review'){if(CLOUD&&!DB.session.user)return toast('Please login to leave a review');if(CLOUD&&DB.reviews.some(x=>x.pid===f.dataset.id&&x.uid===DB.session.user))return toast('You already reviewed this product');DB.reviews.push({id:CLOUD?f.dataset.id+'_'+DB.session.user:'r'+uid(),uid:DB.session.user||'',pid:f.dataset.id,name:String(f.name.value).slice(0,60),rating:Math.min(5,Math.max(1,Math.round(Number(f.rating.value)||5))),text:String(f.text.value).slice(0,1000),date:new Date().toISOString(),approved:DB.settings.autoApprove});save();toast(DB.settings.autoApprove?'Review posted':'Review submitted for approval');viewProduct(f.dataset.id,true)}
+  if(k==='stlink'){const x=(DB.staff||[]).find(q=>q.id===f.dataset.id);if(x)staffLink(x.email,f.pw.value,x.name);return}
+  if(k==='addrno'){const o=DB.orders.find(x=>x.id===f.dataset.id);if(!o)return;const t=f.t.value.trim();if(!t)return;if(await custPatch(o,{addrStatus:'Changes',addrAck:t.slice(0,400)})){closeModal();toast('Sent. We will fix it.');renderStore()}return}
   if(k==='fuldel'){
     const o=DB.orders.find(x=>x.id===f.dataset.id);if(!o)return;const v=n=>String(f[n]?f[n].value:'').trim();
     const ad={name:v('rname'),phone:v('rphone'),address:v('raddr'),landmark:v('rlandmark'),city:v('rcity'),state:v('state'),phone2:v('rphone2'),altAddress:v('raddr2'),notes:v('rnotes')};
@@ -3051,10 +3125,19 @@ document.addEventListener('submit',async e=>{
   if(k==='stnform'){const nm=f.name.value.trim(),ad=f.address.value.trim();if(!nm||!ad)return;DB.settings.stations=DB.settings.stations||[];const id=f.dataset.id,x=id&&DB.settings.stations.find(s=>s.id===id);if(x){x.name=nm;x.address=ad;(DB.staff||[]).forEach(s=>{if(s.station===id)s.stationName=nm})}else DB.settings.stations.push({id:'stn_'+uid(),name:nm,address:ad});save();closeModal();refreshAdmin();toast('Station saved');return}
   if(k==='sreq'){const p=DB.products.find(x=>x.id===f.pid.value),nm=p?p.name:f.name.value.trim();if(!nm)return toast('Choose a product or type its name');const st=STF();DB.stationReqs=DB.stationReqs||[];DB.stationReqs.push({id:'sq_'+uid(),stationUid:au&&au.currentUser?au.currentUser.uid:'local',stationName:st?(st.stationName||st.name):'Admin',productId:p?p.id:'',name:nm,qty:Math.max(1,Math.floor(Number(f.qty.value)||1)),note:f.note.value.trim(),status:'Pending',created:new Date().toISOString()});A.rsel=null;A.rf=null;save();refreshAdmin();toast('Request sent to the warehouse keeper');return}
   if(k==='vmprod'){const nm=f.name.value.trim();if(!nm)return;const sku='RC'+Math.random().toString(36).slice(2,8).toUpperCase();DB.products.push({id:'p'+uid(),created:new Date().toISOString(),sold:0,name:nm,cat:f.cat.value,brand:f.brand.value.trim(),price:0,discount:0,stock:0,sku,desc:f.desc.value,cond:'Brand new',active:false,draft:true,image:'',images:[],instOn:true});save();f.reset();toast('Product saved. Admin will price and publish it.');return}
-  if(k==='staffnew'){const name=f.name.value.trim(),email=f.email.value.trim().toLowerCase(),pw=f.pass.value,tabs=[...f.querySelectorAll('input[name=tb]:checked')].map(c=>c.value);if(!tabs.length)return toast('Pick at least one tab');if(pw.length<6)return toast('Password must be 6+ characters');
+  if(k==='staffnew'){const name=f.name.value.trim(),email=f.email.value.trim().toLowerCase(),pw=f.pass.value,tabs=[...f.querySelectorAll('input[name=tb]:checked')].map(c=>c.value);if(!tabs.length)return toast('Pick at least one tab');if(pw.length<10||!/[a-zA-Z]/.test(pw)||!/\d/.test(pw))return toast('Password must be 10+ characters with letters and numbers');
     const btn=f.querySelector('button.full');if(btn)btn.disabled=true;
-    try{const sec=(firebase.apps.find(a=>a.name==='sec'))||firebase.initializeApp(FIREBASE_CONFIG,'sec');const c=await sec.auth().createUserWithEmailAndPassword(email,pw);const id=c.user.uid;await sec.auth().signOut();
-      DB.staff=DB.staff||[];DB.staff.push({id,name,email,tabs,role:f.role?f.role.value:'',active:true,station:f.station.value,stationName:((DB.settings.stations||[]).find(s=>s.id===f.station.value)||{}).name||'',created:new Date().toISOString()});save();closeModal();refreshAdmin();toast('Staff account created. Give them the email and password.',5000)}catch(x){toast(authMsg(x),5000);if(btn)btn.disabled=false}return}
+    const mk=id=>{DB.staff=DB.staff||[];const old=DB.staff.find(q=>q.id===id||String(q.email||'').toLowerCase()===email),st=f.station.value,sn=((DB.settings.stations||[]).find(q=>q.id===st)||{}).name||'',rec={name,email,tabs,role:f.role?f.role.value:'',active:true,removed:false,station:st,stationName:sn};if(old)Object.assign(old,rec);else DB.staff.push({id,...rec,created:new Date().toISOString()});save();closeModal();refreshAdmin();staffLink(email,pw,name)};
+    try{const sec=(firebase.apps.find(a=>a.name==='sec'))||firebase.initializeApp(FIREBASE_CONFIG,'sec');
+      let c;try{c=await sec.auth().createUserWithEmailAndPassword(email,pw)}catch(x){
+        if(x&&x.code==='auth/email-already-in-use'){
+          const old=(DB.staff||[]).find(q=>String(q.email||'').toLowerCase()===email);
+          try{c=await sec.auth().signInWithEmailAndPassword(email,pw)}catch(y){
+            try{await au.sendPasswordResetEmail(email)}catch(z){}
+            if(old){old.name=name;old.tabs=tabs;old.removed=false;old.active=true;save();closeModal();refreshAdmin();toast('This email already had an account. A password link was sent to '+email+'. They set a new password and log in.',7000);return}
+            toast('This email already has an account. A password link was sent to '+email+'. When they have set a new password, add them again here with that same password.',8000);if(btn)btn.disabled=false;return}
+        }else throw x}
+      const id=c.user.uid;await sec.auth().signOut();mk(id)}catch(x){toast(authMsg(x),5000);if(btn)btn.disabled=false}return}
   if(k==='staffedit'){const x=(DB.staff||[]).find(q=>q.id===f.dataset.id);if(!x)return;const tabs=[...f.querySelectorAll('input[name=tb]:checked')].map(c=>c.value);if(!tabs.length)return toast('Pick at least one tab');x.name=f.name.value.trim()||x.name;x.tabs=tabs;if(f.role)x.role=f.role.value;x.station=f.station.value;x.stationName=((DB.settings.stations||[]).find(s=>s.id===f.station.value)||{}).name||'';save();closeModal();refreshAdmin();toast('Saved');return}
   if(k==='annadd'){const [act,cta]=(f.act.value||'|').split('|');DB.settings.ann=[{id:'an_'+uid(),title:f.title.value.trim(),text:f.text.value.trim(),act,cta,t:Date.now()},...(DB.settings.ann||[])].slice(0,30);save();closeModal();refreshAdmin();toast('Sent. Customers see it in Alerts.');return}
   if(k==='sugadd'){const v=f.t.value.trim();if(!v)return;DB.settings.sugg=DB.settings.sugg||[];if(!DB.settings.sugg.some(x=>x.toLowerCase()===v.toLowerCase()))DB.settings.sugg.push(v);save();refreshAdmin();toast('Added');return}
@@ -3097,7 +3180,7 @@ document.addEventListener('submit',async e=>{
     if(gf){const m=gf.match(/google[a-z0-9]+\.html/i);if(!m)return toast('Paste the file name Google gave you, like google1234abcd.html');gf=m[0].toLowerCase()}
     s.gaId=ga;s.gscFile=gf;s.seoTitle=f.seoTitle.value.trim();s.seoDesc=f.seoDesc.value.trim();s.aboutText=f.aboutText.value.trim();save();applySeo();refreshAdmin();toast('Google settings saved')}
   if(k==='settings'){const s=DB.settings;['name','tagline','phone','whatsapp','email','address','bank',...SOCIALS.map(x=>'soc_'+x[0]),...(CLOUD?[]:['adminEmail','adminPass'])].forEach(x=>s[x]=f[x].value);
-    s.instMin=Math.min(90,Math.max(1,Number(f.instMin.value)||10));s.instMonths=Math.min(24,Math.max(1,Math.round(Number(f.instMonths.value)||3)));s.pickupAddr=f.pickupAddr.value.trim()||pickAddr();s.lateCb=f.lateCb.value===''?500:Math.max(0,Number(f.lateCb.value)||0);s.vat=Number(f.vat.value)||0;s.lowStock=Number(f.lowStock.value)||0;['card','transfer','autoApprove'].forEach(x=>s[x]=f[x].checked);save();toast('Settings saved')}
+    s.instMin=Math.min(90,Math.max(1,Number(f.instMin.value)||10));s.instMonths=Math.min(24,Math.max(1,Math.round(Number(f.instMonths.value)||3)));s.pickupAddr=f.pickupAddr.value.trim()||pickAddr();s.pickupDays=f.pickupDays.value;s.pickupOpen=f.pickupOpen.value||'09:00';s.pickupClose=f.pickupClose.value||'18:00';s.lateCb=f.lateCb.value===''?500:Math.max(0,Number(f.lateCb.value)||0);s.vat=Number(f.vat.value)||0;s.lowStock=Number(f.lowStock.value)||0;['card','transfer','autoApprove'].forEach(x=>s[x]=f[x].checked);save();toast('Settings saved')}
 });
 window.addEventListener('hashchange',route);
 setTimeout(()=>{try{const u=new URL(location.href);let ch=false;[...u.searchParams.keys()].forEach(k=>{if(/^(utm_|fbclid$|gclid$|gbraid$|wbraid$|msclkid$|igshid$|mc_|_ga$)/i.test(k)){u.searchParams.delete(k);ch=true}});if(ch)history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}},4000);
@@ -3162,6 +3245,29 @@ function initGA(){const id=String((DB.settings&&DB.settings.gaId)||GA_ID||'').tr
 function applySeo(){const s=DB.settings||{};if(s.seoTitle)document.title=s.seoTitle;const m=document.querySelector('meta[name=description]');if(m&&s.seoDesc)m.setAttribute('content',s.seoDesc)}
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 boot();
+
+/* ===== search clear ✕ ===== */
+(function(){
+  const RX=/search|🔍|find/i;
+  function deco(){
+    document.querySelectorAll('input').forEach(i=>{
+      if(i.dataset.sx||i.closest('.sxw'))return;const ty=(i.getAttribute('type')||'text').toLowerCase();
+      if(!(ty==='search'||ty==='text'))return;if(!(ty==='search'||RX.test(i.getAttribute('placeholder')||'')))return;
+      i.dataset.sx='1';const par=i.parentNode,pf=par&&getComputedStyle(par).display.indexOf('flex')>=0,cs=getComputedStyle(i),foc=document.activeElement===i,ss=foc?i.selectionStart:0,se=foc?i.selectionEnd:0;
+      const w=document.createElement('span');w.className='sxw'+(i.value?' has':'');
+      let st='';if(pf&&parseFloat(cs.flexGrow)>0)st+='flex:'+cs.flexGrow+' '+cs.flexShrink+' '+cs.flexBasis+';';else st+='width:100%;';
+      if(cs.maxWidth&&cs.maxWidth!=='none')st+='max-width:'+cs.maxWidth+';';st+='margin:'+cs.marginTop+' '+cs.marginRight+' '+cs.marginBottom+' '+cs.marginLeft+';';
+      w.style.cssText=st;i.style.margin='0';i.style.maxWidth='none';
+      par.insertBefore(w,i);w.appendChild(i);const b=document.createElement('button');b.type='button';b.className='sxb';b.setAttribute('aria-label','Clear');b.textContent='✕';w.appendChild(b);
+      if(foc){i.focus();try{i.setSelectionRange(ss,se)}catch(e){}}
+    });
+  }
+  let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;deco()})}).observe(document.documentElement,{childList:true,subtree:true});
+  document.addEventListener('input',e=>{const t=e.target;if(t&&t.parentNode&&t.parentNode.classList&&t.parentNode.classList.contains('sxw'))t.parentNode.classList.toggle('has',!!t.value)},true);
+  document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('.sxb'))e.preventDefault()},true);
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.sxb');if(!b)return;e.stopPropagation();e.preventDefault();const i=b.parentNode.querySelector('input');if(!i)return;i.value='';b.parentNode.classList.remove('has');i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));i.focus()},true);
+  deco();
+})();
 </script>
 </body>
 </html>
