@@ -837,11 +837,11 @@ let DEFP=null;const isApp=()=>{try{return matchMedia('(display-mode: standalone)
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFP=e});window.addEventListener('appinstalled',()=>{DEFP=null;try{renderStore()}catch(e){}});
 const OTHER_CITIES=/\b(warri|effurun|sapele|asaba|benin( city)?|port ?harcourt|abuja|kano|kaduna|ibadan|abeokuta|enugu|onitsha|aba|owerri|uyo|calabar|jos|ilorin|akure|osogbo|abakaliki|awka|nnewi|lokoja|minna|maiduguri|sokoto|makurdi|yola|bauchi|gombe)\b/i;
 const DEL_LINE='📍 Located in Lagos. 🚚 We deliver to every state in Nigeria: '+['Abia','Adamawa','Akwa Ibom','Anambra','Bauchi','Bayelsa','Benue','Borno','Cross River','Delta','Ebonyi','Edo','Ekiti','Enugu','FCT Abuja','Gombe','Imo','Jigawa','Kaduna','Kano','Katsina','Kebbi','Kogi','Kwara','Lagos','Nasarawa','Niger','Ogun','Ondo','Osun','Oyo','Plateau','Rivers','Sokoto','Taraba','Yobe','Zamfara'].join(', ')+'.';
-function cleanDesc(t){t=String(t||'');if(/deliver to every state/i.test(t))return t;
+function cleanDesc(t){t=String(t||'').replace(/\s*📍\s*Located in Lagos\.\s*🚚\s*We deliver to every state in Nigeria:[^\n]*/g,'').trim();
   t=t.replace(/(📍|🏠|🏬|🏢)[^🌐💬📞☎️📲🚚✅🔥⭐]*/g,m=>(OTHER_CITIES.test(m)||/address|located|visit our|shop\s*\d|street|\bst\b|road|plaza|market|avenue|close|junction/i.test(m))&&!/available now at rocero/i.test(m)?'':m);
   t=t.split(/(?<=[.!?])\s+/).filter(x=>!OTHER_CITIES.test(x)).join(' ');
   t=t.replace(/\s{2,}/g,' ').trim();
-  if(!/deliver to every state/i.test(t))t=(t?t+'\n\n':'')+DEL_LINE;return t}
+  return t}
 let CATX=0;
 function renderStore(){
   if(S.lv!==S.view){S.fq={};S.lv=S.view}
