@@ -919,7 +919,7 @@ function productPage(){
   <h4 style="margin:18px 0 6px">Delivery &amp; Returns</h4>
   <label>Choose location</label><select data-i="pdstate">${STATES.map(x=>`<option ${x===st?'selected':''}>${x}</option>`).join('')}</select>
   <select data-i="pdlga" style="margin-top:8px">${lgOpts(st,lg)}</select>
-  <div class="dl"><span class="dli">${svg('box')}</span><div><b>Pickup Station</b><div>Delivery fee: <b>Free</b></div><div class="mut">Collect at ${esc(pickAddr())}. Open ${esc(pickHrs())}. Ready within 24 hours of your order.</div></div></div>
+  <div class="dl"><span class="dli">${svg('box')}</span><div><b>Pickup Station</b><div>Delivery fee: <b>Free</b></div><div class="mut">Collect at ${esc(pickAddr())}. Open ${esc(pickHrs())}. Ready for pickup 5 hours after your order.</div></div></div>
   <div class="dl"><span class="dli">${svg('truck')}</span><div><b>Door Delivery</b><div>Delivery fee: <b>${fmt(DOORFEE(lag))}</b></div><div class="mut">To ${esc((lg?lg+', ':'')+st)}: ${lag?'within 24 hours':hrsText(prodHrs(p))} of your order.</div></div></div>
   <div class="dl"><span class="dli">${svg('shield')}</span><div><b>Return Policy</b><div class="mut">Report a problem within 48 hours of delivery for a return or exchange. <a href="#" data-a="pol" data-id="refund" style="color:var(--acc);font-weight:700">Details</a></div></div></div>
   <h4 style="margin:14px 0 6px">Reviews</h4>${revs.length?revs.map(x=>`<div style="margin-bottom:8px"><span class="stars">${stars(x.rating)}</span> <b>${esc(x.name)}</b> <span class="mut">${dstr(x.date)}</span><div>${esc(x.text)}</div></div>`).join(''):'<div class="mut">Be the first to review.</div>'}
@@ -2035,6 +2035,7 @@ function productForm(id){
   modal(`<h3>${id?'Edit':'Add'} product</h3><form data-f="product" data-id="${id||''}">
   <label>Name</label><input name="name" required value="${esc(p.name)}">
   <div class="two"><div><label>Category</label><select name="cat" data-i="pcat">${DB.categories.map(c=>`<option value="${c.id}" ${c.id===p.cat?'selected':''}>${esc(c.name)}</option>`).join('')}<option value="__new">➕ New category…</option></select></div><div><label>Brand</label><input name="brand" value="${esc(p.brand)}"></div></div>
+  <div class="two"><div><label>Barcode / GTIN (optional)</label><input name="gtin" inputmode="numeric" placeholder="8 to 14 digits" value="${esc(p.gtin||'')}"></div><div><label>Brand model no. / MPN (optional)</label><input name="mpn" value="${esc(p.mpn||'')}"></div></div>
   <label>Original price ₦</label><input name="price" type="number" required step="any" value="${p.price}">
   <div class="two"><div><label>Discount % (leave 0 for none)</label><input name="discount" type="number" min="0" max="90" step="any" value="${p.discount||0}"></div><div><label>Customer pays ₦</label><input name="sale" type="number" step="any" value="${sale0||p.price||''}"></div></div>
   <div id="dcalc" class="mut" style="margin:0 0 6px"></div>
@@ -3151,7 +3152,7 @@ document.addEventListener('submit',async e=>{
     const id=f.dataset.id,prc=Number(f.price.value),wN=Number(f.warN.value)||0,wU=f.warU.value,old0=id?DB.products.find(x=>x.id===id):null;
     const disc=Math.min(90,Math.max(0,+(Number(f.discount.value)||0).toFixed(4)));
     const warTxt=wN>0?(wN+' '+(wN===1?wU.slice(0,-1):wU)):'';
-    const d={cond:f.cond.value,name:f.name.value,cat:f.cat.value,brand:f.brand.value,price:prc,discount:disc,locState:(old0&&old0.locState)||'',locLga:(old0&&old0.locLga)||'',stock:old0?(Number(old0.stock)||0):0,sku:f.sku.value,warranty:warTxt||(old0&&old0.warranty)||'',desc:f.desc.value,specs:f.specs.value,instOn:true,tags:f.tags.value,seoTitle:f.seoTitle.value.trim(),seoDesc:f.seoDesc.value.trim(),image:PIMGS[0]||'',images:PIMGS.slice(),videos:(f.videos.value||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3),active:f.active.checked,flash:f.flash.checked,featured:f.featured.checked};
+    const d={cond:f.cond.value,name:f.name.value,cat:f.cat.value,brand:f.brand.value,price:prc,discount:disc,locState:(old0&&old0.locState)||'',locLga:(old0&&old0.locLga)||'',stock:old0?(Number(old0.stock)||0):0,sku:f.sku.value,gtin:(/^\d{8,14}$/.test(f.gtin.value.trim())?f.gtin.value.trim():''),mpn:f.mpn.value.trim().slice(0,60),warranty:warTxt||(old0&&old0.warranty)||'',desc:f.desc.value,specs:f.specs.value,instOn:true,tags:f.tags.value,seoTitle:f.seoTitle.value.trim(),seoDesc:f.seoDesc.value.trim(),image:PIMGS[0]||'',images:PIMGS.slice(),videos:(f.videos.value||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3),active:f.active.checked,flash:f.flash.checked,featured:f.featured.checked};
     {const o0=id?DB.products.find(x=>x.id===id):null;d.spin=o0&&o0.spin||0}
     {const o0=id?DB.products.find(x=>x.id===id):null;d.imgv=d.image?((o0&&o0.image===d.image&&o0.imgv)||Date.now()):0}
     const pid=id||('p'+uid());
