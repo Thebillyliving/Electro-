@@ -1,0 +1,28 @@
+{
+  "rewrites": [
+    { "source": "/(orders|track|balance|cashback|admin)", "destination": "/index.html" },
+    { "source": "/s/:k", "destination": "/index.html" },
+    { "source": "/policy/:id", "destination": "/api/seo?t=policy&id=:id" },
+    { "source": "/p/:id/:slug", "destination": "/api/seo?t=p&id=:id" },
+    { "source": "/p/:id", "destination": "/api/seo?t=p&id=:id" },
+    { "source": "/c/:id/:slug", "destination": "/api/seo?t=c&id=:id" },
+    { "source": "/c/:id", "destination": "/api/seo?t=c&id=:id" },
+    { "source": "/city/:id", "destination": "/api/seo?t=city&id=:id" },
+    { "source": "/info/:id", "destination": "/api/seo?t=info&id=:id" },
+    { "source": "/img/:id", "destination": "/api/seo?t=img&id=:id" },
+    { "source": "/sitemap.xml", "destination": "/api/seo?t=sitemap" },
+    { "source": "/robots.txt", "destination": "/api/seo?t=robots" },
+    { "source": "/guide", "destination": "/api/seo?t=guide" },
+    { "source": "/blog", "destination": "/api/seo?t=blog" },
+    { "source": "/blog/:id", "destination": "/api/seo?t=post&id=:id" },
+    { "source": "/llms.txt", "destination": "/api/seo?t=llms" },
+    { "source": "/feed.xml", "destination": "/api/seo?t=feed" },
+    { "source": "/:file", "destination": "/api/seo?t=file&id=:file" }
+  ],
+  "headers": [
+    { "source": "/s/:k", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }, { "key": "Referrer-Policy", "value": "no-referrer" }, { "key": "Cache-Control", "value": "no-store" }] },
+    { "source": "/(icon-192|icon-512).png", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] },
+    { "source": "/(orders|track|balance|cashback|admin)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
+  ]
+}

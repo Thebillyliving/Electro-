@@ -11,12 +11,15 @@ async function whoami(idToken) {
     const j = await r.json(); const u = j.users && j.users[0]; return u ? { uid: u.localId, email: String(u.email || '') } : null;
   } catch (e) { return null; }
 }
+const HITS = new Map();
+function tooMany(req, max, ms) { const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x', now = Date.now(); const a = (HITS.get(ip) || []).filter(t => now - t < ms); if (a.length >= max) { HITS.set(ip, a); return true; } a.push(now); HITS.set(ip, a); if (HITS.size > 5000) HITS.clear(); return false; }
 module.exports = async (req, res) => {
   const send = (c, o) => { res.statusCode = c; res.setHeader('Content-Type', 'application/json'); res.setHeader('Cache-Control', 'no-store'); res.end(JSON.stringify(o)); };
   try {
     if (req.method !== 'POST') return send(405, { ok: false, error: 'POST only' });
     let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } } b = b || {};
     const message = clean(b.message, 3000);
+    if (tooMany(req, 5, 3600e3)) return send(200, { ok: false, error: 'Too many reports from this device. Try again later.' });
     if (message.length < 5) return send(200, { ok: false, error: 'Please describe the problem.' });
     const me = await whoami(String(req.headers.authorization || '').replace(/^Bearer /, ''));
     let email = clean(b.email, 120); if (me && me.email && !/@phone\.rocero\.com\.ng$/.test(me.email) && !email) email = me.email;
