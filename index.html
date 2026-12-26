@@ -103,7 +103,7 @@ th{font-size:11px;text-transform:uppercase;color:var(--mut);white-space:nowrap}
 .kpi{background:#fff;border-radius:12px;padding:14px}.kpi .v{font-size:22px;font-weight:800;margin-top:4px}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:900px){.adm{flex-direction:column}.side{width:100%;display:flex;overflow-x:auto;padding:8px;position:sticky;top:0;z-index:40}.side .logo{display:none}.side a{white-space:nowrap;margin:0 2px}.cols{grid-template-columns:1fr}}
-.pcard{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.pcard .thumb{width:64px;height:64px;flex-shrink:0}.pcard.pc2{padding:7px 0;gap:8px}.pcard.pc2 .thumb{width:46px;height:46px}.pc2 .pcn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;min-width:0}.pc2 .btn.sm{padding:3px 9px;font-size:12px}.pc2 .pcm{font-size:12px;color:var(--mut);margin:1px 0 4px}.vchev{display:block;margin:0 auto;background:none;border:0;font-size:26px;line-height:1;color:var(--mut);transform:rotate(90deg);padding:4px 18px;cursor:pointer}.vchev.up{transform:rotate(-90deg)}.vmore[hidden]{display:none}.sname{font-weight:700;font-size:14px;padding:6px 10px}.sxw{position:relative;display:block;min-width:0}.sxw>input{padding-right:34px!important;margin-bottom:0!important}.sxb{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;border:0;background:#d1d5db;color:#fff;font-size:13px;line-height:24px;padding:0;cursor:pointer;display:none;text-align:center}.sxw.has .sxb{display:block}.dgh{font-weight:800;margin:14px 0 6px;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+.pcard{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.pcard .thumb{width:64px;height:64px;flex-shrink:0}.pcard.pc2{padding:7px 0;gap:8px}.pcard.pc2 .thumb{width:46px;height:46px}.pc2 .pcn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;min-width:0}.pc2 .btn.sm{padding:3px 9px;font-size:12px}.pc2 .pcm{font-size:12px;color:var(--mut);margin:1px 0 4px}.vchev{display:block;margin:0 auto;background:none;border:0;font-size:26px;line-height:1;color:var(--mut);transform:rotate(90deg);padding:4px 18px;cursor:pointer}.vchev.up{transform:rotate(-90deg)}.vmore[hidden]{display:none}#adm .pcard,#adm .pcard *,#adm .oc,#adm .chip,#adm .bnav{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#adm input,#adm textarea{-webkit-user-select:text;user-select:text}.sname{font-weight:700;font-size:14px;padding:6px 10px}.sxw{position:relative;display:block;min-width:0}.sxw>input{padding-right:34px!important;margin-bottom:0!important}.sxb{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;border:0;background:#d1d5db;color:#fff;font-size:13px;line-height:24px;padding:0;cursor:pointer;display:none;text-align:center}.sxw.has .sxb{display:block}.dgh{font-weight:800;margin:14px 0 6px;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
 
 .empty{text-align:center;color:var(--mut);padding:30px}
 .tl{display:flex;gap:4px;margin:8px 0}.tl i{flex:1;height:5px;border-radius:3px;background:#e5e7eb}.tl i.on{background:var(--ok)}
@@ -551,6 +551,8 @@ function pill(){
 }
 function track(p,undo){PEND++;pill();return p.then(()=>{PEND--;pill()},e=>{PEND--;if(undo)undo();SERR=e.code==='permission-denied'?'not allowed. Log in again as admin':(e.message||'error');cloudErr(e);pill()})}
 window.addEventListener('beforeunload',e=>{if(PEND){e.preventDefault();e.returnValue=''}});
+async function staffRecheck(){try{const st=STF();if(!st||!au.currentUser||!fs)return;const sd=await fs.doc('staff/'+au.currentUser.uid).get();if(!sd.exists||sd.data().active===false||sd.data().removed){DB.session.staff=null;DB.session.admin=false;DB.session.revoked=true;if(HV()==='#admin')renderAdmin();else{S.view='home';renderStore()}toast('Your staff access was removed',5000)}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)staffRecheck()});setInterval(staffRecheck,60000);
 async function stockTake(id){try{const t=await au.currentUser.getIdToken();await fetch('/api/stock',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({id})})}catch(e){}}
 function cloudPush(){
   if(!fs||!READY)return;
@@ -680,7 +682,7 @@ function stateTag(s){return `<span class="tag ${{Pending:'warn',Processing:'blue
 
 /* ============ STORE ============ */
 const S={view:'home',cat:'',q:'',sort:'best',max:'',brand:'',stock:false,rate:'',banner:0};
-function route(){closeModal();closeDrawer();{const k=Object.keys(PATHH).find(x=>PATHH[x]===location.hash);if(k&&k==='/admin'){try{history.replaceState(null,'',k)}catch(e){}}}if(HV()==='#admin'||(STF()&&!/^#rider\//.test(HV()))){renderAdmin();return}
+function route(){closeModal();closeDrawer();{const k=Object.keys(PATHH).find(x=>PATHH[x]===location.hash);if(k&&k==='/admin'){try{history.replaceState(null,'',k)}catch(e){}}}if(HV()==='#admin'){renderAdmin();return}
   {const rm=/^#rider\/(ORD-[A-Z0-9]+)\/([a-z0-9]{8,})$/.exec(HV());if(rm){renderRider(rm[1],rm[2]);return}}
   if(HV()==='#balance'){S.view='balance'}
   if(HV()==='#track'){S.view='track'}
@@ -1839,7 +1841,7 @@ function renderAdmin(){
   const _sd=document.querySelector('.side'),_sl=_sd?_sd.scrollTop:0;
   const warn=(SYNC.err||(PX.diag&&PX.diag.bad))&&A.tab!=='payments'?`<div class="note warn" data-a="tab" data-id="payments" style="cursor:pointer">⚠ Automatic payment confirmation needs attention. Tap here to fix it.</div>`:'';
   $('#app').innerHTML=`<div class="adm"><div class="side"><div class="logo"><img src="${LOGO_W}" width="360" height="73" alt="Rocero"> <span style="font-size:11px;opacity:.7;letter-spacing:1px">ADMIN</span></div>${navG().map(g=>`<div class="ng">${g[0]}</div>${g[1].map(id=>`<a class="${A.tab===id?'on':''}" data-a="tab" data-id="${id}"><span class="ni">${tabIco(id)}</span>${tabLbl(id)}${admBadge(id)}</a>`).join('')}`).join('')}</div>
-  <div class="main"><div class="bar"><div class="row"><h2>${tabLbl(A.tab)}</h2><span class="live" title="Updates appear instantly"><i></i>Live</span></div><div class="row">${STF()?`<span class="sname">👤 ${esc(STF().name||'')}</span>`:'<button class="swb" style="margin:0" data-a="tostore">⇄ Store</button>'}</div></div>${warn}<div id="adm">${adminTab()}</div></div>
+  <div class="main"><div class="bar"><div class="row"><h2>${tabLbl(A.tab)}</h2><span class="live" title="Updates appear instantly"><i></i>Live</span></div><div class="row">${STF()?`<span class="sname">👤 ${esc(STF().name||'')}</span>`:''}<button class="swb" style="margin:0" data-a="tostore">⇄ Store</button></div></div>${warn}<div id="adm">${adminTab()}</div></div>
   <div class="bnav">${navB().map(t=>`<a class="${A.tab===t[0]?'on':''}" data-a="tab" data-id="${t[0]}"><span>${t[1]}</span>${t[2]}${admBadge(t[0])}</a>`).join('')}<a class="${navB().some(t=>t[0]===A.tab)?'':'on'}" data-a="admmore"><span>☰</span>More</a></div></div>`;
   const _sn=document.querySelector('.side');if(_sn)_sn.scrollTop=_sl;
 }
@@ -2794,7 +2796,7 @@ const ACT={
   mclose:()=>closeModal(),
   logout2:()=>{if(CLOUD){au.signOut();closeModal();S.view='home';return}DB.session.user=null;save();closeModal();S.view='home';renderStore()},
   cancelmine:id=>{const o=DB.orders.find(x=>x.id===id);if(o&&o.status==='Pending'&&confirm('Cancel this order?')){if(CLOUD){o.status='Cancelled';SNAP.orders=SNAP.orders||{};SNAP.orders[o.id]=JSON.stringify(o);track(fs.collection('orders').doc(id).update({status:'Cancelled'}),()=>{o.status='Pending';SNAP.orders[o.id]=JSON.stringify(o)})}else{setOrderStatus(o,'Cancelled');save()}renderStore()}},
-  tostore:()=>{if(STF())return;try{history.pushState(null,'','/')}catch(e){location.hash=''}S.view='home';route()},
+  tostore:()=>{try{history.pushState(null,'','/')}catch(e){location.hash=''}S.view='home';route()},
   admlogout:()=>{if(CLOUD){au.signOut();return}DB.session.admin=false;save();renderAdmin()},
   otype:id=>{A.ot=id;refreshAdmin()},ocomp:id=>{A.oc=id;refreshAdmin()},
   instcust:id=>instCustModal(id),cust:id=>custModal(id),
