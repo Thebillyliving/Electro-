@@ -56,10 +56,11 @@ const imgUrl = (p, o) => { const f = firstImg(p); return !f ? o + '/icon-512.png
 const imgUrls = (p, o) => { const l = (Array.isArray(p.images) && p.images.length ? p.images : [firstImg(p)]).filter(Boolean).slice(0, 6); return l.length ? l.map((x, i) => String(x).startsWith('data:') ? `${o}/img/${p.id}${i ? '~' + i : ''}` : x) : [o + '/icon-512.png']; };
 // Product links use the product name only (no id). Names that repeat get the last 4 characters of the id.
 let SLUGS = {};
+const shortSlug = n => { const w = slugify(n).split('-').filter(Boolean); let o = ''; for (const x of w.slice(0, 4)) { if (o && (o + '-' + x).length > 36) break; o = o ? o + '-' + x : x; } return o || 'product'; };
 function slugMap(all) {
   const base = {}, cnt = {}, m = {};
-  all.forEach(p => { const b = slugify(p.name) || 'product'; base[p.id] = b; cnt[b] = (cnt[b] || 0) + 1; });
-  all.forEach(p => { const b = base[p.id]; m[p.id] = cnt[b] > 1 ? b + '-' + String(p.id).slice(-4) : b; });
+  all.forEach(p => { const b = p.slug || shortSlug(p.name); base[p.id] = b; cnt[b] = (cnt[b] || 0) + 1; });
+  all.forEach(p => { const b = base[p.id]; m[p.id] = (p.slug || cnt[b] <= 1) ? b : b + '-' + String(p.id).slice(-4); });
   return m;
 }
 const pUrl = (p, o) => `${o}/p/${SLUGS[p.id] || slugify(p.name) || p.id}`;
@@ -411,6 +412,7 @@ module.exports = async (req, res) => {
       const viaId = !!p;
       if (!p) { const sid = Object.keys(SLUGS).find(k => SLUGS[k] === id); p = sid && prodsAll.find(x => x.id === sid); }
       if (p && p.active !== false && viaId) { res.statusCode = 301; res.setHeader('Location', pUrl(p, o)); res.setHeader('Cache-Control', 's-maxage=3600'); return res.end(); }
+      if (!p) { const lp = prodsAll.find(x => (x.oldSlugs || []).includes(id) || slugify(x.name) === id || slugify(x.name) + '-' + String(x.id).slice(-4) === id); if (lp && lp.active !== false) { res.statusCode = 301; res.setHeader('Location', pUrl(lp, o)); res.setHeader('Cache-Control', 's-maxage=3600'); return res.end(); } }
       if (!p || p.active === false) return html(404, shell(o, s, { title: 'Product not found', desc: 'Not found', canonical: o, body: '<h1>Product no longer available</h1><a class="btn" href="/">Browse products</a>', noindex: true }), 'no-store');
       const reviews = await list('reviews').catch(() => []);
       return html(200, productPage(o, s, p, cats, prods, reviews));
