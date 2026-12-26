@@ -623,7 +623,9 @@ function closeDrawer(){$('#drawer').innerHTML='';lockScroll()}
 
 /* ============ HELPERS ============ */
 const slug=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);
-const pSlug=p=>{const b=slug(p.name)||'product',n=DB.products.filter(x=>(slug(x.name)||'product')===b).length;return n>1?b+'-'+String(p.id).slice(-4):b};
+const shortSlug=n=>{const w=slug(n).split('-').filter(Boolean);let o='';for(const x of w.slice(0,4)){if(o&&(o+'-'+x).length>36)break;o=o?o+'-'+x:x}return o||'product'};
+const pBase=p=>p.slug||shortSlug(p.name);
+const pSlug=p=>{if(p.slug)return p.slug;const b=pBase(p),n=DB.products.filter(x=>pBase(x)===b).length;return n>1?b+'-'+String(p.id).slice(-4):b};
 const pLink=p=>location.origin+'/p/'+pSlug(p);
 const cat=id=>DB.categories.find(c=>c.id===id)||{name:'Uncategorised',icon:'📦'};
 const fprice=p=>p.price*(1-(p.discount||0)/100);
@@ -3154,12 +3156,12 @@ document.addEventListener('submit',async e=>{
     const id=f.dataset.id,prc=Number(f.price.value),wN=Number(f.warN.value)||0,wU=f.warU.value,old0=id?DB.products.find(x=>x.id===id):null;
     const disc=Math.min(90,Math.max(0,+(Number(f.discount.value)||0).toFixed(4)));
     const warTxt=wN>0?(wN+' '+(wN===1?wU.slice(0,-1):wU)):'';
-    const d={cond:f.cond.value,name:f.name.value,cat:f.cat.value,brand:f.brand.value,price:prc,discount:disc,locState:(old0&&old0.locState)||'',locLga:(old0&&old0.locLga)||'',stock:old0?(Number(old0.stock)||0):0,sku:f.sku.value,gtin:(/^\d{8,14}$/.test(f.gtin.value.trim())?f.gtin.value.trim():''),mpn:f.mpn.value.trim().slice(0,60),warranty:warTxt||(old0&&old0.warranty)||'',desc:f.desc.value,specs:f.specs.value,instOn:true,tags:f.tags.value,seoTitle:f.seoTitle.value.trim(),seoDesc:f.seoDesc.value.trim(),image:PIMGS[0]||'',images:PIMGS.slice(),videos:(f.videos.value||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3),active:f.active.checked,flash:f.flash.checked,featured:f.featured.checked};
+    const d={cond:f.cond.value,name:f.name.value,cat:f.cat.value,brand:f.brand.value,price:prc,discount:disc,locState:(old0&&old0.locState)||'',locLga:(old0&&old0.locLga)||'',stock:old0?(Number(old0.stock)||0):0,slug:(old0&&old0.slug)||(old0?pSlug(old0):''),oldSlugs:(old0&&!old0.slug)?[...new Set([...(old0.oldSlugs||[]),slug(old0.name),slug(old0.name)+'-'+String(old0.id).slice(-4)])].filter(Boolean):((old0&&old0.oldSlugs)||[]),sku:f.sku.value,gtin:(/^\d{8,14}$/.test(f.gtin.value.trim())?f.gtin.value.trim():''),mpn:f.mpn.value.trim().slice(0,60),warranty:warTxt||(old0&&old0.warranty)||'',desc:f.desc.value,specs:f.specs.value,instOn:true,tags:f.tags.value,seoTitle:f.seoTitle.value.trim(),seoDesc:f.seoDesc.value.trim(),image:PIMGS[0]||'',images:PIMGS.slice(),videos:(f.videos.value||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3),active:f.active.checked,flash:f.flash.checked,featured:f.featured.checked};
     {const o0=id?DB.products.find(x=>x.id===id):null;d.spin=o0&&o0.spin||0}
     {const o0=id?DB.products.find(x=>x.id===id):null;d.imgv=d.image?((o0&&o0.image===d.image&&o0.imgv)||Date.now()):0}
     const pid=id||('p'+uid());
     if(fs){if(SPIN&&SPIN.length>=8){d.spin=SPIN.length;track(fs.collection('spin').doc(pid).set({frames:SPIN,n:SPIN.length}))}else if(f.spinDel&&f.spinDel.checked){d.spin=0;track(fs.collection('spin').doc(pid).delete())}}
-    if(id)Object.assign(DB.products.find(p=>p.id===id),d);else DB.products.push({id:pid,created:new Date().toISOString(),sold:0,...d});
+    if(id)Object.assign(DB.products.find(p=>p.id===id),d);else{DB.products.push({id:pid,created:new Date().toISOString(),sold:0,...d});const np=DB.products[DB.products.length-1];np.slug=pSlug(np)}
     const want=f.vlink?f.vlink.value:null;
     if(want!==null){const wl=idl(want),cl=vlCurs(id);
       if(wl.join()!==cl.join()){
