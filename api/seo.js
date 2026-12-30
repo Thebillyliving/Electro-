@@ -52,14 +52,15 @@ async function settings() {
 
 const origin = req => `https://${req.headers['x-forwarded-host'] || req.headers.host}`;
 const firstImg = p => p.image || (Array.isArray(p.images) ? p.images.find(x => x) : '') || '';
-const imgUrl = (p, o) => { const f = firstImg(p); return !f ? o + '/icon-512.png' : String(f).startsWith('data:') ? `${o}/img/${p.id}` : f; };
-const imgUrls = (p, o) => { const l = (Array.isArray(p.images) && p.images.length ? p.images : [firstImg(p)]).filter(Boolean).slice(0, 6); return l.length ? l.map((x, i) => String(x).startsWith('data:') ? `${o}/img/${p.id}${i ? '~' + i : ''}` : x) : [o + '/icon-512.png']; };
+const extOf = d => { const m = /^data:image\/(\w+)/.exec(String(d)); return m ? (m[1] === 'jpeg' ? 'jpg' : m[1]) : 'jpg'; };
+const imgUrl = (p, o) => { const f = firstImg(p); return !f ? o + '/icon-512.png' : String(f).startsWith('data:') ? `${o}/img/${p.id}.${extOf(f)}` : f; };
+const imgUrls = (p, o) => { const l = (Array.isArray(p.images) && p.images.length ? p.images : [firstImg(p)]).filter(Boolean).slice(0, 6); return l.length ? l.map((x, i) => String(x).startsWith('data:') ? `${o}/img/${p.id}${i ? '~' + i : ''}.${extOf(x)}` : x) : [o + '/icon-512.png']; };
 // Product links use the product name only (no id). Names that repeat get the last 4 characters of the id.
 let SLUGS = {};
 const shortSlug = n => { const w = slugify(n).split('-').filter(Boolean); let o = ''; for (const x of w.slice(0, 4)) { if (o && (o + '-' + x).length > 36) break; o = o ? o + '-' + x : x; } return o || 'product'; };
-function slugMap(all) {
+function slugMap(all, short) {
   const base = {}, cnt = {}, m = {};
-  all.forEach(p => { const b = p.slug || shortSlug(p.name); base[p.id] = b; cnt[b] = (cnt[b] || 0) + 1; });
+  all.forEach(p => { const b = p.slug || (short ? shortSlug(p.name) : (slugify(p.name) || 'category')); base[p.id] = b; cnt[b] = (cnt[b] || 0) + 1; });
   all.forEach(p => { const b = base[p.id]; m[p.id] = (p.slug || cnt[b] <= 1) ? b : b + '-' + String(p.id).slice(-4); });
   return m;
 }
@@ -296,8 +297,9 @@ function blogIndex(o, s, posts) {
 }
 function postPage(o, s, p, cats, prods) {
   const url = bUrl(p, o), n = s.name || 'Rocero';
-  const ld = [{ '@context': 'https://schema.org', '@type': 'Article', headline: p.title, description: p.summary || undefined, datePublished: p.date || undefined, dateModified: p.date || undefined, mainEntityOfPage: url, author: { '@type': 'Organization', name: n }, publisher: { '@type': 'Organization', name: n, logo: { '@type': 'ImageObject', url: o + '/icon-512.png' } } },
+  const ld = [{ '@context': 'https://schema.org', '@type': 'Article', headline: p.title, description: p.summary || undefined, image: pImg(p, o) ? [pImg(p, o)] : undefined, datePublished: p.date || undefined, dateModified: p.date || undefined, mainEntityOfPage: url, author: { '@type': 'Organization', name: n }, publisher: { '@type': 'Organization', name: n, logo: { '@type': 'ImageObject', url: o + '/icon-512.png' } } },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: o + '/' }, { '@type': 'ListItem', position: 2, name: 'Blog', item: o + '/blog' }, { '@type': 'ListItem', position: 3, name: p.title, item: url }] }];
+  if (/\?\s*$/.test(String(p.title || '')) || /faq|question/i.test(String(p.type || ''))) ld.push(faqLd([[p.title, String(p.summary || String(p.body || '').replace(/[#!*|\[\]]|^- /gm, ' ').replace(/\s+/g, ' ')).slice(0, 500)]]));
   const rel = POSTS.filter(x => x !== p).sort((a, b) => dts(b) - dts(a)).slice(0, 5), tags = [p.type].concat(String(p.tags || '').split(',')).map(x => String(x || '').trim()).filter(Boolean);
   const hi = pImg(p, o), g = GR[String(p.title).length % GR.length];
   const body = `<div class="pcr"><a href="/">Home</a><i>›</i><a href="/blog">Blog</a>${p.type ? `<i>›</i><a href="/blog">${esc(p.type)}</a>` : ''}</div>
@@ -366,11 +368,12 @@ function sitemap(o, cats, prods, posts) {
 }
 
 module.exports = async (req, res) => {
-  const q = req.query || {}, t = q.t, id = q.id, o = origin(req);
+  let q = req.query || {}, t = q.t, id = q.id; const o = origin(req);
   const html = (code, b, cache = 's-maxage=300, stale-while-revalidate=3600') => { res.statusCode = code; res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', cache); res.end(b); };
   try {
     if (t === 'robots') { res.setHeader('Content-Type', 'text/plain'); res.setHeader('Cache-Control', 's-maxage=3600'); return res.end(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /orders\nDisallow: /track\nDisallow: /balance\nDisallow: /cashback\n\nUser-agent: GPTBot\nAllow: /\nUser-agent: OAI-SearchBot\nAllow: /\nUser-agent: ChatGPT-User\nAllow: /\nUser-agent: PerplexityBot\nAllow: /\nUser-agent: ClaudeBot\nAllow: /\nUser-agent: Google-Extended\nAllow: /\nUser-agent: Bingbot\nAllow: /\n\nSitemap: ${o}/sitemap.xml\n`); }
     if (t === 'img') {
+      id = String(id || '').replace(/\.(jpe?g|png|webp|gif)$/i, '');
       const isP = String(id).startsWith('post_'), bi = isP ? String(id).slice(5).split('~') : [], r = await fetch(`${BASE}/${isP ? 'posts' : 'products'}/${encodeURIComponent(isP ? bi[0] : String(id).split('~')[0])}`); if (!r.ok) { res.statusCode = 404; return res.end(); }
       const p = decDoc(await r.json()); if (isP) p.image = bi[1] !== undefined ? ((p.blocks || [])[+bi[1]] || {}).src : p.img; else { const pi = String(id).split('~'); p.image = pi[1] !== undefined ? (p.images || [])[+pi[1]] : firstImg(p); } const m = /^data:([^;]+);base64,(.*)$/.exec(p.image || '');
       if (!m && /^https?:\/\//.test(p.image || '')) { res.statusCode = 302; res.setHeader('Location', p.image); res.setHeader('Cache-Control', 'public, s-maxage=3600'); return res.end(); }
@@ -391,7 +394,7 @@ module.exports = async (req, res) => {
     if (t === 'info' && OLD_INFO[id]) { res.statusCode = 301; res.setHeader('Location', `${o}/policy/${OLD_INFO[id]}`); res.setHeader('Cache-Control', 's-maxage=3600'); return res.end(); }
     if (t === 'info') { const s = await settings(); const h = infoPage(o, s, id); return h ? html(200, h, 's-maxage=3600') : html(404, shell(o, s, { title: 'Not found', desc: 'Not found', canonical: o, body: '<h1>Page not found</h1><a class="btn" href="/">Shop</a>', noindex: true }), 'no-store'); }
     const [s, cats, prodsAll] = await Promise.all([settings(), list('categories'), list('products')]);
-    SLUGS = slugMap(prodsAll); CSLUGS = slugMap(cats);
+    SLUGS = slugMap(prodsAll, true); CSLUGS = slugMap(cats);
     const prods = prodsAll.filter(p => p.active !== false);
     if (t === 'blog' || t === 'post' || t === 'sitemap' || t === 'llms') { try { POSTS = (await list('posts')).filter(x => x.published).sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))); } catch (e) { POSTS = []; } }
     if (t === 'blog') return html(200, blogIndex(o, s, POSTS));
