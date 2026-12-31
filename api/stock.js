@@ -31,7 +31,13 @@ module.exports = async (req, res) => {
       const c = cs.find(x => String(x.code || '').toLowerCase() === String(o.coupon).toLowerCase());
       if (c) await h.patch('coupons/' + c.id, { used: (Number(c.used) || 0) + 1 }, t);
     }
-    await h.patch('orders/' + id, { stockTaken: true }, t);
+    const up = { stockTaken: true };
+    if (o.fulfil === 'delivery' && (o.delFee == null || o.delFee === '') && o.state) {
+      const st = (await h.getDoc('settings/main', t)) || {}, lag = String(o.state).toLowerCase() === 'lagos';
+      up.delFee = lag ? (Number(st.doorFee) > 0 ? Number(st.doorFee) : 1950) : (Number(st.doorFee2) > 0 ? Number(st.doorFee2) : 2950);
+      up.delQuotedAt = new Date().toISOString(); up.promiseHrs = lag ? 24 : 72;
+    }
+    await h.patch('orders/' + id, up, t);
     return send(200, { ok: true });
   } catch (e) { return send(200, { ok: false, status: 'error' }); }
 };
